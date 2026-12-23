@@ -1,12 +1,9 @@
-"""Platform user-data location for AVPE's native save container."""
+"""Platform user-data location of AVPE."""
 
 from __future__ import annotations
 
 from collections.abc import Mapping
 from pathlib import Path
-
-
-SAVE_FILENAME = "avpe-saves.avpesave"
 
 
 def resolve_native_data_root(
@@ -29,13 +26,3 @@ def resolve_native_data_root(
     else:
         raise ValueError(f"unsupported save-path platform: {system}")
     return root / "AVPE"
-
-
-def resolve_native_save_path(
-    environment: Mapping[str, str],
-    *,
-    system: str,
-    home: Path,
-) -> Path:
-    """Resolve the native container inside the product's user-data root."""
-    return resolve_native_data_root(environment, system=system, home=home) / SAVE_FILENAME

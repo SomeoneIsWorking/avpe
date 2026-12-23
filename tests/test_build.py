@@ -16,7 +16,6 @@ from avpe.build import (
     _configure_command,
 )
 from avpe.dependency_prefix import DependencyPrefixError
-from avpe.memory_card_import import ImportedMemoryCard
 
 
 class BuildHintTests(unittest.TestCase):
@@ -57,48 +56,6 @@ class ProductPreparationTests(unittest.TestCase):
                     result.stdout.splitlines(),
                     ["run", "--frozen", "avpe", "launch", *expected],
                 )
-
-    @patch("avpe.cli.log")
-    @patch(
-        "avpe.cli.import_memory_card",
-        return_value=ImportedMemoryCard(b"profile", {0: b"save"}, "BASLUS-20147TEST"),
-    )
-    def test_import_saves_cli_uses_validated_importer(self, importer: Mock, log: Mock) -> None:
-        from avpe.cli import main
-
-        result = main(
-            [
-                "import-saves",
-                "--memory-card",
-                "/cards/source.ps2",
-                "--destination",
-                "/data/avpe.avpesave",
-            ]
-        )
-
-        self.assertEqual(result, 0)
-        importer.assert_called_once_with(
-            Path("/cards/source.ps2"), Path("/data/avpe.avpesave")
-        )
-        log.assert_called_once()
-
-    @patch("avpe.cli.log")
-    @patch("avpe.cli.resolve_native_save_path", return_value=Path("/user/data/avpe.avpesave"))
-    @patch(
-        "avpe.cli.import_memory_card",
-        return_value=ImportedMemoryCard(b"profile", {}, "BASLUS-20147TEST"),
-    )
-    def test_import_saves_cli_defaults_to_platform_save_path(
-        self, importer: Mock, resolve: Mock, log: Mock
-    ) -> None:
-        from avpe.cli import main
-
-        self.assertEqual(main(["import-saves", "--memory-card", "/cards/source.ps2"]), 0)
-        resolve.assert_called_once()
-        importer.assert_called_once_with(
-            Path("/cards/source.ps2"), Path("/user/data/avpe.avpesave")
-        )
-        log.assert_called_once()
 
     @patch("avpe.build.platform.system", return_value="Linux")
     def test_build_paths_use_the_top_level_build_root(self, _system: Mock) -> None:

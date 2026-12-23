@@ -174,7 +174,7 @@ def main() -> int:
                 "NativeMenuItemsTest.*:NativeAttractInputTest.*:NativeMovieInputTest.*:"
                 "NativePromptTraceTest.*:NativePromptKeysTest.*:NativeTbdTextTest.*:NativeInputCallbacksTest.*:HostPointerInputTest.*:RenderScaleTest.*:NativeDragSelectTest.*:NativeDrawnItemsTest.*:NativeMinimapTest.*:NativeUnitCommandsTest.*:NativeMouseButtonsTest.*:NativeStatPanelTest.*:NativePromptOverlayTest.*:NativePromptPlacementTest.*:PresentedDisplayTest.*:"
                 "NativeMeshBoundsTraceTest.*:NativeSnapshotRouteTest.*:"
-                "NativeSaveCardTest.*:NativeStanceKeysTest.*:NativeUplinkButtonTest.*",
+                "NativeSavesTest.*:NativeSaveSearchTest.*:NativeClockTest.*:NativeMenuInputTest.*:NativeStanceKeysTest.*:NativeUplinkButtonTest.*",
             ],
         )
         run(

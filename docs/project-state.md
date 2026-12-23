@@ -8,8 +8,8 @@ ownership in [`codemap.md`](codemap.md).
 `verified` — observed working. `partial` — named subset works, gap named.
 `blocked` — named item prevents completion. `missing` — absent.
 
-**Current focus:** S031 — a PC RTS HUD for missions (plan 0027), with the wide picture it needs (issue 0025); then profile
-creation time and name (0024, 0026), the Alien and Predator campaigns and the unseen screens. S025 resumes after.
+**Current focus:** S031 — a PC RTS HUD for missions (plan 0027), with the wide picture it needs (issue 0025); then the profile's
+name (0026), the Alien and Predator campaigns and the unseen screens. S025 resumes after.
 
 | id | capability | state | evidence or gap |
 |---|---|---|---|
@@ -27,9 +27,9 @@ creation time and name (0024, 0026), the Alien and Predator campaigns and the un
 | S012 | Fresh-clone provisioning through the zero-argument launcher | partial | submodule + deps prefix + target build automated; Ghidra-class RE prerequisites and platform gaps remain (issue #18) |
 | S013 | End-to-end windowed product playable with PC RTS controls | partial | a new player reaches and plays the first Marine mission by mouse and keyboard (2026-12-23, `tools/play_product.py`); no mission finished, no other campaign started; open stumbles in issue 0023 |
 | S014 | AVP:E save/load boundary and on-card schema | partial | `CProfile` create/load/save/list boundary and record layout grounded; editable field semantics unproven |
-| S015 | Atomic versioned PC-native save backend | partial | `src/avpe/native_save_store.py` container; game path does not yet use it end to end |
-| S016 | Game save/load without a virtual PS2 memory card | blocked | needs S014 and S015; no card UI or card-format prompt may be reachable |
-| S017 | Existing memory-card progress imports into native saves | partial | `src/avpe/memory_card_import.py` reads the card superblock/FAT; slot coverage unproven |
+| S015 | Atomic PC-native save backend | verified | the game's own files in the folder `saves`, written whole and then renamed (`NativeSaveFolder`, `NativeSaveCalls`; plan 0029); profile creation, save, overwrite and load after a restart seen in the product (2026-12-23) |
+| S016 | Game save/load without a virtual PS2 memory card | partial | no card is plugged in; the game sees one that is always there, formatted and with room, so its card dialogs cannot come up; deleting, autosave and the end-of-mission save not seen |
+| S017 | Existing memory-card progress imports into native saves | verified | `NativeSaveImport`: the card of an earlier version once, by itself; any other card image with `avpe import-saves` |
 | S018 | Desktop options integrated into AVP:E's own menus | missing | AVP:E exposes no project-owned graphics/display/resolution entries |
 | S019 | Graphics, display, and resolution settings apply and persist | blocked | blocked by S018; needs mode enumeration and rejected-choice refusal |
 | S020 | AVPE-owned host shell owns window and presentation | partial | standalone `avpe` links the core with no PCSX2 main window; surface lifecycle not fully verified (issue #3) |

@@ -15,7 +15,7 @@ from avpe.native_assets import (
     manifest_sha256,
     provision_native_assets,
 )
-from avpe.native_save_path import resolve_native_data_root
+from avpe.data_root import resolve_native_data_root
 from avpe.pcsx2_config import ensure_product_config
 
 ROOT = Path(__file__).resolve().parent.parent.parent
@@ -97,6 +97,21 @@ def launch(chd: str, bios_dir: str) -> int:
     out_fh.close()
     log("info", "launch", f"AVPE exited rc={rc} pid={proc.pid}")
     return rc
+
+
+def import_card(card: Path) -> int:
+    """Have the product take the saves on a memory-card image over into its saves folder."""
+    if not AVPE_BIN.exists():
+        log("error", "import-saves", f"AVPE missing: {AVPE_BIN} — run `avpe prepare` first")
+        return 1
+    try:
+        data_dir = resolve_native_data_root(os.environ, system=platform.system(), home=Path.home())
+    except ValueError as error:
+        log("error", "import-saves", str(error))
+        return 1
+    return subprocess.run(
+        [str(AVPE_BIN), "-datapath", str(data_dir), "-import-card", str(card.resolve())]
+    ).returncode
 
 
 if __name__ == "__main__":

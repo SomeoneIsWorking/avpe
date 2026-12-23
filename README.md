@@ -27,7 +27,7 @@ The currently verified capabilities include:
   surface.
 
 The following remain incomplete: full real-window keyboard/mouse delivery and
-playability, complete menu coverage, PC-native saves and memory-card import,
+playability, complete menu coverage,
 project-owned options, and the AVP:E-specific BIOS/HLE implementation. The
 authoritative capability inventory is [`docs/project-state.md`](docs/project-state.md);
 epic intent is in [`docs/project-goals.md`](docs/project-goals.md).
@@ -90,8 +90,7 @@ uv run --frozen avpe doctor     # inspect prerequisites
 uv run --frozen avpe provision  # initialize or repair the tracked submodules
 uv run --frozen avpe prepare    # build without launching the product
 uv run --frozen avpe assets     # validate/provision native assets only
-uv run --frozen avpe import-saves --memory-card /path/to/card.ps2 \
-  --destination /path/to/avpe.avpesave  # optional; defaults to OS user data
+uv run --frozen avpe import-saves --memory-card /path/to/card.ps2  # copy its saves into the game's folder
 ```
 
 The diagnostic runner is a separate maintainer interface and is intentionally
