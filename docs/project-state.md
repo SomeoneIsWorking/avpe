@@ -54,7 +54,7 @@ PS2 behaviour; issue 0022 lists it.
 |---|---|---|
 | prompts | PS2 button glyphs; title and load errors "Press START button" | PC key caps over every glyph-mesh prompt; every "Press ..." sentence names Enter; no wording about consoles or memory cards |
 | menus | pad | arrows, Enter/Space, Esc/Backspace, mouse, prompted letters |
-| orders | hold R2, press a face button | the order grid of the bar: M, A, P, F, W, stances Z, X, C, V, or a click, nothing held |
+| orders | hold R2, press a face button | the order grid of the bar: M, A, P, F, W, S to stop, stances Z, X, C, V, or a click, nothing held |
 | Dropship Uplink, Skull Keeper and Queen menus | R1 on the unit, d-pad | R or the HUD's button; units and upgrades by click or key |
 | films | some cannot be skipped | any ends on Enter, Esc or a click |
 | new save | asks to format a memory card | the save file is made ready without a question |
@@ -63,9 +63,9 @@ PS2 behaviour; issue 0022 lists it.
 | jumps and special | Triangle event, Square base, R1 special, L1 + R1 its second special | Space, Backspace, Q, E |
 | pause | Start | Esc (when no order waits and the shop is closed) |
 | mouse selection | hold grows a selection disk around the press point | drag a box from the press point to the cursor; double-click or Ctrl+click selects the type; Shift+click adds or removes; the cursor at the edge scrolls |
-| minimap | pad only | left click or drag on the map moves the camera there |
+| minimap | pad only | left click or drag on the map moves the camera there; right click sends the units |
 | mission intro | ✕ skips | Enter, Esc or a click skips |
-| right click | moves the selection (Circle runs the context action) | the context action, as Circle: attack an enemy, move on ground |
+| right click | moves the selection (Circle runs the context action) | the context action, as Circle: attack an enemy, move on ground; with Shift held, a route |
 | unit status panel | the unit under the pointer only | the unit under the pointer, else the first selected unit |
 | loading | optical reads | native asset store (S024) |
 

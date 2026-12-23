@@ -59,5 +59,6 @@ buttons named A, B, X and Y; touching the keyboard or mouse brings the bar back.
    virtual pad of `tools/play_product.py --pad`; not yet with a real one.
 8. [x] A theme of its own for each faction (the user, 2026-12-23: "And themed UIs for factions"): blue plates for Marines,
    bronze blades for Predators, green ribs for Aliens (`MissionHudTheme`). Seen in the first mission of each.
-9. [ ] Right click on the minimap sends units; Shift for a route.
-10. [ ] A stop order, if the game has one.
+9. [x] Right click on the minimap sends the units there, and an armed order takes its place there; Shift + right click, on
+   the ground or the minimap, adds to a route that starts when Shift is released. Seen in M1.
+10. [x] Stop (S): the game's own cancel message, which it has no button for. Seen in M1.
