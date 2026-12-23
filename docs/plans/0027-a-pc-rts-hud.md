@@ -46,11 +46,14 @@ buttons named A, B, X and Y; touching the keyboard or mouse brings the bar back.
 3. [x] The bar with minimap, selection, group tabs, resources, order grid and hover texts; the game's panels hidden. Seen
    in M1: M, A, P, W by key and click, tile click, Ctrl+click, group tab, minimap jump, right click, reinforcements.
 4. [x] The bar over the whole window (issue 0025), with a PC arrow, a red cross over enemies and a drag box.
-5. [ ] Reinforcements in the bar in place of the Uplink screen, and the Alien and Predator counterparts. Marines are done:
-   R or the dropship button opens the shop with any selection or none; tiles with price, grid keys and the game's own
-   texts; Enter or a click sends. Seen in M1: a Medic and a Comm Tech bought and landed, the infantry upgrade paid and worn.
-   Predators order through the same guest menu and call, not yet seen; the Aliens' upgrade menu is another one.
-6. [ ] The game's own unit pictures on the tiles; right click on the minimap sends units; Shift for a route.
+5. [ ] Reinforcements in the bar in place of the Uplink screen: Marines and Predators done. R or the ship button opens the
+   shop with any selection or none; it sells what the game's own ordering menu holds, with that menu's texts; a unit's
+   upgrade is the arrow on its tile (Shift and its key); Enter or a click sends. Seen in the first mission of both: units
+   bought and landed, an upgrade paid and worn, Thermal Vision bought. The Aliens' upgrade menu is another one, still to do.
+6. [ ] Portraits of the units on the tiles, in the shop and beside a single unit's name (the user, 2026-12-23: "You can
+   also make portraits for units"): the game's own models, drawn on the player's machine and kept as pictures.
 7. [x] Controller: buttons bound when one is plugged in, and the layout follows the device touched last. Seen with the
    virtual pad of `tools/play_product.py --pad`; not yet with a real one.
-8. [ ] A stop order, if the game has one.
+8. [ ] A theme of its own for each faction (the user, 2026-12-23: "And themed UIs for factions").
+9. [ ] Right click on the minimap sends units; Shift for a route.
+10. [ ] A stop order, if the game has one.
