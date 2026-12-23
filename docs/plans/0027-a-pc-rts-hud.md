@@ -1,0 +1,43 @@
+---
+id: 27
+title: A PC RTS HUD in place of the converted controller panels
+status: planned
+created: 2026-12-23
+---
+
+The user, 2026-12-23: the prompts name keys now, but the mission still plays like a console RTS. A PC RTS such as StarCraft
+has a HUD along the bottom with icons to click; this port has the controller's panels with keys written on them.
+
+## What the player gets
+
+One bar along the bottom of the window, the same for all three species:
+
+| part | shows | click |
+|---|---|---|
+| left | the minimap | moves the camera; right click sends the units |
+| middle, one unit | its name, health, status and what it does | |
+| middle, several units | an icon with a health bar for each | selects it; Shift takes it out; Ctrl keeps its kind |
+| right | a grid of order icons for the selection: move, attack, patrol, hold, follow, the four stances, the unit's special orders | gives the order, or waits for its target; the key and a line of explanation appear on hover |
+| above the bar | the control groups in use | selects one, twice goes there |
+| top right | credits, unit count, dropship time | |
+
+Reinforcements are the same grid: a button on the bar opens the units to buy as icons with their price, without selecting a
+Comm Tech first where the game's rules allow it, and never a screen with Order, Clear, Select and Exit.
+
+The controller's order card, its d-pad, the unit panel, the key caps on them and the Uplink screen are then not shown.
+
+## How
+
+- The port draws the bar itself and hides the game's mission HUD. Pictures are the game's own where it has them (the
+  Uplink's unit icons); order icons are drawn new in the game's style. Nothing is copied from StarCraft.
+- Orders call the game's own functions on the selection (`GAvPPointer::Command*`; decomp `docs/notes/menus.md` and
+  `pointer.md`), so the order card need not be open and its workarounds go.
+- The bar spans the window, so the world fills it too (issue 0025).
+
+## Steps
+
+1. [ ] A mock-up picture over a real mission frame, shown to the user before the bar is built.
+2. [ ] Read the selection (units, kinds, health, stance) and the orders each allows, for the three species.
+3. [ ] The bar with minimap, selection and order grid; the game's panels hidden.
+4. [ ] Reinforcements, and the Alien and Predator counterparts.
+5. [ ] Hover texts, groups, targets shown on the cursor.
