@@ -61,6 +61,7 @@ PS2 behaviour; issue 0022 lists it.
 | window | TV | fullscreen at the screen's resolution |
 | control groups | d-pad recalls, L2 + d-pad assigns | 1-4 recalls, Ctrl+1-4 assigns |
 | jumps and special | Triangle event, Square base, R1 special | Space, Backspace, Q |
+| pause | Start | Esc (when no order waits and the shop is closed) |
 | mouse selection | hold grows a selection disk around the press point | drag a box from the press point to the cursor; double-click or Ctrl+click selects the type; Shift+click adds or removes; the cursor at the edge scrolls |
 | minimap | pad only | left click or drag on the map moves the camera there |
 | mission intro | ✕ skips | Enter, Esc or a click skips |
