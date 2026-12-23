@@ -50,10 +50,12 @@ buttons named A, B, X and Y; touching the keyboard or mouse brings the bar back.
    shop with any selection or none; it sells what the game's own ordering menu holds, with that menu's texts; a unit's
    upgrade is the arrow on its tile (Shift and its key); Enter or a click sends. Seen in the first mission of both: units
    bought and landed, an upgrade paid and worn, Thermal Vision bought. The Aliens' upgrade menu is another one, still to do.
-6. [ ] Portraits of the units on the tiles, in the shop and beside a single unit's name (the user, 2026-12-23: "You can
-   also make portraits for units"): the game's own models, drawn on the player's machine and kept as pictures.
+6. [x] Portraits of the units on the tiles, in the shop and beside a single unit's name (the user, 2026-12-23: "You can
+   also make portraits for units"): the game's own models, drawn on the player's machine. The game's model display is made once more behind the bar and draws each unit
+   there (decomp `docs/notes/rendering.md`); a single selected unit's portrait is live. Seen with all three factions.
 7. [x] Controller: buttons bound when one is plugged in, and the layout follows the device touched last. Seen with the
    virtual pad of `tools/play_product.py --pad`; not yet with a real one.
-8. [ ] A theme of its own for each faction (the user, 2026-12-23: "And themed UIs for factions").
+8. [x] A theme of its own for each faction (the user, 2026-12-23: "And themed UIs for factions"): blue plates for Marines,
+   bronze blades for Predators, green ribs for Aliens (`MissionHudTheme`). Seen in the first mission of each.
 9. [ ] Right click on the minimap sends units; Shift for a route.
 10. [ ] A stop order, if the game has one.
