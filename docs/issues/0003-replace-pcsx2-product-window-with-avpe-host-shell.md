@@ -1,7 +1,7 @@
 ---
 id: 3
 title: Replace PCSX2 product window with AVPE host shell
-status: verifying
+status: investigating
 symptom: normal product and prior agent tests expose PCSX2's generic game render window instead of an AVPE-owned native shell
 state_items: S013,S018,S020
 tags: host,pcsx2,presentation,rmlui
