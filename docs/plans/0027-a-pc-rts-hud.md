@@ -46,7 +46,10 @@ buttons named A, B, X and Y; touching the keyboard or mouse brings the bar back.
 3. [x] The bar with minimap, selection, group tabs, resources, order grid and hover texts; the game's panels hidden. Seen
    in M1: M, A, P, W by key and click, tile click, Ctrl+click, group tab, minimap jump, right click, reinforcements.
 4. [x] The bar over the whole window (issue 0025), with a PC arrow, a red cross over enemies and a drag box.
-5. [ ] Reinforcements in the bar in place of the Uplink screen, and the Alien and Predator counterparts.
+5. [ ] Reinforcements in the bar in place of the Uplink screen, and the Alien and Predator counterparts. Marines are done:
+   R or the dropship button opens the shop with any selection or none; tiles with price, grid keys and the game's own
+   texts; Enter or a click sends. Seen in M1: a Medic and a Comm Tech bought and landed, the infantry upgrade paid and worn.
+   Predators order through the same guest menu and call, not yet seen; the Aliens' upgrade menu is another one.
 6. [ ] The game's own unit pictures on the tiles; right click on the minimap sends units; Shift for a route.
 7. [x] Controller: buttons bound when one is plugged in, and the layout follows the device touched last. Seen with the
    virtual pad of `tools/play_product.py --pad`; not yet with a real one.
