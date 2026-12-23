@@ -46,10 +46,12 @@ buttons named A, B, X and Y; touching the keyboard or mouse brings the bar back.
 3. [x] The bar with minimap, selection, group tabs, resources, order grid and hover texts; the game's panels hidden. Seen
    in M1: M, A, P, W by key and click, tile click, Ctrl+click, group tab, minimap jump, right click, reinforcements.
 4. [x] The bar over the whole window (issue 0025), with a PC arrow, a red cross over enemies and a drag box.
-5. [ ] Reinforcements in the bar in place of the Uplink screen: Marines and Predators done. R or the ship button opens the
+5. [x] Reinforcements in the bar in place of the Uplink screen. R or the ship button opens the
    shop with any selection or none; it sells what the game's own ordering menu holds, with that menu's texts; a unit's
    upgrade is the arrow on its tile (Shift and its key); Enter or a click sends. Seen in the first mission of both: units
-   bought and landed, an upgrade paid and worn, Thermal Vision bought. The Aliens' upgrade menu is another one, still to do.
+   bought and landed, an upgrade paid and worn, Thermal Vision bought. Aliens buy
+   upgrades only, as in the original: seen in Alien 3, a Drone upgrade paid. A unit's second special (L1 + R1) is E beside
+   Q, with its price: the Queen's egg sack grown and laying, an egg hatched.
 6. [x] Portraits of the units on the tiles, in the shop and beside a single unit's name (the user, 2026-12-23: "You can
    also make portraits for units"): the game's own models, drawn on the player's machine. The game's model display is made once more behind the bar and draws each unit
    there (decomp `docs/notes/rendering.md`); a single selected unit's portrait is live. Seen with all three factions.

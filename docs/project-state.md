@@ -43,7 +43,7 @@ creation time and name (0024, 0026), the Alien and Predator campaigns and the un
 | S028 | HLE behavior differentially verified against the BIOS oracle | blocked | blocked by S025 and S026 |
 | S029 | Product prompts name PC actions instead of PS2 buttons | partial | every `MASTER.TBD` glyph-mesh prompt is covered by a key cap keyed by its drawing item (Enter confirm, Esc back, label letter for other commands, as in a PC RTS) at the VU1-placed rect; live placement and keys verified in the M1 pause menu; key caps seen in the product's profile menus (Enter/Esc); orders and stances are in the bar (`MissionHud`, plan 0027), 1-4/Ctrl+1-4 recall/assign control groups and Space/Backspace jump to event/base and Q fires the unit special (group, base and Comm Tech special verified live); inline sentences name Enter with room for its cap; tutorial text glyphs and configurable bindings missing (issue #8) |
 | S030 | Hosted redistributable build and verification matrix | partial | `.github/workflows/verify.yml` covers Linux, Intel macOS, and Apple Silicon macOS; Windows not covered |
-| S031 | Every game screen behaves as a PC game, not the PS2 game | partial | issue 0023 lists the gaps in the player's order, issue 0022 each UI class: missions have a PC RTS bar with unit portraits and a theme for each faction, Marines and Predators order reinforcements in it, the Aliens' upgrades are still to do (plan 0027); the picture fills a wide window (issue 0025); the Alien and Predator campaigns, save/load and many screens are unseen under the port |
+| S031 | Every game screen behaves as a PC game, not the PS2 game | partial | issue 0023 lists the gaps in the player's order, issue 0022 each UI class: missions have a PC RTS bar with unit portraits and a theme for each faction, Marines and Predators order reinforcements and Aliens upgrades in it, the Aliens' upgrades are still to do (plan 0027); the picture fills a wide window (issue 0025); the Alien and Predator campaigns, save/load and many screens are unseen under the port |
 
 ## Comparison baseline
 
@@ -55,12 +55,12 @@ PS2 behaviour; issue 0022 lists it.
 | prompts | PS2 button glyphs; title and load errors "Press START button" | PC key caps over every glyph-mesh prompt; every "Press ..." sentence names Enter; no wording about consoles or memory cards |
 | menus | pad | arrows, Enter/Space, Esc/Backspace, mouse, prompted letters |
 | orders | hold R2, press a face button | the order grid of the bar: M, A, P, F, W, stances Z, X, C, V, or a click, nothing held |
-| Dropship Uplink | R1 on a Comm Tech, d-pad | Q or the HUD's button; units, upgrades and orders by click |
+| Dropship Uplink, Skull Keeper and Queen menus | R1 on the unit, d-pad | R or the HUD's button; units and upgrades by click or key |
 | films | some cannot be skipped | any ends on Enter, Esc or a click |
 | new save | asks to format a memory card | the save file is made ready without a question |
 | window | TV | fullscreen at the screen's resolution |
 | control groups | d-pad recalls, L2 + d-pad assigns | 1-4 recalls, Ctrl+1-4 assigns |
-| jumps and special | Triangle event, Square base, R1 special | Space, Backspace, Q |
+| jumps and special | Triangle event, Square base, R1 special, L1 + R1 its second special | Space, Backspace, Q, E |
 | pause | Start | Esc (when no order waits and the shop is closed) |
 | mouse selection | hold grows a selection disk around the press point | drag a box from the press point to the cursor; double-click or Ctrl+click selects the type; Shift+click adds or removes; the cursor at the edge scrolls |
 | minimap | pad only | left click or drag on the map moves the camera there |
