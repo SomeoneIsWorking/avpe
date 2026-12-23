@@ -38,7 +38,9 @@ semantics instead of presenting keyboard/mouse as a virtual DualShock wrapper.
 right-click contextual commands, keyboard shortcuts, camera movement, minimap
 behavior, selector-mode changes, and every normal game menu (title, mission,
 pause, and in-game) behave coherently with keyboard and mouse as a PC RTS and
-are dynamically verified against the running game. Normal product menus and
+are dynamically verified against the running game. In a mission the player has a
+PC RTS HUD: a bar along the bottom with clickable icons for the selection and its
+orders, not the console's panels with keys on them (plan 0027). Normal product menus and
 gameplay show PC-native action prompts such as `Esc — Back`, mouse buttons, and
 configured key bindings instead of PlayStation button glyphs. The reference
 supplies interaction conventions, not copied StarCraft assets, code, or game
@@ -137,6 +139,8 @@ service is grounded.
 
 - 2026-12-23: go on with this port (it last moved on 10 November). The same day: every port that has no decomp of its own
   title gets one, before other work, and this port was one of them.
+- 2026-12-23: keyboard prompts on the controller's panels still play like a console RTS; a mission needs a HUD along the
+  bottom with clickable icons, as PC RTS games have (plan 0027).
 - 2026-12-23: the user's game files may be copied to their own machines, for builds and test runs there.
 
 ## Constraints and non-goals

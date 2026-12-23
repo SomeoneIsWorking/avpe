@@ -8,9 +8,8 @@ ownership in [`codemap.md`](codemap.md).
 `verified` — observed working. `partial` — named subset works, gap named.
 `blocked` — named item prevents completion. `missing` — absent.
 
-**Current focus:** S031 — convert the game's screens from PS2 to PC (issue 0022), now in
-the order a player meets them: profile creation time, wide picture, profile name (issues 0024 to 0026), then the
-Alien and Predator campaigns and the unseen screens; S025 resumes after.
+**Current focus:** S031 — a PC RTS HUD for missions (plan 0027), with the wide picture it needs (issue 0025); then profile
+creation time and name (0024, 0026), the Alien and Predator campaigns and the unseen screens. S025 resumes after.
 
 | id | capability | state | evidence or gap |
 |---|---|---|---|
@@ -44,7 +43,7 @@ Alien and Predator campaigns and the unseen screens; S025 resumes after.
 | S028 | HLE behavior differentially verified against the BIOS oracle | blocked | blocked by S025 and S026 |
 | S029 | Product prompts name PC actions instead of PS2 buttons | partial | every `MASTER.TBD` glyph-mesh prompt is covered by a key cap keyed by its drawing item (Enter confirm, Esc back, label letter for other commands, as in a PC RTS) at the VU1-placed rect; live placement and keys verified in the M1 pause menu; key caps seen in the product's profile menus (Enter/Esc); order letters fire without R2 through `NativeUnitCommands` (W placed a waypoint live), the order card stays up with its stances lit, 1-4/Ctrl+1-4 recall/assign control groups and Space/Backspace jump to event/base and Q fires the unit special (group, base and Comm Tech special verified live); inline sentences name Enter with room for its cap; tutorial text glyphs and configurable bindings missing (issue #8) |
 | S030 | Hosted redistributable build and verification matrix | partial | `.github/workflows/verify.yml` covers Linux, Intel macOS, and Apple Silicon macOS; Windows not covered |
-| S031 | Every game screen behaves as a PC game, not the PS2 game | partial | issue 0023 lists the gaps in the player's order, issue 0022 each UI class: the order card and Dropship Uplink are clickable; the picture is 4:3 (issue 0025), the Alien and Predator campaigns, save/load and many screens are unseen under the port |
+| S031 | Every game screen behaves as a PC game, not the PS2 game | partial | issue 0023 lists the gaps in the player's order, issue 0022 each UI class: the mission HUD is still the console's panels, made clickable (plan 0027); the picture is 4:3 (issue 0025), the Alien and Predator campaigns, save/load and many screens are unseen under the port |
 
 ## Comparison baseline
 
