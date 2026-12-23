@@ -1,0 +1,78 @@
+---
+id: 23
+title: What the Xbox version's PC port does that this one does not
+status: open
+created: 2026-12-23
+updated: 2026-12-23
+---
+
+Compared from source on 2026-12-23: `AVP-Extinction-Port` a15d2e7 (v0.1.4) and the `platform/` folder of
+`AVP-Extinction-Decomp` d345720 (MIT; its `src/` has no licence and is evidence only). Nothing of it was run. Its
+addresses are the Xbox program's and mean nothing here. Licences and what we may take: the decomp's
+[prior-art.md](../../thirdparty/avpe-decomp/docs/prior-art.md).
+
+## Gaps, in the order a player meets them
+
+| # | the player | there | here |
+|---|---|---|---|
+| 1 | installs | a folder for the disc, one double click, a launcher with settings and updates | a source checkout, a hand-edited `.env`, a PS2 BIOS, and a first start that builds Qt and the emulator |
+| 2 | uses the front end with the mouse | point highlights, click chooses, right click goes back, wheel scrolls, the hints at the bottom are clickable | click works in the profile, campaign, pause and Audio menus; the rest unproven (S010) |
+| 3 | looks for settings | pages of the game's own menu: PC settings, key bindings, a picture of the keys | none (S018, S019) |
+| 4 | plays on a wide screen | wider view, HUD at the window's edges, menus spread or centred | the 4:3 picture (issue 0025) |
+| 5 | sees it move | frame cap of choice, 60 by default; the game advances by measured time | the PS2's 30 frames a second |
+| 6 | reads text | the letters drawn again at 4x | the original letters |
+| 7 | reads a tutorial | text names the bound keys | pad glyphs in the text (issue 0008) |
+| 8 | scrolls and looks | WASD, arrows, edges; wheel zoom to limits; middle drag turns and tilts; right drag grabs the ground | arrows and edges; wheel through the pad's zoom; no turning by mouse |
+| 9 | gives orders | Shift+right attack-move, Alt+right waypoint, clickable order wheel | order letters and a clickable card; no attack-move |
+| 10 | uses groups | Ctrl+number makes, Shift+Ctrl adds, number twice centres, Ctrl+A takes all on screen | makes and recalls; the original itself centres on a quick second recall |
+| 11 | builds an army | the HUD's Dropship button and every row of the Uplink are clickable | the same, but only with one Comm Tech selected (issue 0021) |
+| 12 | changes keys | every mission action can be rebound | none |
+| 13 | saves | F5 and F9 in the game's own list, three autosaves by game time | the PS2's memory card menus (S016) |
+| 14 | plugs in a pad | works beside the mouse, prompts follow the device used last | not provided |
+
+## A first run, in the player's order
+
+Played on 2026-12-23 with `tools/play_product.py`: hidden, real key and mouse events, a new data folder, 1280x720.
+
+| # | what the player meets | state |
+|---|---|---|
+| 1 | the window opens white | black from the start |
+| 2 | black for up to 40 s on the very first start, while shaders compile on a busy machine; about 10 s later | open: nothing says it is loading |
+| 3 | Enter skips some films only: the game marks its logos as not skippable, and a press between two films is lost | any film ends on Enter, Esc or a click |
+| 4 | one half-drawn pixel row at the top of the films | open |
+| 5 | black bars at the sides on every wide screen | open (issue 0025) |
+| 6 | New Profile is named "Extinction 1"; no other name can be typed | open (issue 0026) |
+| 7 | "Memory card (8MB) (for PlayStation®2) is unformatted. Do you want to format?" | the save card is formatted before the game looks |
+| 8 | "Please do not turn off or reset the console", "MEMORY CARD slot 1" and thirty more | PC wording for each |
+| 9 | "Profile Created! Press Enter to Continue" ignores Enter: the menu has no focused item. **The campaign could not be reached** | Enter presses the menu's confirm item |
+| 10 | the key cap covers the words around it in "Press Enter to Continue" | the letters move apart |
+| 11 | the mission briefing says "Press START button", the intro "Press ✕ to Skip Intro" | both name Enter |
+| 12 | in a mission an order key or a click on the HUD does nothing, or sticks half done: the game calls no input callback in a frame without pad input, and ours waited for one | ours gets its own call every frame |
+| 13 | the order card is shown only while Tab is held, with a d-pad picture for the stances | stays up while units are selected; A, N, D, S caps, the stance in force lit; every order clickable |
+| 14 | the emulator's own notices over the game | none are shown |
+| 15 | "Creating Profile" stands still for about a minute | open (issue 0024) |
+| 16 | a click on the empty part of the Load Profile frame takes the focus from the profile | only rows take it |
+| 17 | the Uplink's key caps cover the first letter of "Order", "Clear" and "Exit" | the caps stand beside the words |
+| 18 | the wheel does not zoom the camera in a mission (three steps each way, no change seen) | open: not looked into |
+
+## Better here
+
+- Orders are the first letter of their label with nothing held; there a stance is Z, X, C or V.
+- Double click and Ctrl+click take the type, Shift+click toggles, and drags box from the first pixel.
+- The unit panel falls back to the selected unit.
+- Loading reads the disc's files directly, with nothing waiting for a drive.
+- Every part of the game runs its original code; there each function was translated or rewritten.
+
+## Worth knowing before the same work here
+
+- Menu and HUD items never enter the engine's pick list, so the mouse needs its own list of where each item was drawn.
+  They then call the item's own focus and activate methods. A click on a save slot must press Activate on the menu
+  instead: the slot's own activate loads. Uplink rows are not drawn like other items and need a fixed box.
+- The smallest rectangle under the pointer wins, and a click taken by the HUD must not reach the ground.
+- A mission applies relative pointer motion twice per frame. Absolute motion, as used here, avoids it.
+- The camera's own limits (pitch 0.5 to 1.1, distance 10 to 45) apply in one input mode only; hold them everywhere.
+- HUD pieces keep absolute positions and are laid out again after the Uplink and goals screens, so an offset has to be
+  applied again. The minimap's rectangle must move with its picture.
+- Autosave counts game time, never while a menu is up.
+- A pad left plugged in turns the pointer back to pad mode; a mouse click must take it back first.
+- A box released over the HUD's lower edge calls the Dropship.

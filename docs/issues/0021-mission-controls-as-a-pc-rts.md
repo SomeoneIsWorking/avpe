@@ -1,4 +1,10 @@
-# 0021 Mission controls as a PC RTS
+---
+id: 21
+title: Mission controls as a PC RTS
+status: investigating
+created: 2026-10-10
+updated: 2026-12-23
+---
 
 Goal: in a mission, mouse and keyboard work as in a PC RTS (StarCraft): click and drag-box
 selection, double-click and Ctrl+click select a unit type, Shift+click adds or removes, right
@@ -7,36 +13,12 @@ camera, Esc or Enter skips cinematics, and the command card is visible and click
 
 ## Pointer model
 
-`GAvPPointer` (`pThe` `0x00367720`) has three input types at `+0x224`: 0 and 2 are the pad and
-relative paths, 1 is the absolute path the port drives (`SetInputType(1)`,
-`GfsPointer::Input_UpdatePositionAbsolute` `0x0012EAB0`).
+The guest's side is in the decomp: [pointer.md](../../thirdparty/avpe-decomp/docs/notes/pointer.md). The port drives input type 1.
 
-- Left press (`Input_PressMouse1` `0x001B52C0`) calls `SelectChanging(true)`: `ResetPointer`
-  sets the grow flag `+0x1B8` and, in type 1, unregisters the camera's input until release.
-- While the flag is set, `UpdateGrowBox` (`0x001B44B0`, last call of `GAvPPointer::Process`)
-  grows the box corners `+0x188` (min x, y) and `+0x194` (max x, y) every frame around the press
-  point and links its disk render (`+0x10C`) once it is 25 pixels wide.
-- Left release calls `SelectChanging(false)`: the corners are clipped and the vt `+0x100`
-  selection runs over them. A release within 0.5 s of the previous one calls
-  `DoubleClickSelectChanging` (`0x001B2790`): every on-screen unit of the first selected unit's
-  UI class is selected.
-- Types 0 and 2 only: `Input_UpdatePosition` (`0x001B51A0`) writes the pointer into `+0x194`
-  (the box follows the cursor) and calls `CheckBorderPan` (`0x001B4740`), which moves the camera
-  when the pointer is in the outer eighth of the screen.
-- Right release (`Input_ReleaseMouse2` `0x001B5310`) calls `CommandMove`.
-- The pad's context button is Circle (`GInputDevice` input 7 on device 4). While units are
-  selected the game registers one DWIM button for what the cursor is over: `GDwimMenuButton`
-  (vt `0x0035B9A0`; attack, pick up, enter, ...) or, over ground, `GMoveDwimMenuButton` (vt
-  `0x0035B8A0`). Press runs its focus key, release its hotkey (`GMenuItem` `0x00120F90`/
-  `0x00120F40`; move `0x0027C530`/`0x0027C3A0`, which also rotate the formation while held).
-- These callbacks, and `SelectChanging`'s `PlaySound`, wait on SIF: a synchronous shuttle call
-  can spin in `sceSifCheckStatRpc` (`0x002B71A0`) until its cycle budget runs out, because IOP
-  events are deferred during the call (17 of 60 synchronous left clicks overran, and the faulted
-  shuttle then refuses all native input until a state load). They run on the deferred shuttle,
-  through the ordinary scheduler. Injecting them as `GInputDevice` callbacks does not work: the
-  guest dispatches only when some callback's input fires, which an idle mission rarely does.
-- `GfsPointer::Select` (`0x0012DC30`) takes every object whose screen bounds overlap the box;
-  a box of 15 pixels or less takes the object nearest its centre.
+The mouse handlers and `SelectChanging`'s `PlaySound` wait on SIF, and the IOP's events are held back during a
+synchronous shuttle call: 17 of 60 synchronous left clicks ran out of cycles, and a faulted shuttle refuses all native
+input until a state load. They run on the deferred shuttle instead. The guest dispatches callbacks only when some
+input fires, which an idle mission rarely does, so `NativeInputDispatch` makes the port's own call every frame.
 
 ## Gaps (M1, `scratch/prompt-probe/mission-normal-current.p2s`)
 
@@ -49,11 +31,13 @@ relative paths, 1 is the absolute path the port drives (`SetInputType(1)`,
 | cursor at the screen edge scrolls | fixed: `HostPointerInput` scrolls the camera at arrow-key speed while the cursor is within 2% of an image edge or in a letterbox bar, and stops when it leaves the window (unit-tested) |
 | arrows scroll, wheel zooms | yes (camera input is unregistered while the left button is held) |
 | Esc or Enter skips the intro | fixed: with no menu open, `NativeMenuInput` calls the `GSkipLevelIntro` button's registered `GMenuItem::HotKeyActivate` synchronously (the guest dispatches input only on pad events); its `Process` stops the intro and destroys the button; checked live from `scratch/prompt-probe/mission-current.p2s` |
-| inline prompt text ("Press ✕ to Skip Intro") | PS2 glyph |
+| inline prompt text ("Press ✕ to Skip Intro") | fixed: "Press Enter to Skip"; still covered by the credits once the HUD shows during the intro |
 | right click on an enemy attacks | fixed: `NativeMouseButtons` runs the registered DWIM button's focus key on press and hotkey on release, as Circle does, on the deferred shuttle; live from `scratch/rts-audit/contact.p2s` (five marines next to drones): an enemy gives attack `0x60030`, ground moves the squad |
+| right click while the order card is up | fixed: the card replaces the unit's menu and its context button, so the port calls the pointer's own command for what is under it. Open: holding the button to turn the formation does nothing while the card is up |
+| W, P and F | the guest sends waypoints and patrols when the card closes, so the kept card closes after each point and comes back; clicked on the card, the order waits for a click on the ground (right click drops it). Open: a route of several points (Shift) |
 | minimap click jumps the camera | fixed: a left press or drag on the map calls `GAvPCamera::Move` (`0x001AF660`) with the world point under the pointer (`GMiniMap::GetCamPointerPos` mapping in `NativeMinimap`) and is not passed to selection; checked live at map centre (target 113, 113) and corner (9, 7) |
-| command card always visible and clickable | no: shown only while Tab (R2) is held |
-| buy units from a clickable production panel | no: the Comm Tech's Dropship Uplink (`GOrderingMenu`, vt `0x0033C720`) opens only through Q (R1 special) with one Comm Tech selected, and is navigated as the PS2 menu with key caps (Order O, Clear C, Select S, Exit E); units are not clickable and there is no always-available build hotkey |
+| command card always visible and clickable | fixed: up while units are selected, not during the intro; every order and stance is clickable, the stance in force has a lit cap (seen in M1) |
+| buy units from a clickable production panel | partly: the Comm Tech's Dropship Uplink (`GOrderingMenu`, vt `0x0033C720`) opens through Q (R1 special) with one Comm Tech selected; a "Q Dropship" button above the credits opens it. Rows, upgrades, Order, Clear and Exit are clickable (M1: two Infantry bought and ordered by mouse only). Still open: it needs one selected Comm Tech, so there is no always-available build button |
 | clicks never stall the shuttle | fixed: every mouse edge's calls run in order on the deferred shuttle; live: 180 mixed plain, Shift and Ctrl clicks with no overrun or refusal after one run of 60 with 36 refused edges that did not recur |
 
 ## Resolution

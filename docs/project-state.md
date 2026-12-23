@@ -1,19 +1,21 @@
 # AVPE project state
 
 Factual capability inventory. Epic intent is in
-[`project-goals.md`](project-goals.md), atomic work in [`issues/`](issues/), and
+[`project-goals.md`](project-goals.md), what is known about the game in the decomp
+([`avpe-decomp`](https://github.com/SomeoneIsWorking/avpe-decomp), pinned as `thirdparty/avpe-decomp`), atomic work in [`issues/`](issues/), and
 ownership in [`codemap.md`](codemap.md).
 
 `verified` — observed working. `partial` — named subset works, gap named.
 `blocked` — named item prevents completion. `missing` — absent.
 
-**Current focus:** S031 — convert the game's screens from PS2 to PC (issue 0022), starting
-with the in-mission command surfaces; S025 resumes after.
+**Current focus:** S031 — convert the game's screens from PS2 to PC (issue 0022), now in
+the order a player meets them: profile creation time, wide picture, profile name (issues 0024 to 0026), then the
+Alien and Predator campaigns and the unseen screens; S025 resumes after.
 
 | id | capability | state | evidence or gap |
 |---|---|---|---|
 | S001 | Preflight, user-asset discovery, disc conversion | verified | `avpe doctor`, `.env.example`, `src/avpe/cli.py`, `tools/raw2352.py` |
-| S002 | Game-native input and pointer map | verified | `docs/re/input-path.md` |
+| S002 | Game-native input and pointer map | verified | the decomp's [input](../thirdparty/avpe-decomp/docs/notes/input.md) and [pointer](../thirdparty/avpe-decomp/docs/notes/pointer.md) notes |
 | S003 | Maintained PCSX2 fork builds the AVPE integration | verified | tracked gitlink + `deps.toml`; builds through `avpe prepare` |
 | S004 | Surfaceless, silent control-test boot | verified | `tools/run_control_test.py` with offscreen Qt and null audio |
 | S005 | Live control channel (status, EE memory, savestate, input, snapshot) | verified | `docs/re/control-channel.md`; `tools/avpe_http.py` |
@@ -21,10 +23,10 @@ with the in-mission command surfaces; S025 resumes after.
 | S007 | Reusable VM-thread EE-call shuttle | verified | fork-local `EECallShuttle`; fails closed on cycle budget |
 | S008 | Native absolute pointer injection moves the cursor | verified | `NativeInput::MoveAbsolute` renders through guest input |
 | S009 | Native mouse selection and command clicks | verified | mouse edges run the guest's handlers and DWIM buttons on the deferred shuttle (issue 0021); Audio-menu buttons work |
-| S010 | Keyboard and mouse menu navigation | partial | pause-menu navigation verified; product-window delivery and full menu coverage open (issue #6) |
+| S010 | Keyboard and mouse menu navigation | partial | title, profile, campaign, briefing and pause menus work by mouse and keyboard in the product window; options, tutorials, bestiary, extras, save and load unseen (issue #6) |
 | S011 | Selector, camera, minimap, pointer-mode integration | partial | `Input_GPMove/Rotate/Zoom` invoked; minimap click/drag jumps the camera (live, issue 0021); no live selector-mode proof |
 | S012 | Fresh-clone provisioning through the zero-argument launcher | partial | submodule + deps prefix + target build automated; Ghidra-class RE prerequisites and platform gaps remain (issue #18) |
-| S013 | End-to-end windowed product playable with PC RTS controls | blocked | needs S009–S012 and S020; requires a clean windowed run through menus, selection, commands, camera, minimap |
+| S013 | End-to-end windowed product playable with PC RTS controls | partial | a new player reaches and plays the first Marine mission by mouse and keyboard (2026-12-23, `tools/play_product.py`); no mission finished, no other campaign started; open stumbles in issue 0023 |
 | S014 | AVP:E save/load boundary and on-card schema | partial | `CProfile` create/load/save/list boundary and record layout grounded; editable field semantics unproven |
 | S015 | Atomic versioned PC-native save backend | partial | `src/avpe/native_save_store.py` container; game path does not yet use it end to end |
 | S016 | Game save/load without a virtual PS2 memory card | blocked | needs S014 and S015; no card UI or card-format prompt may be reachable |
@@ -40,9 +42,9 @@ with the in-mission command surfaces; S025 resumes after.
 | S026 | Clean-room AVP:E-specific HLE service implementation | blocked | blocked by S025; needs success, error, timing, ordering, and loud refusal of unknown services |
 | S027 | Supported target boots and runs without retail BIOS bytes | blocked | blocked by S026 |
 | S028 | HLE behavior differentially verified against the BIOS oracle | blocked | blocked by S025 and S026 |
-| S029 | Product prompts name PC actions instead of PS2 buttons | partial | every `MASTER.TBD` glyph-mesh prompt is covered by a key cap keyed by its drawing item (Enter confirm, Esc back, label letter for other commands, as in a PC RTS) at the VU1-placed rect; live placement and keys verified in the M1 pause menu; key caps seen in the product's profile menus (Enter/Esc); order letters fire without R2 through `NativeUnitCommands` (W placed a waypoint live), Tab holds the card, 1-4/Ctrl+1-4 recall/assign control groups and Space/Backspace jump to event/base and Q fires the unit special (group, base and Comm Tech special verified live); inline font glyphs and configurable bindings missing (issue #8) |
+| S029 | Product prompts name PC actions instead of PS2 buttons | partial | every `MASTER.TBD` glyph-mesh prompt is covered by a key cap keyed by its drawing item (Enter confirm, Esc back, label letter for other commands, as in a PC RTS) at the VU1-placed rect; live placement and keys verified in the M1 pause menu; key caps seen in the product's profile menus (Enter/Esc); order letters fire without R2 through `NativeUnitCommands` (W placed a waypoint live), the order card stays up with its stances lit, 1-4/Ctrl+1-4 recall/assign control groups and Space/Backspace jump to event/base and Q fires the unit special (group, base and Comm Tech special verified live); inline sentences name Enter with room for its cap; tutorial text glyphs and configurable bindings missing (issue #8) |
 | S030 | Hosted redistributable build and verification matrix | partial | `.github/workflows/verify.yml` covers Linux, Intel macOS, and Apple Silicon macOS; Windows not covered |
-| S031 | Every game screen behaves as a PC game, not the PS2 game | partial | issue 0022 lists each UI class: most menus are PS2 list navigation with key caps, the order card and Dropship Uplink are not clickable, the Alien and Predator campaigns, save/load and many screens are unseen under the port |
+| S031 | Every game screen behaves as a PC game, not the PS2 game | partial | issue 0023 lists the gaps in the player's order, issue 0022 each UI class: the order card and Dropship Uplink are clickable; the picture is 4:3 (issue 0025), the Alien and Predator campaigns, save/load and many screens are unseen under the port |
 
 ## Comparison baseline
 
@@ -51,15 +53,19 @@ PS2 behaviour; issue 0022 lists it.
 
 | area | original | this port |
 |---|---|---|
-| prompts | PS2 button glyphs; title and load errors "Press START button" | PC key caps over every glyph-mesh prompt; title and load errors name Enter, which dismisses the load error |
+| prompts | PS2 button glyphs; title and load errors "Press START button" | PC key caps over every glyph-mesh prompt; every "Press ..." sentence names Enter; no wording about consoles or memory cards |
 | menus | pad | arrows, Enter/Space, Esc/Backspace, mouse, prompted letters |
-| orders | hold R2, press a face button | order letters (A, N, D, S, P, F, W) without a hold; Tab holds the order card |
+| orders | hold R2, press a face button | the order card stays up while units are selected; order letters (A, N, D, S, P, F, W) or a click, nothing held |
+| Dropship Uplink | R1 on a Comm Tech, d-pad | Q or the HUD's button; units, upgrades and orders by click |
+| films | some cannot be skipped | any ends on Enter, Esc or a click |
+| new save | asks to format a memory card | the save file is made ready without a question |
+| window | TV | fullscreen at the screen's resolution |
 | control groups | d-pad recalls, L2 + d-pad assigns | 1-4 recalls, Ctrl+1-4 assigns |
 | jumps and special | Triangle event, Square base, R1 special | Space, Backspace, Q |
 | mouse selection | hold grows a selection disk around the press point | drag a box from the press point to the cursor; double-click or Ctrl+click selects the type; Shift+click adds or removes; the cursor at the edge scrolls |
 | minimap | pad only | left click or drag on the map moves the camera there |
 | mission intro | ✕ skips | Enter, Esc or a click skips |
-| right click | moves the selection (Circle runs the context action) | the context action, as Circle: attack an enemy, move on ground, hold to rotate the formation |
+| right click | moves the selection (Circle runs the context action) | the context action, as Circle: attack an enemy, move on ground |
 | unit status panel | the unit under the pointer only | the unit under the pointer, else the first selected unit |
 | loading | optical reads | native asset store (S024) |
 

@@ -33,77 +33,11 @@ gives:
 Both resolve through `resource->vtable[0x18]` = 0x001884e0 and
 `workspace->vtable[0x14]` = 0x001362c0.
 
-## Screen space
+## Screen and drawing
 
-The framebuffer is 640 x 448: `CRendAPI::GetResolution` (`0x00178930`) returns the RECT
-`{0, 0, 640, 448}` at `0x003C9FE0`, `FRAMEBUFFER_Init(0x280, 0x1C0)` has one caller, and
-`sceGsSetDefDrawEnv` centres it with `XYOFFSET` `OFX = 1728`, `OFY = 1824` (`2048 - 224`). The draw
-area, pointer clamp, menu pointer centre `(320, 224)` and screen-bbox culling all use 448.
-
-Window viewports are a separate box. `BeginLayer` (`0x00179220`) scales layer rects by 640 x 480, and
-live, seven of nine windows are 640 x 480; the prompts draw in window 7 (`*0x003C6680`), 640 x 480,
-so `vh/2 = cy = 240`. Rows 448..480 of such a window have no pixels under them.
-
-`/snap` (`NativeSnapshotRoute`) calls `SaveMemorySnapshot(0, 0, apply_aspect=true, ...)`, so its
-640 x 480 image is the 448-row framebuffer stretched by 480/448. Snapshot rows must be scaled by
-448/480 before they are compared with guest coordinates.
-
-## Culling transform (CPU)
-
-`GetScreenBoundingBox` (`0x00135AF0`) projects the stored bbox corners at `mesh+0x1C..0x30` through
-`TransformPoint` (`0x00175BF0`):
-
-```text
-c       = (x, y, z, Wseed) * (Model(0x003C65E0) * Screen(CWindowData+0x140))
-ScreenY = (c.y / c.w) * (vh/2) + (y0 + vh/2)       top-origin, framebuffer pixels
-```
-
-`Screen` is built by `CalcScreenMatrix` (`0x00176240`) from `CWindowData+0xC0` and the viewport.
-For the prompts this gives x 98..122 / 158..182, y 391..415.
-
-## Draw transform (VU1)
-
-`PS2ProcessVerts` (`0x00188720`) builds the per-mesh VU1 packet; it does no coordinate math. The
-geometry it ships is the submesh vertex stream, decoded by `src/avpe/ps2_submesh_stream.py`:
-
-```text
-mesh+0x4C -> submesh record; record+0x10 -> stream pointer array -> stream
-+0x00  u16 count, u16 count, u16 packet offset (from +4), u16 0
-+0x08  f32 scale x, y, z          (the bbox max corner)
-+4+off DMAtag RET qwc=4 | VIF NOP | UNPACK V4-16 num=8 addr=0x25 FLG
-       per vertex: (x, y, z, u) (nx, ny, nz, v) int16
-```
-
-Live, both prompts decode to exactly the stored bbox (y 16..40, z 5, normal `(0, 0, 1)`).
-Packet words w28/w29 (`piVar9[0x15]`/`[0x16]`, measured 0.0) are UV offsets added at micro
-`0x202..0x203`, not a position translation.
-
-The VU1 program is in the ELF inside `SpriteMeshDMA` (`0x002CEB00`, 675 QWC), sent every frame by
-`EndFrame` over VIF1. The packet is `STCYCL 1,1`, `UNPACK V4-32 num=64 addr=0` (data memory
-q0..q63 = guest `0x2CEB10 + 16q`), `DIRECT 2`, `BASE 0x58`, `OFFSET 0x100`, then six `MPG`
-(cmd `0x4A`) loading micro `0x000..0x4FF` and `0x7F0`, then `MSCAL 0`. Code starts at guest
-`0x2CEF50`; `_$code_mesh` is micro `0x06F`, `_$comp_verts` `0x180`. Read the ELF little-endian.
-
-Per vertex, from the instructions:
-
-```text
-pos    = ITOF15(q16) * q31.xyz                       stream scale; no additive term
-clip   = (pos, 1) * (Model q33..36 * VP slot+0..3)   composed at micro 0x09A..0x0A9
-screen = clip.xyz / clip.w * slot+4.xyz + slot+5.xyz  micro 0x216..0x217, FTOI4 at 0x221
-```
-
-The slot is `ViewportData` (`0x002CEBD0 + 0x60 * window`, VU1 q12 + 6 * window), written by
-`EndFrame` from `CWindowData` (`0x003C66A0 + 0x210 * window`):
-
-```text
-slot+4 = (halfW WD+0x1D4, halfH WD+0x1DC, ...)
-slot+5 = (cx WD+0x1D0 + 1728, cy WD+0x1D8 + 1824 - 8.0, ...)    EndFrame 0x00178DB4..0x00178E88
-```
-
-After the GS subtracts `XYOFFSET`, `y_px = n_y * halfH + cy - 8`. `CalcScreenMatrix` applies the same
-`halfH` and `cy` and nothing else, so **VU1 draws every mesh 8 framebuffer pixels above where the
-culling transform puts it; horizontal is identical.** The `8.0` is the literal `0x41000000` loaded
-at `0x00178DCC`.
+The guest's screen space, culling rectangle and VU1 drawing are in the decomp:
+[rendering.md](../../thirdparty/avpe-decomp/docs/notes/rendering.md). `src/avpe/ps2_submesh_stream.py` decodes the vertex stream.
+`/snap` saves the 448-row framebuffer stretched to 480 rows, so scale its rows by 448/480 before comparing them.
 
 ## Measurement
 
@@ -129,29 +63,9 @@ and Back at 158..182 x 383..407.
 
 ## Glyph identity
 
-Every menu button icon is one of five `CRendPS2Mesh` publics in `MASTER.TBD`, all on
-`__avp_art_menus_main_ps2buttons_tga` except R1:
-
-| label | GetCRC | button |
-|---|---|---|
-| `TopButton` | `0x5F8391BF` | Triangle |
-| `BottomButton` | `0xA67152A0` | Cross |
-| `RightButton` | `0x361BAEBF` | Circle |
-| `LeftButton` | `0x0CCCE1E0` | Square |
-| `R1Button` | `0x0FA27263` | R1 |
-
-Each is found through the TBD fixup symbol table (`pSymbolTable__16CTbdFixupManager` at
-`0x00367350` -> `{mask, buckets}`; bucket `buckets + (key & mask) * 0xC` = `{entries, last index,
-cap}`; entry `{value, key, label}`; `CHashTableElement::Find` at `0x001731A0` scans `0..last`
-inclusive). Live, `BottomButton` and `TopButton` resolve to the Select/Back meshes `0x0135EB7C` and
-`0x0135EA3C`. The pause items are `MainSelectButton` (`0x6449F1DE`) and `MainBackButton`
-(`0x36D11C7B`), whose authored `pResource` (`GMenuItem+0xF0`) points at those meshes.
-
-A glyph does not say what its item does: `GCommandListMenu` panels draw the Cross glyph for Patrol
-and the Triangle glyph for Gather. The meaning is the drawing item's. Its `CRender` node is
-`workspace+4` at the `GetMatrix` hook and is embedded at `GMenuItem+0x70`; the item carries its
-`HotKey` event CRC at `+0x118` and its label C string at `+0x148` (live: `MainBackButton`
-`0x012E9540`, `FrontEndBack`, "Back"; `MainSelectButton` `0x012E8A60`, `FrontEndSelect`, "Select").
+In the decomp: [prompts.md](../../thirdparty/avpe-decomp/docs/notes/prompts.md). The glyph does not say what its item does, so a key cap
+follows the drawing item: its `CRender` node is embedded at `GMenuItem+0x70`, its hotkey is at `+0x118` and its label
+at `+0x148`.
 
 ## PC keys
 
@@ -170,7 +84,7 @@ A letter key triggers its item through the item's own registered `GMenuItem::Hot
 (`NativeMenuInput::ActivateItem`; surfaceless seam `POST /input/menu-item`). W/A/S/D are not
 bound, so the letters stay free.
 
-Esc fires the menu's Back item the same way, as the pad's Back does (`docs/re/input-path.md`).
+Esc fires the menu's Back item the same way, as the pad's Back does ([menus.md](../../thirdparty/avpe-decomp/docs/notes/menus.md)).
 Calling `GMenu::Cancel` with no item instead left Load/New Profile undrawn after Esc from Load
 Profile; live, Esc now returns from Load Profile to a drawn Load/New menu, from Audio to Options and
 from the pause menu to the mission, and is refused on Load/New, which has no Back item. The ~30 s
@@ -246,8 +160,8 @@ The order card is the in-game `GToggleMenuButton` (vtable `0x0035B3A0`, R2):
 pointer is busy (`GAvPPointer+0x1B8`) or L1 shift (`GInGameMenu+0x290`) is held, sets
 `GInGameMenu+0x293` and `SwitchMenu`s to the order menu at item `+0x114`; `_Release` fires its
 `HotKeyActivate` (`0x0027D1B0`), which clears the flag and `Refresh`es back to the unit's menu.
-The card replaces the unit's menu while shown, unregistering its items, so it cannot stay up as a
-StarCraft card would. Unit-menu pad bindings (Marine): d-pad `Left_{Top,Right,Bottom,Left}ClusterButton_Release`
+The card replaces the unit's menu while shown, unregistering its items. The port keeps it up while units are
+selected (until a pad is used) and closes it for the length of a unit-menu key. Unit-menu pad bindings (Marine): d-pad `Left_{Top,Right,Bottom,Left}ClusterButton_Release`
 = control groups 1-4, Triangle `Right_TopClusterButton_Release` = event, Cross
 `Right_BottomClusterButton_Release` = select, Square `Right_LeftClusterButton_Release` = jump to
 base, R1 `RightTopShoulderButton_Release` = the unit's special, L1 shift, L2 grouping.
@@ -258,18 +172,17 @@ dispatch per frame:
 | PC key | Sequence | Guest effect |
 |---|---|---|
 | unprompted letter, units selected | R2 press, card item by letter, R2 release | the order (label rule of the key caps, registry order: Aggressive A, No Attack N, Defensive D, Stand Ground S, Patrol P, Follow F, Waypoint W; Waypoint adds one at the pointer) |
-| Tab held | R2 press / R2 release | shows the card |
 | 1-4 | group item (d-pad up, right, down, left) | `GPlayerManager::SelectGroup`; a second press within the window centres the camera |
 | Ctrl+1-4 | L2 press (`GGroupingButton`, `GInGameMenu+0x291/0x292`), group item, L2 release | `CreateGroup` |
 | Space | event item | `GMiniMap::GoToBattleEvent` |
 | Backspace | base item | `GAvPMenu::JumpToBase` |
 | Q, unprompted | special item (`RightTopShoulderButton_Release`, R1) | the unit type's special, `GMarineUI::ItemActivated`: Comm Tech opens the Dropship Uplink (one unit selected), Synthetic drops an item, Atmos sets up, Demo Kit triggers, Loader drops or exits |
 
-Unit-menu keys do nothing while the card is shown: its stance items take the same d-pad events.
-Live: W placed a waypoint and returned to the unit menu; Tab showed and hid the card; Ctrl+1 then
+Unit-menu keys close the card first: its stance items take the same d-pad events.
+Live: W placed a waypoint and returned to the unit menu; Ctrl+1 then
 1 reselected a deselected marine;
 Backspace moved the camera to the base; Q on the Comm Tech opened the Dropship Uplink, whose own
-items then took key caps (Order O, Clear C, Select S, Exit E).
+items then took key caps (Order O, Clear C, Select S, Exit Esc).
 
 ## Status panel
 

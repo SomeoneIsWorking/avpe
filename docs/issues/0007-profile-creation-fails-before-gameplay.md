@@ -1,17 +1,23 @@
 ---
 id: 7
 title: Profile creation fails before gameplay
-status: investigating
+status: resolved
 symptom: The windowed product reaches profile creation but cannot create a profile, preventing entry into gameplay
 state_items: S013,S014,S016
 tags: profile,save,memory-card,playability
 created: 2026-08-27
-updated: 2026-09-08
+updated: 2026-12-23
 ---
 
 ## Root cause
 
-Not yet isolated. Profile creation is not one card write: the game creates the
+The profile was created; the player could not leave the screen that said so. "Profile Created! Press ... to
+Continue" (as other one-button messages) has no focused item, and the port only activated the focused one, so
+Enter did nothing. `NativeMenuInput::FindMenuActivation` now activates such a message's own button, and a
+click anywhere does the same. Seen in a new data folder on 2026-12-23: profile created, campaign entered,
+the profile there again after a restart.
+
+Before that was known: profile creation is not one card write: the game creates the
 profile directory and outer record, then provisions four padded save slots,
 `List.ico`, `blart.dat`, and `icon.sys`. The product card contains the generated
 `BASLUS-20147F991C326` directory string and `Extinction 1`, so the initial
@@ -243,7 +249,7 @@ only that it scheduled pad injection; it does not prove that the normal title
 callback consumed it. Live guest-buffer sampling then identified the cause:
 the complete hold occurred during CPS2Input initialization, before its first
 valid report. The state/offset evidence and read-only admission contract are
-in [the input-path authority](../re/input-path.md). This was not a pressure
+in [the input-path authority](../../thirdparty/avpe-decomp/docs/notes/input.md). This was not a pressure
 mapping, profile-construction, or card-provisioning failure.
 
 `NativePadReadiness` now delays the one queued diagnostic physical action until

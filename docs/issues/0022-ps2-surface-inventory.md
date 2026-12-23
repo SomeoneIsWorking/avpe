@@ -1,4 +1,10 @@
-# 0022 PS2 surface inventory
+---
+id: 22
+title: PS2 surface inventory
+status: open
+created: 2026-10-09
+updated: 2026-12-23
+---
 
 Every user-facing screen and HUD element in `SLUS_201.47` (its `ClassId__` symbols), with what
 the port has changed. Most of the game is still the PS2 game: list menus moved by d-pad focus, pad
@@ -34,8 +40,8 @@ mapped to pad buttons. `ps2` — unchanged. `unseen` — never reached under the
 | `GAvPPointer`, `GMarinePointer` | selection, right-click, edge scroll, minimap | pc for Marines (issue 0021); selection still drawn as a disk |
 | `GMarineUI` | Marine unit menu (d-pad items, R1 special) | caps: order letters, groups, Space/Backspace, Q; items not clickable |
 | `GAlienUI`, `GPredatorUI` | Alien and Predator unit menus | unseen: no key or mouse path checked |
-| `GCommandListMenu`, `GToggleMenuButton` | order card | caps: shown only while Tab is held, not clickable |
-| `GOrderingMenu`, `GOrderingIconDisplay`, `GMiscCostDisplay`, `GUnitCapDisplay` | Marine Dropship Uplink (buy units) | caps: opens only with Q on one Comm Tech; PS2 navigation, items not clickable |
+| `GCommandListMenu`, `GToggleMenuButton` | order card | pc: stays up, clickable |
+| `GOrderingMenu`, `GOrderingIconDisplay`, `GMiscCostDisplay`, `GUnitCapDisplay` | Marine Dropship Uplink (buy units) | pc: clickable, opened by Q or the HUD button; needs one selected Comm Tech |
 | `GAlienUpgradeMenu`, `GConfirmUpgradeMenu` | Alien morph and upgrade | unseen |
 | Predator honour and skull spending (`GStatSkullsDisplay`, `GStatSkullKeeperEnergyDisplay`) | Predator economy | unseen |
 | `GInGameStatMenu`, `GStatSubMenu`, `GStat*Display` | unit status panel | pc: follows pointer or first selected unit |
