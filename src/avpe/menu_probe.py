@@ -5,9 +5,10 @@ import time
 from pathlib import Path
 
 from avpe.control_http import request_bytes, request_json
+from avpe.guest_symbols import guest_hex
 
 
-MENU_INPUT_ANALOG = ("0x00000000", "0xffffffff", "0x00125230")
+MENU_INPUT_ANALOG = ("0x00000000", "0xffffffff", guest_hex("InputAnalog__5GMenuFP10CInputData"))
 
 
 def menu_action(

@@ -5,11 +5,12 @@ from __future__ import annotations
 import json
 
 from avpe.control_http import request_bytes
+from avpe.guest_symbols import guest
 from avpe.native_bios_call import BiosCallError, call_signed_v0
 
 
-RELEASE_ALARM = 0x002B3BF0
-I_RELEASE_ALARM = 0x002B3C10
+RELEASE_ALARM = guest("ReleaseAlarm")
+I_RELEASE_ALARM = guest("iReleaseAlarm")
 INVALID_ID = 0xFFFFFFFF
 EXPECTED_RESULTS = {
     "release_alarm": 0,

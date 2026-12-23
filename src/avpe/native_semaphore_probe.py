@@ -7,18 +7,19 @@ import struct
 from typing import Any
 
 from avpe.control_http import request_bytes
+from avpe.guest_symbols import guest
 from avpe.native_bios_call import BiosCallError, call_signed_v0
 
 
-CREATE_SEMA = 0x002B3E20
-DELETE_SEMA = 0x002B3E30
-SIGNAL_SEMA = 0x002B3E40
-I_SIGNAL_SEMA = 0x002B3E50
-WAIT_SEMA = 0x002B3E60
-POLL_SEMA = 0x002B3E70
-I_POLL_SEMA = 0x002B3E80
-REFER_SEMA = 0x002B3E90
-I_REFER_SEMA = 0x002B3EA0
+CREATE_SEMA = guest("CreateSema")
+DELETE_SEMA = guest("DeleteSema")
+SIGNAL_SEMA = guest("SignalSema")
+I_SIGNAL_SEMA = guest("iSignalSema")
+WAIT_SEMA = guest("WaitSema")
+POLL_SEMA = guest("PollSema")
+I_POLL_SEMA = guest("iPollSema")
+REFER_SEMA = guest("ReferSemaStatus")
+I_REFER_SEMA = guest("iReferSemaStatus")
 INVALID_ID = 0xFFFFFFFF
 DESCRIPTOR = struct.pack("<6I", 0, 1, 0, 0, 0, 0)
 

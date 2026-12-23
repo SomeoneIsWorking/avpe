@@ -5,24 +5,25 @@ from __future__ import annotations
 import json
 
 from avpe.control_http import request_bytes
+from avpe.guest_symbols import guest
 from avpe.native_bios_call import BiosCallError, call_signed_v0
 
 
-DELETE_THREAD = 0x002B3C30
-START_THREAD = 0x002B3C40
-REFER_THREAD_STATUS = 0x002B3D20
-I_REFER_THREAD_STATUS = 0x002B3D30
-RELEASE_WAIT_THREAD = 0x002B3CF0
-I_RELEASE_WAIT_THREAD = 0x002B3D00
-WAKEUP_THREAD = 0x002B3D50
-I_WAKEUP_THREAD = 0x002B3D60
-CANCEL_WAKEUP_THREAD = 0x002B3D70
-I_CANCEL_WAKEUP_THREAD = 0x002B3D80
-SUSPEND_THREAD = 0x002B3D90
-I_SUSPEND_THREAD = 0x002B3DA0
-RESUME_THREAD = 0x002B3DB0
-I_RESUME_THREAD = 0x002B3DC0
-JOIN_THREAD = 0x002B3DD0
+DELETE_THREAD = guest("DeleteThread")
+START_THREAD = guest("StartThread")
+REFER_THREAD_STATUS = guest("ReferThreadStatus")
+I_REFER_THREAD_STATUS = guest("iReferThreadStatus")
+RELEASE_WAIT_THREAD = guest("ReleaseWaitThread")
+I_RELEASE_WAIT_THREAD = guest("iReleaseWaitThread")
+WAKEUP_THREAD = guest("WakeupThread")
+I_WAKEUP_THREAD = guest("_iWakeupThread")
+CANCEL_WAKEUP_THREAD = guest("CancelWakeupThread")
+I_CANCEL_WAKEUP_THREAD = guest("iCancelWakeupThread")
+SUSPEND_THREAD = guest("SuspendThread")
+I_SUSPEND_THREAD = guest("_iSuspendThread")
+RESUME_THREAD = guest("ResumeThread")
+I_RESUME_THREAD = guest("iResumeThread")
+JOIN_THREAD = guest("JoinThread")
 INVALID_ID = 0xFFFFFFFF
 EXPECTED_RESULTS = {
     "delete_thread": -1,

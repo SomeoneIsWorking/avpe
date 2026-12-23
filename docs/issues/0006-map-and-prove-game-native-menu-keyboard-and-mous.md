@@ -51,7 +51,7 @@ The Audio constructor then copied those leaked volumes into the profile on
 reopening. Audio Cancel now invokes the unique authored `AudioBackButton`'s
 registered `HotKeyActivate`, preserving the original rollback and teardown.
 Other menus retain their existing virtual Cancel. Exact addresses and object
-admission requirements live in [the input contract](../re/input-path.md).
+admission requirements live in [the input contract](../../thirdparty/avpe-decomp/docs/notes/menus.md).
 
 The final surfaceless, null-muted run observed Music `1.0 → 0.9832763671875 →
 1.0` through native Left/Right. Three more Left actions previewed
@@ -212,7 +212,7 @@ Save-menu entry, and Cancel with zero changed card bytes.
 ### Finding (2026-09-05, native Zono-logo cancellation)
 
 The apparent `GVideoPlayer::Input_Cancel` route is a no-op. The grounded
-abort, readiness, and complete cleanup contract is in `docs/re/input-path.md`.
+abort, readiness, and complete cleanup contract is in the decomp ([movies.md](../../thirdparty/avpe-decomp/docs/notes/movies.md)).
 A diagnostic call to original `videoDecAbort` first demonstrated that route,
 but was not used as shipping execution evidence.
 

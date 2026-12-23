@@ -4,7 +4,9 @@ import json
 import time
 from collections.abc import Callable
 
+from avpe.bios_capture_errors import BiosGameLoadCaptureError
 from avpe.control_http import request_bytes
+from avpe.guest_symbols import guest, guest_hex
 from avpe.menu_probe import (
     await_menu_transition,
     await_settled_menu_state,
@@ -22,19 +24,13 @@ from avpe.native_pause_quit_probe import (
     pause_selection_rectangles,
 )
 
-GAME_LOAD_TRACE_ENTRY_PC = 0x00130000
-GAME_LOAD_TRACE_RETURN_PC = 0x00130168
-GAME_LOAD_PACIFY_PROCESS_PC = 0x00202C20
-GAME_LOAD_MENU_VTABLE = "0x00341620"
-LOAD_CONFIRMATION_MENU_VTABLE = "0x00340930"
-MISSION_GOALS_MENU_VTABLE = "0x00342570"
-SLOT_ENUMERATION_OWNER_PC = 0x00130800
-
-
-class BiosGameLoadCaptureError(RuntimeError):
-    def __init__(self, message: str, trace: dict[str, object] | None = None) -> None:
-        super().__init__(message)
-        self.trace = trace
+GAME_LOAD_TRACE_ENTRY_PC = guest("LoadGame__8CProfileFi")
+GAME_LOAD_TRACE_RETURN_PC = guest("CProfile_LoadGame_exit")
+GAME_LOAD_PACIFY_PROCESS_PC = guest("Process__15GLoadPacifyMenuFv")
+GAME_LOAD_MENU_VTABLE = guest_hex("__vt__13GLoadGameMenu")
+LOAD_CONFIRMATION_MENU_VTABLE = guest_hex("__vt__21GLoadConfirmationMenu")
+MISSION_GOALS_MENU_VTABLE = guest_hex("__vt__17GMissionGoalsMenu")
+SLOT_ENUMERATION_OWNER_PC = guest("BuildGameList__8CProfileFv")
 
 
 def game_load_boundary_is_verified(trace: object) -> bool:
@@ -151,7 +147,7 @@ def run_slot_enumeration_phase(
         "owner_pc": SLOT_ENUMERATION_OWNER_PC,
         "menu_vtable": GAME_LOAD_MENU_VTABLE,
         "import_counts": counts,
-        "sync_wrapper_pc": 0x002C0580,
+        "sync_wrapper_pc": guest("sceMcSync"),
         "complete": True,
     }
     trace["game_load_preparation"] = preparation

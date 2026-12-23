@@ -1,5 +1,8 @@
 # AVP:E port
 
+Facts about the game go into the decomp (`thirdparty/avpe-decomp`: symbol map, `docs/notes/`), pushed there first; this
+repository names guest addresses only through the map (`AVPE::Symbol::<name>`, Python `guest("<name>")`).
+
 Module owners:
 
 - `thirdparty/pcsx2/pcsx2/AVPE/GuestObjects.*` owns validated reads of AVP:E
@@ -161,7 +164,10 @@ Module owners:
 - `AVPE.cpp` owns the diagnostic control transport only. Its routes may carry
   proof intent but do not define shipping input policy.
 
-Agent runtime tests use `tools/run_control_test.py` only. They are null-muted
+Agents play the product with `tools/play_product.py`: the real `avpe` in a headless
+Gamescope with real key and mouse events, silent, with its own data folder. Never start
+`./run.sh` or the user's `~/.local/share/AVPE` data for a test. Runs that need game state
+use `tools/run_control_test.py`. They are null-muted
 and surfaceless, except that `--window` presents to a private Xvfb display
 (`src/avpe/virtual_display.py`) so a probe can capture the presented frame.
 Full verifier: `tools/verify.py`; hosted CI entry: `tools/ci.py`.

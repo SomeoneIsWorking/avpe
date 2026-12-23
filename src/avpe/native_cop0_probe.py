@@ -5,10 +5,11 @@ from __future__ import annotations
 import json
 
 from avpe.control_http import request_bytes
+from avpe.guest_symbols import guest
 from avpe.native_bios_call import BiosCallError, call_signed_v0
 
 
-GET_COP0 = 0x002B4090
+GET_COP0 = guest("GetCop0")
 # These registers were stable across two restored-state runs. Volatile timing
 # and exception registers remain outside this snapshot phase.
 EXPECTED_REGISTERS = {

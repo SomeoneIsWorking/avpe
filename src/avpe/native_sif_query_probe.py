@@ -5,10 +5,11 @@ from __future__ import annotations
 import json
 
 from avpe.control_http import request_bytes
+from avpe.guest_symbols import guest
 from avpe.native_bios_call import BiosCallError, call_signed_v0
 
 
-SIF_GET_REG = 0x002B4230
+SIF_GET_REG = guest("sceSifGetReg")
 EXPECTED_REGISTERS = {
     "selector_0": 0x0000000000000000,
     "selector_1": 0x0000000000000000,

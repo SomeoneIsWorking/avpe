@@ -5,16 +5,17 @@ from __future__ import annotations
 import json
 
 from avpe.control_http import request_bytes
+from avpe.guest_symbols import guest
 from avpe.native_bios_call import BiosCallError, call_signed_v0
 
 
-DELETE_EVENT_FLAG = 0x002B3F30
-SET_EVENT_FLAG = 0x002B3F40
-I_SET_EVENT_FLAG = 0x002B3F50
-POLL_EVENT_FLAG = 0x002B3F90
-I_POLL_EVENT_FLAG = 0x002B3FA0
-REFER_EVENT_FLAG = 0x002B3FB0
-I_REFER_EVENT_FLAG = 0x002B3FC0
+DELETE_EVENT_FLAG = guest("RFU081_DeleteEventFlag")
+SET_EVENT_FLAG = guest("RFU082_SetEventFlag")
+I_SET_EVENT_FLAG = guest("RFU083_iSetEventFlag")
+POLL_EVENT_FLAG = guest("RFU087_PollEvnetFlag")
+I_POLL_EVENT_FLAG = guest("RFU088_iPollEvnetFlag")
+REFER_EVENT_FLAG = guest("RFU089_ReferEventFlagStatus")
+I_REFER_EVENT_FLAG = guest("RFU090_iReferEventFlagStatus")
 INVALID_ID = 0xFFFFFFFF
 EXPECTED_RESULTS = {
     "delete_event_flag": 10,

@@ -4,13 +4,14 @@ import json
 import struct
 
 from avpe.control_http import request_bytes
+from avpe.guest_symbols import guest
 from avpe.native_menu_pointer_dispatch_probe import dispatch_dispatched_menu_pointer_at
 
 LOAD_MENU_ACTION = "0xCA788CFB"
 PAUSE_QUIT_TEXT = "Quit"
-RENDER_SELECTED_LIST = 0x003B40B0
+RENDER_SELECTED_LIST = guest("SelectedList__7CRender")
 RENDER_SELECTED_LIST_BYTES = 20_480
-RENDER_SELECTED_END = 0x0036706C
+RENDER_SELECTED_END = guest("pSelected__7CRender")
 RENDER_SELECTION_BYTES = 20
 MAX_PAUSE_SELECTION_CANDIDATES = 64
 RENDER_SCREEN_WIDTH = 639

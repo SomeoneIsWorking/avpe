@@ -5,10 +5,11 @@ from __future__ import annotations
 import json
 
 from avpe.control_http import request_bytes
+from avpe.guest_symbols import guest
 from avpe.native_bios_call import BiosCallError, call_signed_v0
 
 
-SIF_DMA_STAT = 0x002B41C0
+SIF_DMA_STAT = guest("sceSifDmaStat")
 INVALID_DMA_TOKEN = 0xFFFFFFFF
 EXPECTED_RESULT = -1
 

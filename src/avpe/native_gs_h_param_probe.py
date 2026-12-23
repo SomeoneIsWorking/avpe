@@ -6,10 +6,11 @@ import json
 import time
 
 from avpe.control_http import request_bytes, request_json
+from avpe.guest_symbols import guest
 from avpe.native_guest_buffer import GuestBufferError, read_guest_buffer, write_guest_buffer
 
 
-GET_GS_H_PARAM = 0x002B3EE0
+GET_GS_H_PARAM = guest("GetGsHParam")
 BUFFER_ADDRESSES = (0x01FF0000, 0x01FF0010, 0x01FF0020)
 BUFFER_SIZE = 16
 SENTINEL_HEX = "cc" * BUFFER_SIZE

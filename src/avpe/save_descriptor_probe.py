@@ -7,8 +7,10 @@ from dataclasses import asdict, dataclass
 import struct
 from typing import Any
 
+from avpe.guest_symbols import guest
 
-CLASS_TYPE_DATABASE_ADDRESS = 0x003B10B0
+
+CLASS_TYPE_DATABASE_ADDRESS = guest("theClassTypeDatabase_870")
 CLASS_TYPE_ARRAY_POINTER_OFFSET = 0x00
 CLASS_TYPE_ARRAY_COUNT_OFFSET = 0x04
 CLASS_TYPE_ARRAY_CAPACITY_OFFSET = 0x08
@@ -69,18 +71,18 @@ class SaveExDispatch:
 
 
 SAVE_EX_IMPLEMENTATION_ADDRESSES = {
-    "GObject": 0x001070A0,
-    "GFOWSaver": 0x00110450,
-    "GHiveNode": 0x0019FFC0,
-    "GAlienCarrier": 0x001A8850,
-    "GUnit": 0x001C0C80,
-    "GChestBurster": 0x001DD8E0,
-    "GDropShip": 0x001DF840,
-    "GHugger": 0x001F1DC0,
-    "GPlayerManager": 0x001F5E40,
-    "GObjectAI": 0x00223090,
-    "GDropPod": 0x0023EF40,
-    "GAlarm": 0x00248A30,
+    "GObject": guest("SaveEx__7GObjectFR15CLoadSaveBuffer"),
+    "GFOWSaver": guest("SaveEx__9GFOWSaverFR15CLoadSaveBuffer"),
+    "GHiveNode": guest("SaveEx__9GHiveNodeFR15CLoadSaveBuffer"),
+    "GAlienCarrier": guest("SaveEx__13GAlienCarrierFR15CLoadSaveBuffer"),
+    "GUnit": guest("SaveEx__5GUnitFR15CLoadSaveBuffer"),
+    "GChestBurster": guest("SaveEx__13GChestBursterFR15CLoadSaveBuffer"),
+    "GDropShip": guest("SaveEx__9GDropShipFR15CLoadSaveBuffer"),
+    "GHugger": guest("SaveEx__7GHuggerFR15CLoadSaveBuffer"),
+    "GPlayerManager": guest("SaveEx__14GPlayerManagerFR15CLoadSaveBuffer"),
+    "GObjectAI": guest("SaveEx__9GObjectAIFR15CLoadSaveBuffer"),
+    "GDropPod": guest("SaveEx__8GDropPodFR15CLoadSaveBuffer"),
+    "GAlarm": guest("SaveEx__6GAlarmFR15CLoadSaveBuffer"),
 }
 
 

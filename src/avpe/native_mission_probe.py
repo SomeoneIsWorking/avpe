@@ -5,6 +5,7 @@ import time
 from pathlib import Path
 
 from avpe.control_http import request_bytes, request_json
+from avpe.guest_symbols import guest
 from avpe.load_timing import mission_load_timing_sample_is_ready
 from avpe.menu_probe import (
     menu_action,
@@ -12,13 +13,13 @@ from avpe.menu_probe import (
 )
 from avpe.native_asset_cache_probe import cache_snapshot_is_verified
 
-SET_NEXT_LEVEL = 0x0016F8E0
-SHELL_SINGLETON_ADDRESS = 0x003672F0
+SET_NEXT_LEVEL = guest("SetNextLevel__6CShellFPCc")
+SHELL_SINGLETON_ADDRESS = guest("pThe__6CShell")
 SHELL_LOAD_FLAGS_OFFSET = 0x808
-AVP_WORLD_ADDRESS = 0x00367780
-MISSION_GOALS_MENU_ADDRESS = 0x00367C04
-EXIT_MISSION_GOALS_BUTTON_VTABLE = 0x00342370
-MENU_INPUT = 0x00125330
+AVP_WORLD_ADDRESS = guest("pThe__9GAvPWorld")
+MISSION_GOALS_MENU_ADDRESS = guest("pThe__17GMissionGoalsMenu")
+EXIT_MISSION_GOALS_BUTTON_VTABLE = guest("__vt__23GExitMissionGoalsButton")
+MENU_INPUT = guest("Input__5GMenuF12InputActions")
 M1_BACKGROUND_PATH = "M01/background.tbd"
 TBF_PATH = "tbd/tbf.tbf"
 

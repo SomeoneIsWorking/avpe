@@ -59,8 +59,8 @@ The guest-owned shutdown boundary stays unobserved, and the cause is now diagnos
 assumed.
 
 `NativeShellShutdownBoundary` correctly locates its targets from a live pause-menu state:
-`CShell::Quit` at `0x0016F9C0`, the `CShell::MainLoop` return at `0x0016F9B0`, and the shell
-singleton at `0x00497850`. In the pointer phase both PCs are reported but stay `null`, so the
+`CShell::Quit` at `0x0016F8D0`, the `CShell::MainLoop` return at `0x0016F8C8`, and the shell
+singleton at `0x003672F0`. In the pointer phase both PCs are reported but stay `null`, so the
 observer is armed and grounded while the guest never executes them, and the phase fails with
 `HTTP 504` and every boundary field false.
 

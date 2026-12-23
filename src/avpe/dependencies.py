@@ -5,7 +5,12 @@ from pathlib import Path
 import subprocess
 
 
-PCSX2_SUBMODULE = Path("thirdparty/pcsx2")
+# What a build needs: the runtime, and the symbol map and tool its guest addresses are generated from.
+SUBMODULES = (
+    Path("thirdparty/pcsx2"),
+    Path("thirdparty/avpe-decomp"),
+    Path("thirdparty/symbol-constants"),
+)
 
 
 @dataclass(frozen=True)
@@ -29,7 +34,7 @@ def parse_gitlink_revision(index_record: str) -> str | None:
     return fields[1]
 
 
-def inspect_submodule(root: Path, path: Path = PCSX2_SUBMODULE) -> SubmoduleState:
+def inspect_submodule(root: Path, path: Path) -> SubmoduleState:
     index = subprocess.run(
         ["git", "-C", str(root), "ls-files", "--stage", "--", path.as_posix()],
         capture_output=True,
@@ -49,6 +54,20 @@ def inspect_submodule(root: Path, path: Path = PCSX2_SUBMODULE) -> SubmoduleStat
     )
     actual = head.stdout.strip() if head.returncode == 0 else None
     return SubmoduleState(expected, actual)
+
+
+def pending_submodules(root: Path) -> list[tuple[Path, SubmoduleState]]:
+    """The build's submodules that are missing or not at their tracked revision."""
+    states = ((path, inspect_submodule(root, path)) for path in SUBMODULES)
+    return [(path, state) for path, state in states if not state.is_ready]
+
+
+def describe_pending(path: Path, state: SubmoduleState) -> str:
+    if state.expected_revision is None:
+        return f"{path} is not a tracked submodule"
+    if state.checkout_revision is None:
+        return f"{path} is not checked out"
+    return f"{path} is at {state.checkout_revision[:12]}, not the tracked {state.expected_revision[:12]}"
 
 
 def provision_submodules(root: Path) -> bool:

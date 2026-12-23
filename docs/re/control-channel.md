@@ -108,14 +108,8 @@ process exit cannot hide an unflushed card operation.
   coordinate returned 400 without queuing work. Pointer activation then
   entered menu `0x015AFA70` through a deferred call with exact stack restore.
 
-## Known state of the game-side RE targets
-
-- `pThe__11GAvPPointer` @0x00367720 stays NULL during FMVs and menus;
-  constructed when a mission scene loads. Cursor injection therefore needs
-  menu navigation first — pad-button injection now WORKS end-to-end (below).
-- `pThe__12GInputDevice` @0x00366e68 is live on menus; device+0x34 = zmalloc'd
-  CPS2Input* (0x45c bytes); port0 pad struct at CPS2Input+0x414; consumed
-  button word (active-low u16) at +0x43E.
+The mission pointer (`pThe__11GAvPPointer`) does not exist during movies and menus. Guest facts are in the decomp's
+[notes](../../thirdparty/avpe-decomp/docs/notes/).
 
 ## Pad injection: proven, with the trap that cost a day
 

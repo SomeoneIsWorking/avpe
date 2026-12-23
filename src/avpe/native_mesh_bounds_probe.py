@@ -20,6 +20,7 @@ from collections.abc import Callable
 from pathlib import Path
 
 from avpe.control_http import request_json
+from avpe.guest_symbols import guest
 from avpe.menu_probe import capture_menu_snapshot
 from avpe.native_guest_buffer import read_guest_buffer
 from avpe.native_pause_probe import probe_gameplay_pause_menu
@@ -50,10 +51,10 @@ def _guest_float(port: int, address: int) -> float:
 
 # CWindowData = WorkSpace + 0x8C0, so window i lives at 0x003C66A0 + i * 0x210. SetViewport
 # writes the viewport rect as floats at +0x1C0..+0x1CC as left, right, top, bottom.
-_WINDOW_DATA_BASE = 0x003C66A0
+_WINDOW_DATA_BASE = guest("WorkSpace") + guest("VertexWorkSpace_Windows")
 _WINDOW_DATA_STRIDE = 0x210
 _WINDOW_COUNT = 9
-_CURRENT_WINDOW = 0x003C6680
+_CURRENT_WINDOW = guest("WorkSpace") + guest("VertexWorkSpace_pCurrentWindow")
 _VIEWPORT_RECT_OFFSET = 0x1C0
 
 
@@ -164,8 +165,8 @@ _MIN_MATCHED_RECTS = 40
 
 
 # CRendAPI::GetResolution's RECT {0, 0, width, height}; the culling rects are in this space.
-_RESOLUTION_WIDTH = 0x003C9FE8
-_RESOLUTION_HEIGHT = 0x003C9FEC
+_RESOLUTION_WIDTH = guest("theResolution_847") + guest("Resolution_right")
+_RESOLUTION_HEIGHT = guest("theResolution_847") + guest("Resolution_bottom")
 
 
 def measure_drawn_glyphs(

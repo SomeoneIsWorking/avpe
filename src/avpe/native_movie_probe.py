@@ -4,6 +4,7 @@ import time
 from pathlib import Path
 
 from avpe.control_http import request_json
+from avpe.guest_symbols import guest_hex
 from avpe.menu_probe import menu_state, run_menu_action
 from avpe.native_title_probe import (
     start_title_transition_observation,
@@ -20,7 +21,7 @@ def _cancel_logo(port: int, deadline: float) -> dict[str, object]:
         status, menu, detail = menu_state(port)
         last = (status, detail)
         if status == 200:
-            if menu is None or menu.get("menu_vtable") != "0x00342A50" \
+            if menu is None or menu.get("menu_vtable") != guest_hex("__vt__15GPressStartMenu") \
                     or menu.get("callback_count") != 8:
                 raise RuntimeError(f"logo cancellation reached an unexpected menu: {menu}")
             return {"request": queued, "completion": completed, "title": menu}

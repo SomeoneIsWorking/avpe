@@ -135,7 +135,7 @@ class ProductPreparationTests(unittest.TestCase):
 
     @patch("avpe.build.platform.system", return_value="Linux")
     @patch("avpe.build._run")
-    @patch("avpe.build._ensure_submodule")
+    @patch("avpe.build._ensure_submodules")
     @patch("avpe.build.dependency_prefix_complete", return_value=True)
     @patch("avpe.build.shutil.which", return_value="/usr/bin/tool")
     @patch("avpe.build.BuildPaths")
@@ -144,7 +144,7 @@ class ProductPreparationTests(unittest.TestCase):
         paths_type: Mock,
         _which: Mock,
         _prefix_complete: Mock,
-        ensure_submodule: Mock,
+        ensure_submodules: Mock,
         run: Mock,
         _system: Mock,
     ) -> None:
@@ -158,7 +158,7 @@ class ProductPreparationTests(unittest.TestCase):
         result = prepare_product(Path("/repo"), {"CXX": "clang++"})
 
         self.assertIs(result, paths.product_binary)
-        ensure_submodule.assert_called_once_with(Path("/repo"))
+        ensure_submodules.assert_called_once_with(Path("/repo"))
         self.assertEqual(
             run.call_args_list,
             [
@@ -199,7 +199,7 @@ class ProductPreparationTests(unittest.TestCase):
 
     @patch("avpe.build._run")
     @patch("avpe.build._require_build_tools")
-    @patch("avpe.build._ensure_submodule")
+    @patch("avpe.build._ensure_submodules")
     @patch("avpe.build.dependency_prefix_complete", return_value=True)
     @patch("avpe.build.BuildPaths")
     def test_existing_product_rebuilds_current_target(
@@ -236,7 +236,7 @@ class ProductPreparationTests(unittest.TestCase):
 
     @patch("avpe.build._run")
     @patch("avpe.build._require_build_tools")
-    @patch("avpe.build._ensure_submodule")
+    @patch("avpe.build._ensure_submodules")
     @patch("avpe.build.dependency_prefix_complete", return_value=True)
     @patch("avpe.build.BuildPaths")
     def test_control_test_rebuilds_its_oracle_target(
@@ -273,7 +273,7 @@ class ProductPreparationTests(unittest.TestCase):
 
     @patch("avpe.build._run")
     @patch("avpe.build._require_build_tools")
-    @patch("avpe.build._ensure_submodule")
+    @patch("avpe.build._ensure_submodules")
     @patch("avpe.build.dependency_prefix_complete", return_value=True)
     @patch("avpe.build.BuildPaths")
     def test_existing_product_with_missing_build_tree_configures_before_build(
@@ -301,7 +301,7 @@ class ProductPreparationTests(unittest.TestCase):
 
     @patch("avpe.build._run")
     @patch("avpe.build._require_build_tools")
-    @patch("avpe.build._ensure_submodule")
+    @patch("avpe.build._ensure_submodules")
     @patch("avpe.build.dependency_prefix_complete", return_value=True)
     @patch("avpe.build.BuildPaths")
     def test_normal_target_clears_package_mode_before_rebuilding(
@@ -328,7 +328,7 @@ class ProductPreparationTests(unittest.TestCase):
             "cmake", "--build", str(paths.build_dir), "--target", "avpe"
         ])
 
-    @patch("avpe.build._ensure_submodule")
+    @patch("avpe.build._ensure_submodules")
     @patch("avpe.build.dependency_prefix_complete", return_value=False)
     @patch(
         "avpe.build.provision_dependency_prefix",
@@ -342,7 +342,7 @@ class ProductPreparationTests(unittest.TestCase):
         _which: Mock,
         provision_prefix: Mock,
         _prefix_complete: Mock,
-        ensure_submodule: Mock,
+        ensure_submodules: Mock,
     ) -> None:
         paths = paths_type.return_value
         paths.product_binary.is_file.return_value = False
@@ -351,7 +351,7 @@ class ProductPreparationTests(unittest.TestCase):
         with self.assertRaisesRegex(BuildError, "self-built Qt/deps prefix incomplete"):
             prepare_product(Path("/repo"), {})
 
-        ensure_submodule.assert_called_once_with(Path("/repo"))
+        ensure_submodules.assert_called_once_with(Path("/repo"))
         provision_prefix.assert_called_once()
 
     @patch("avpe.build.platform.system", return_value="Linux")

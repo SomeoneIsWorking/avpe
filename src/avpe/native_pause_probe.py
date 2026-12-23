@@ -5,6 +5,7 @@ import struct
 import time
 from typing import TypedDict
 
+from avpe.guest_symbols import guest
 from avpe.input_probe import press_buttons
 from avpe.menu_probe import input_dispatch_state, menu_input_dispatch_count, menu_state
 from avpe.native_guest_buffer import read_guest_buffer
@@ -13,9 +14,9 @@ from avpe.native_guest_buffer import read_guest_buffer
 # PadDualshock2::Inputs::PAD_START. Keep this in the product's input-bit space.
 PAD_START_MASK = 1 << 9
 # SLUS-20147 symbols and GPauseHandler::Input_Pause's first admission guard.
-PAUSE_HANDLER_SINGLETON = 0x00367AD4
-PAUSE_HANDLER_VTABLE = 0x00342220
-GAME_TIME = 0x003673A4
+PAUSE_HANDLER_SINGLETON = guest("pThe__13GPauseHandler")
+PAUSE_HANDLER_VTABLE = guest("__vt__13GPauseHandler")
+GAME_TIME = guest("tGameTime__10CGameTimer")
 PAUSE_ENABLED_AT_OFFSET = 0x3C
 
 

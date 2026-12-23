@@ -5,17 +5,18 @@ from __future__ import annotations
 import json
 
 from avpe.control_http import request_bytes
+from avpe.guest_symbols import guest
 from avpe.native_bios_call import BiosCallError, call_signed_v0
 
 
-ENABLE_INTC = 0x002B3FE0
-I_ENABLE_INTC = 0x002B3FF0
-DISABLE_INTC = 0x002B4000
-I_DISABLE_INTC = 0x002B4010
-ENABLE_DMAC = 0x002B4020
-I_ENABLE_DMAC = 0x002B4030
-DISABLE_DMAC = 0x002B4040
-I_DISABLE_DMAC = 0x002B4050
+ENABLE_INTC = guest("EnableIntcHandler")
+I_ENABLE_INTC = guest("iEnableIntcHandler")
+DISABLE_INTC = guest("DisableIntcHandler")
+I_DISABLE_INTC = guest("iDisableIntcHandler")
+ENABLE_DMAC = guest("EnableDmacHandler")
+I_ENABLE_DMAC = guest("iEnableDmacHandler")
+DISABLE_DMAC = guest("DisableDmacHandler")
+I_DISABLE_DMAC = guest("iDisableDmacHandler")
 INVALID_ID = 0xFFFFFFFF
 EXPECTED_RESULTS = {
     "enable_intc": 0xFFFFFFFF,

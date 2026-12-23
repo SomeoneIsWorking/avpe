@@ -12,3 +12,11 @@ fork_url = "https://github.com/SomeoneIsWorking/pcsx2"
 url = "https://github.com/SomeoneIsWorking/lucent"
 purpose = "logging + loopback HTTP control channel used by pcsx2/AVPE (submodule of the pcsx2 fork)"
 fork_url = "https://github.com/SomeoneIsWorking/lucent"
+
+[avpe-decomp]
+url = "https://github.com/SomeoneIsWorking/avpe-decomp"
+purpose = "ours, MIT: symbol map, notes and split configuration of SLUS_201.47"
+
+[symbol-constants]
+url = "https://github.com/SomeoneIsWorking/symbol-constants"
+purpose = "ours, MIT: turns the decomp's maps into C++ and Python constants at build time"

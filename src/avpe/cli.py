@@ -14,7 +14,7 @@ from pathlib import Path
 
 from avpe.build import BuildError, prepare_product
 from avpe.dependency_prefix import dependency_prefix_complete, dependency_prefix_error
-from avpe.dependencies import inspect_submodule, provision_submodules
+from avpe.dependencies import describe_pending, pending_submodules, provision_submodules
 from avpe.log import log
 from avpe.memory_card_import import MemoryCardImportError, import_memory_card
 from avpe.native_assets import NativeAssetError, provision_native_assets
@@ -98,26 +98,13 @@ def doctor() -> int:
             names = ", ".join(p.name for p in sorted(bins))
             print(f"pass  BIOS dir {bios_dir}: {len(bins)} usable ROMs: {names}")
 
-    # 3. Tracked PCSX2 submodule state
-    submodule = inspect_submodule(ROOT)
-    if submodule.expected_revision is None:
-        print("FAIL  PCSX2 is not registered as the thirdparty/pcsx2 submodule")
+    # 3. Tracked submodules
+    pending = pending_submodules(ROOT)
+    for path, state in pending:
+        print(f"FAIL  {describe_pending(path, state)} — run: uv run --frozen avpe provision")
         failures += 1
-    elif submodule.checkout_revision is None:
-        print("FAIL  PCSX2 submodule is not initialized — run: uv run --frozen avpe provision")
-        failures += 1
-    elif not submodule.is_ready:
-        print(
-            "FAIL  pcsx2 submodule HEAD "
-            f"{submodule.checkout_revision[:12]} != tracked gitlink "
-            f"{submodule.expected_revision[:12]} — run: uv run --frozen avpe provision"
-        )
-        failures += 1
-    else:
-        print(
-            "pass  pcsx2 submodule HEAD "
-            f"{submodule.checkout_revision[:12]} matches tracked gitlink"
-        )
+    if not pending:
+        print("pass  submodules match their tracked revisions")
 
     # 4. Built binary
     binary = ROOT / "build" / "bin" / "avpe"
@@ -200,11 +187,12 @@ def main(argv: list[str] | None = None) -> int:
         if not provision_submodules(ROOT):
             log("error", "provision", "submodule initialization failed")
             return 1
-        submodule = inspect_submodule(ROOT)
-        if not submodule.is_ready:
-            log("error", "provision", "PCSX2 checkout does not match the tracked gitlink")
+        pending = pending_submodules(ROOT)
+        for path, state in pending:
+            log("error", "provision", describe_pending(path, state))
+        if pending:
             return 1
-        log("info", "provision", f"PCSX2 ready at {submodule.checkout_revision[:12]}")
+        log("info", "provision", "submodules ready")
         return 0
     if args.cmd == "prepare":
         try:

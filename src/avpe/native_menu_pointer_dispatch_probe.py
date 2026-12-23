@@ -5,6 +5,7 @@ import time
 from pathlib import Path
 
 from avpe.control_http import request_json
+from avpe.guest_symbols import guest_hex
 from avpe.menu_probe import (
     await_deferred_call,
     await_dispatched_pointer_motion,
@@ -84,7 +85,7 @@ def _activate_focused_pointer(
         or response is None
         or response.get("deferred") is not True
         or int(response.get("deferred_call_id", 0)) <= 0
-        or response.get("handler") != "0x0012EBB0"
+        or response.get("handler") != guest_hex("Input_Action__10GfsPointerFP10CInputData")
     ):
         raise RuntimeError(
             "dispatched menu pointer activation was not queued through game input: "

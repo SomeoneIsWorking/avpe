@@ -87,7 +87,7 @@ Maintainer setup commands use the separate `avpe` CLI:
 
 ```sh
 uv run --frozen avpe doctor     # inspect prerequisites
-uv run --frozen avpe provision  # initialize or repair the tracked PCSX2 submodule
+uv run --frozen avpe provision  # initialize or repair the tracked submodules
 uv run --frozen avpe prepare    # build without launching the product
 uv run --frozen avpe assets     # validate/provision native assets only
 uv run --frozen avpe import-saves --memory-card /path/to/card.ps2 \
@@ -111,9 +111,10 @@ endpoints are documented in [`docs/re/control-channel.md`](docs/re/control-chann
 - `thirdparty/pcsx2/pcsx2-avpe/` — standalone AVPE frontend and host shell;
 - `thirdparty/pcsx2/pcsx2/AVPE/` — AVP:E-specific emulator integration and
   native subsystem owners;
+- `thirdparty/avpe-decomp/` — [the decomp](https://github.com/SomeoneIsWorking/avpe-decomp): symbol map and notes on how the
+  game works;
 - `tools/` — Python project tooling and control clients; and
-- `docs/` — goals, factual state, ownership map, reverse-engineering notes, and
-  atomic issues.
+- `docs/` — goals, factual state, ownership map and atomic issues.
 
 The ownership boundaries are documented in [`docs/codemap.md`](docs/codemap.md)
 and the project-specific rules are in [`AGENTS.md`](AGENTS.md).

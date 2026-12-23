@@ -8,7 +8,7 @@ import shutil
 import subprocess
 import sys
 
-from avpe.dependencies import inspect_submodule, provision_submodules
+from avpe.dependencies import describe_pending, pending_submodules, provision_submodules
 from avpe.dependency_prefix import (
     DependencyPrefixError,
     dependency_prefix_complete,
@@ -127,15 +127,14 @@ def _run(command: list[str], root: Path, environment: dict[str, str]) -> None:
         raise BuildError(f"command failed with exit status {error.returncode}: {' '.join(command)}") from error
 
 
-def _ensure_submodule(root: Path) -> None:
-    state = inspect_submodule(root)
-    if state.is_ready:
+def _ensure_submodules(root: Path) -> None:
+    if not pending_submodules(root):
         return
     if not provision_submodules(root):
-        raise BuildError("PCSX2 submodule provisioning failed — run uv run --frozen avpe provision for details")
-    state = inspect_submodule(root)
-    if not state.is_ready:
-        raise BuildError("PCSX2 checkout does not match the tracked gitlink after provisioning")
+        raise BuildError("submodule provisioning failed — run uv run --frozen avpe provision for details")
+    pending = pending_submodules(root)
+    if pending:
+        raise BuildError("; ".join(describe_pending(path, state) for path, state in pending))
 
 
 def _configure_command(
@@ -218,7 +217,7 @@ def _prepare_target(
     """Provision dependencies, rebuild one source target, and verify its output."""
     environment_snapshot = dict(os.environ if environment is None else environment)
     _require_build_tools(environment_snapshot)
-    _ensure_submodule(root)
+    _ensure_submodules(root)
     if not dependency_prefix_complete(paths.dependency_prefix):
         try:
             provision_dependency_prefix(root, paths.dependency_prefix, environment_snapshot)

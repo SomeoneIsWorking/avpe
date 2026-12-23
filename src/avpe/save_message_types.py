@@ -5,8 +5,10 @@ from __future__ import annotations
 from dataclasses import dataclass
 import struct
 
+from avpe.guest_symbols import guest
 
-MESSAGE_TYPE_DATABASE_ADDRESS = 0x003B10C0
+
+MESSAGE_TYPE_DATABASE_ADDRESS = guest("MessageTypeDatabase")
 MESSAGE_TYPE_ENTRY_SIZE = 0x0C
 MESSAGE_TYPE_ENTRY_COUNT = 0x100
 MESSAGE_DYNAMIC_SIZE = 0xFFFFFFFF

@@ -6,10 +6,11 @@ import json
 import time
 
 from avpe.control_http import request_bytes
+from avpe.guest_symbols import guest
 from avpe.native_guest_buffer import GuestBufferError, read_guest_buffer, write_guest_buffer
 
 
-GET_OSD_CONFIG_PARAM = 0x002B3ED0
+GET_OSD_CONFIG_PARAM = guest("GetOsdConfigParam")
 OUTPUT_ADDRESS = 0x01FF0000
 OUTPUT_SIZE = 32
 SENTINEL_HEX = "cc" * OUTPUT_SIZE

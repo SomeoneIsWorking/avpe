@@ -5,10 +5,11 @@ from __future__ import annotations
 import json
 
 from avpe.control_http import request_bytes
+from avpe.guest_symbols import guest
 from avpe.native_bios_call import BiosCallError, call_signed_v0
 
 
-GET_ENTRY_ADDRESS = 0x002B3FD0
+GET_ENTRY_ADDRESS = guest("RFU091")
 INVALID_ENTRY_TOKEN = 0xFFFFFFFF
 EXPECTED_RESULT = 0
 

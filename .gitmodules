@@ -1,3 +1,9 @@
 [submodule "thirdparty/pcsx2"]
 	path = thirdparty/pcsx2
 	url = https://github.com/SomeoneIsWorking/pcsx2.git
+[submodule "thirdparty/avpe-decomp"]
+	path = thirdparty/avpe-decomp
+	url = https://github.com/SomeoneIsWorking/avpe-decomp.git
+[submodule "thirdparty/symbol-constants"]
+	path = thirdparty/symbol-constants
+	url = https://github.com/SomeoneIsWorking/symbol-constants

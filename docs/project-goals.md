@@ -133,6 +133,11 @@ service is grounded.
 
 **Related state items.** S025–S028.
 
+## Direction from the user
+
+- 2026-12-23: go on with this port (it last moved on 10 November). The same day: every port that has no decomp of its own
+  title gets one, before other work, and this port was one of them.
+
 ## Constraints and non-goals
 
 - The product is an AVPE-owned native host shell backed by a maintained PCSX2

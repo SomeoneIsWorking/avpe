@@ -6,6 +6,8 @@ from dataclasses import dataclass
 from statistics import median
 from typing import Any
 
+from avpe.guest_symbols import guest
+
 TIMING_SCHEMA = "avpe-load-timing-v1"
 MISSION_TIMING_SCHEMA = "avpe-mission-load-timing-v2"
 COMPARISON_SCHEMA = "avpe-load-timing-comparison-v1"
@@ -56,10 +58,10 @@ _MISSION_POLICY = _TimingPolicy(
     target="mission",
     boundaries={
         "start": _BoundaryIdentity(
-            "shell-load-level-entry", "M01/background.tbd", 0x0016F910
+            "shell-load-level-entry", "M01/background.tbd", guest("ShellLoadLevel__6CShellFPCc")
         ),
         "end": _BoundaryIdentity(
-            "shell-load-level-return", "M01/background.tbd", 0x0016FA4C
+            "shell-load-level-return", "M01/background.tbd", guest("CShell_ShellLoadLevel_load_ret")
         ),
     },
     validates_startup_backends=False,

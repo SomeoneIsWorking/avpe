@@ -6,9 +6,16 @@ import sys
 import time
 from pathlib import Path
 
+from avpe.bios_capture_errors import (
+    BiosGameLoadCaptureError,
+    BiosGameSaveCaptureError,
+    BiosMissionCaptureError,
+    BiosShellShutdownCaptureError,
+)
 from avpe.bios_result import event_result_is_verified
 from avpe.bios_runtime_events import event_occurrences, runtime_event_is_verified
 from avpe.control_http import request_bytes, request_json
+from avpe.guest_symbols import guest, guest_hex
 from avpe.menu_probe import (
     await_menu_transition as _await_menu_transition,
     await_settled_menu_state as _await_settled_menu_state,
@@ -22,7 +29,7 @@ from avpe.menu_probe import (
 )
 from avpe.native_asset_probe import await_native_stream_reads
 from avpe.native_save_probe import profile_snapshot_is_verified
-from avpe.native_game_load_probe import BiosGameLoadCaptureError, run_game_load_phase, run_slot_enumeration_phase
+from avpe.native_game_load_probe import run_game_load_phase, run_slot_enumeration_phase
 from avpe.native_mission_probe import probe_marine_m1_transition
 from avpe.native_menu_pointer_dispatch_probe import (
     activate_focused_dispatched_menu_pointer,
@@ -90,37 +97,19 @@ BIOS_EVENT_KINDS = frozenset(
         "timer",
     }
 )
-MISSION_TRACE_ENTRY_PC = 0x0016F910
-MISSION_TRACE_RETURN_PC = 0x0016FA4C
-GAME_SAVE_TRACE_ENTRY_PC = 0x00130170
-GAME_SAVE_TRACE_RETURN_PC = 0x00130374
-GAME_SAVE_PACIFY_PROCESS_PC = 0x00202F40
-GAME_SAVE_MENU_VTABLE = "0x00341520"
+MISSION_TRACE_ENTRY_PC = guest("ShellLoadLevel__6CShellFPCc")
+MISSION_TRACE_RETURN_PC = guest("CShell_ShellLoadLevel_load_ret")
+GAME_SAVE_TRACE_ENTRY_PC = guest("SaveGame__8CProfileFPCcPCcii")
+GAME_SAVE_TRACE_RETURN_PC = guest("CProfile_SaveGame_exit")
+GAME_SAVE_PACIFY_PROCESS_PC = guest("Process__15GSavePacifyMenuFv")
+GAME_SAVE_MENU_VTABLE = guest_hex("__vt__13GSaveGameMenu")
 EMPTY_GAME_SAVE_SLOT_ACTION = "0x00000001"
-SHELL_SHUTDOWN_QUIT_ENTRY_PC = 0x0016F8D0
-SHELL_SHUTDOWN_MAIN_LOOP_RETURN_PC = 0x0016F8C8
-SHELL_SINGLETON_ADDRESS = 0x003672F0
+SHELL_SHUTDOWN_QUIT_ENTRY_PC = guest("Quit__6CShellFv")
+SHELL_SHUTDOWN_MAIN_LOOP_RETURN_PC = guest("CShell_MainLoop_exit")
+SHELL_SINGLETON_ADDRESS = guest("pThe__6CShell")
 QUIT_GAME_ACTION = "0x3CF57571"
 MAX_QUIT_MENU_STEPS = 16
-PROFILE_MENU_VTABLE = "0x00343750"
-
-
-class BiosMissionCaptureError(RuntimeError):
-    def __init__(self, message: str, trace: dict[str, object] | None = None) -> None:
-        super().__init__(message)
-        self.trace = trace
-
-
-class BiosGameSaveCaptureError(RuntimeError):
-    def __init__(self, message: str, trace: dict[str, object] | None = None) -> None:
-        super().__init__(message)
-        self.trace = trace
-
-
-class BiosShellShutdownCaptureError(RuntimeError):
-    def __init__(self, message: str, trace: dict[str, object] | None = None) -> None:
-        super().__init__(message)
-        self.trace = trace
+PROFILE_MENU_VTABLE = guest_hex("__vt__12GProfileMenu")
 
 
 def add_arguments(parser: argparse.ArgumentParser) -> None:
