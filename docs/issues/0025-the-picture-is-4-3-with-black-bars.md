@@ -37,6 +37,10 @@ spans the window. The controller's HUD and the Uplink are spread to the window's
 to the side its place is on, and the one picture that holds all their panel frames is cut into its triangle strips. The
 other menus stay in the middle.
 
+The briefing (the user, 2026-12-23: "would look nicer if the image was aligned left and the text was centered in the remaining
+space"): the picture stands at the window's left edge; the page, by its longest line, the loading sign and "Press Enter" are
+each in the middle of what the picture leaves.
+
 ## Open
 
 - Seen at 16:9 in the front end, the first briefing, M1 in both layouts, the pause menu, the Uplink and the Bestiary; at 21:9
