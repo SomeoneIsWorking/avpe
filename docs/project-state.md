@@ -41,9 +41,9 @@ creation time and name (0024, 0026), the Alien and Predator campaigns and the un
 | S026 | Clean-room AVP:E-specific HLE service implementation | blocked | blocked by S025; needs success, error, timing, ordering, and loud refusal of unknown services |
 | S027 | Supported target boots and runs without retail BIOS bytes | blocked | blocked by S026 |
 | S028 | HLE behavior differentially verified against the BIOS oracle | blocked | blocked by S025 and S026 |
-| S029 | Product prompts name PC actions instead of PS2 buttons | partial | every `MASTER.TBD` glyph-mesh prompt is covered by a key cap keyed by its drawing item (Enter confirm, Esc back, label letter for other commands, as in a PC RTS) at the VU1-placed rect; live placement and keys verified in the M1 pause menu; key caps seen in the product's profile menus (Enter/Esc); order letters fire without R2 through `NativeUnitCommands` (W placed a waypoint live), the order card stays up with its stances lit, 1-4/Ctrl+1-4 recall/assign control groups and Space/Backspace jump to event/base and Q fires the unit special (group, base and Comm Tech special verified live); inline sentences name Enter with room for its cap; tutorial text glyphs and configurable bindings missing (issue #8) |
+| S029 | Product prompts name PC actions instead of PS2 buttons | partial | every `MASTER.TBD` glyph-mesh prompt is covered by a key cap keyed by its drawing item (Enter confirm, Esc back, label letter for other commands, as in a PC RTS) at the VU1-placed rect; live placement and keys verified in the M1 pause menu; key caps seen in the product's profile menus (Enter/Esc); orders and stances are in the bar (`MissionHud`, plan 0027), 1-4/Ctrl+1-4 recall/assign control groups and Space/Backspace jump to event/base and Q fires the unit special (group, base and Comm Tech special verified live); inline sentences name Enter with room for its cap; tutorial text glyphs and configurable bindings missing (issue #8) |
 | S030 | Hosted redistributable build and verification matrix | partial | `.github/workflows/verify.yml` covers Linux, Intel macOS, and Apple Silicon macOS; Windows not covered |
-| S031 | Every game screen behaves as a PC game, not the PS2 game | partial | issue 0023 lists the gaps in the player's order, issue 0022 each UI class: the mission HUD is still the console's panels, made clickable (plan 0027); the picture is 4:3 (issue 0025), the Alien and Predator campaigns, save/load and many screens are unseen under the port |
+| S031 | Every game screen behaves as a PC game, not the PS2 game | partial | issue 0023 lists the gaps in the player's order, issue 0022 each UI class: missions have a PC RTS bar, seen with Marines only and 4:3 wide; reinforcements still open the console's Uplink screen (plan 0027); the picture is 4:3 (issue 0025), the Alien and Predator campaigns, save/load and many screens are unseen under the port |
 
 ## Comparison baseline
 
@@ -54,7 +54,7 @@ PS2 behaviour; issue 0022 lists it.
 |---|---|---|
 | prompts | PS2 button glyphs; title and load errors "Press START button" | PC key caps over every glyph-mesh prompt; every "Press ..." sentence names Enter; no wording about consoles or memory cards |
 | menus | pad | arrows, Enter/Space, Esc/Backspace, mouse, prompted letters |
-| orders | hold R2, press a face button | the order card stays up while units are selected; order letters (A, N, D, S, P, F, W) or a click, nothing held |
+| orders | hold R2, press a face button | the order grid of the bar: M, A, P, F, W, stances Z, X, C, V, or a click, nothing held |
 | Dropship Uplink | R1 on a Comm Tech, d-pad | Q or the HUD's button; units, upgrades and orders by click |
 | films | some cannot be skipped | any ends on Enter, Esc or a click |
 | new save | asks to format a memory card | the save file is made ready without a question |

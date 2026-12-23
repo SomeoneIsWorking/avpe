@@ -48,7 +48,7 @@ Played on 2026-12-23 with `tools/play_product.py`: hidden, real key and mouse ev
 | 10 | the key cap covers the words around it in "Press Enter to Continue" | the letters move apart |
 | 11 | the mission briefing says "Press START button", the intro "Press ✕ to Skip Intro" | both name Enter |
 | 12 | in a mission an order key or a click on the HUD does nothing, or sticks half done: the game calls no input callback in a frame without pad input, and ours waited for one | ours gets its own call every frame |
-| 13 | the order card is shown only while Tab is held, with a d-pad picture for the stances | stays up while units are selected; A, N, D, S caps, the stance in force lit; every order clickable |
+| 13 | the order card is shown only while Tab is held, with a d-pad picture for the stances | replaced by the bar of plan 0027: orders and stances with icons, keys and hover texts, the stance in force lit |
 | 14 | the emulator's own notices over the game | none are shown |
 | 15 | "Creating Profile" stands still for about a minute | open (issue 0024) |
 | 16 | a click on the empty part of the Load Profile frame takes the focus from the profile | only rows take it |

@@ -40,7 +40,7 @@ mapped to pad buttons. `ps2` — unchanged. `unseen` — never reached under the
 | `GAvPPointer`, `GMarinePointer` | selection, right-click, edge scroll, minimap | pc for Marines (issue 0021); selection still drawn as a disk |
 | `GMarineUI` | Marine unit menu (d-pad items, R1 special) | caps: order letters, groups, Space/Backspace, Q; items not clickable |
 | `GAlienUI`, `GPredatorUI` | Alien and Predator unit menus | unseen: no key or mouse path checked |
-| `GCommandListMenu`, `GToggleMenuButton` | order card | pc: stays up, clickable |
+| `GCommandListMenu`, `GToggleMenuButton` | order card | pc: replaced by the bar (plan 0027) |
 | `GOrderingMenu`, `GOrderingIconDisplay`, `GMiscCostDisplay`, `GUnitCapDisplay` | Marine Dropship Uplink (buy units) | pc: clickable, opened by Q or the HUD button; needs one selected Comm Tech |
 | `GAlienUpgradeMenu`, `GConfirmUpgradeMenu` | Alien morph and upgrade | unseen |
 | Predator honour and skull spending (`GStatSkullsDisplay`, `GStatSkullKeeperEnergyDisplay`) | Predator economy | unseen |
