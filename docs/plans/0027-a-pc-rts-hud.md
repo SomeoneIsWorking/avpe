@@ -62,3 +62,5 @@ buttons named A, B, X and Y; touching the keyboard or mouse brings the bar back.
 9. [x] Right click on the minimap sends the units there, and an armed order takes its place there; Shift + right click, on
    the ground or the minimap, adds to a route that starts when Shift is released. Seen in M1.
 10. [x] Stop (S): the game's own cancel message, which it has no button for. Seen in M1.
+11. [x] Gather (G) for Aliens and Predators, energy beside health for Predators and Shrines, credits left for an Atmo. Seen in the
+    tutorials (issue 0033).

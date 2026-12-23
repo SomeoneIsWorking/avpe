@@ -1,7 +1,7 @@
 ---
 id: 29
 title: Saves as ordinary files instead of a memory card
-status: in-progress
+status: done
 created: 2026-12-23
 ---
 
@@ -21,7 +21,8 @@ A PC game keeps its saves in a folder. The game's own profile and save menus sta
 1. The game's calls to the memory card library are answered from the folder (`NativeSaveCalls`, `NativeSaveFolder`). Done.
 2. Import (`NativeSaveImport`). Done.
 3. The two searches that took ten seconds of each mission save (`NativeSaveSearch`). Done.
-4. Seen in the product: create, save, overwrite, load in a mission and after a restart. Open: autosave, the save at a mission's end.
+4. Seen in the product: create, save, overwrite, load in a mission and after a restart, the save at a mission's end (the next
+   mission and the medal are there after a restart).
    The PS2 game has no way to delete a profile or a save (the screens for it are unused data on the disc); a player deletes the folder.
 
 The control test (`tools/run_control_test.py`, the `pcsx2-qt` build) still runs on a card image; only the product has the

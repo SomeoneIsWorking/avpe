@@ -22,13 +22,13 @@ the Alien and Predator campaigns and the unseen screens. S025 resumes after.
 | S007 | Reusable VM-thread EE-call shuttle | verified | fork-local `EECallShuttle`; fails closed on cycle budget |
 | S008 | Native absolute pointer injection moves the cursor | verified | `NativeInput::MoveAbsolute` renders through guest input |
 | S009 | Native mouse selection and command clicks | verified | mouse edges run the guest's handlers and DWIM buttons on the deferred shuttle (issue 0021); Audio-menu buttons work |
-| S010 | Keyboard and mouse menu navigation | partial | title, profile, campaign, briefing and pause menus work by mouse and keyboard in the product window; options, tutorials, bestiary, extras, save and load unseen (issue #6) |
+| S010 | Keyboard and mouse menu navigation | partial | every front-end menu opens and goes back by mouse and Esc in the product (2026-12-24); the Controls page still shows the PS2 pad (issue #6) |
 | S011 | Selector, camera, minimap, pointer-mode integration | partial | `Input_GPMove/Rotate/Zoom` invoked; minimap click/drag jumps the camera (live, issue 0021); no live selector-mode proof |
 | S012 | Fresh-clone provisioning through the zero-argument launcher | partial | submodule + deps prefix + target build automated; Ghidra-class RE prerequisites and platform gaps remain (issue #18) |
-| S013 | End-to-end windowed product playable with PC RTS controls | partial | a new player reaches and plays the first Marine mission by mouse and keyboard (2026-12-23, `tools/play_product.py`); no mission finished, no other campaign started; open stumbles in issue 0023 |
+| S013 | End-to-end windowed product playable with PC RTS controls | partial | the five tutorials played to their end by mouse and keyboard (issue 0033), the first mission of each campaign entered and played in part; no campaign mission won by play; open stumbles in issue 0023 |
 | S014 | AVP:E save/load boundary and on-card schema | partial | `CProfile` create/load/save/list boundary and record layout grounded; editable field semantics unproven |
 | S015 | Atomic PC-native save backend | verified | the game's own files in the folder `saves`, written whole and then renamed (`NativeSaveFolder`, `NativeSaveCalls`; plan 0029); profile creation, save, overwrite and load after a restart seen in the product (2026-12-23) |
-| S016 | Game save/load without a virtual PS2 memory card | partial | no card is plugged in; the game sees one that is always there, formatted and with room, so its card dialogs cannot come up; deleting, autosave and the end-of-mission save not seen |
+| S016 | Game save/load without a virtual PS2 memory card | verified | no card is plugged in; the game sees one that is always there, formatted and with room; create, save, overwrite, load and the save at a mission's end seen in the product (plan 0029); the game itself has no delete |
 | S017 | Existing memory-card progress imports into native saves | verified | `NativeSaveImport`: the card of an earlier version once, by itself; any other card image with `avpe import-saves` |
 | S018 | Desktop options integrated into AVP:E's own menus | missing | AVP:E exposes no project-owned graphics/display/resolution entries |
 | S019 | Graphics, display, and resolution settings apply and persist | blocked | blocked by S018; needs mode enumeration and rejected-choice refusal |
