@@ -15,6 +15,7 @@ FIFO `<run folder>/steps`, one a line, and answers each in `<run folder>/steps.l
 
 Keys are X names (Return, Escape, F11, alt+Return, w); x and y run from 0 to 1 over the screen.
 Pictures are written to `<run folder>/<name>.png`. The run ends by itself after --seconds.
+A folder takes one run at a time.
 
 With --pad the product also has a controller that nothing else on the machine sees (virtual_pad.c).
 Its buttons are south, east, west, north, back, start, l3, r3, lb, rb, up, down, left and right; joined
@@ -24,6 +25,7 @@ with + they are pressed together. The left stick runs from -1 to 1.
 from __future__ import annotations
 
 import argparse
+import fcntl
 import os
 import select
 import shutil
@@ -32,6 +34,7 @@ import subprocess
 import sys
 import time
 from pathlib import Path
+from typing import TextIO
 
 from avpe.cli import load_env
 from avpe.launch import NATIVE_ASSET_DIR, build_argv, build_environment
@@ -211,6 +214,19 @@ def play(folder: Path, size: tuple[int, int], seconds: float, pad: bool) -> int:
     return 0
 
 
+def take_lock(lock: TextIO, patience: float = 30) -> bool:
+    """Whether the folder is this run's; one that is just closing gets some time for it."""
+    deadline = time.monotonic() + patience
+    while True:
+        try:
+            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            return True
+        except BlockingIOError:
+            if time.monotonic() >= deadline:
+                return False
+            time.sleep(0.2)
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("folder", type=Path)
@@ -230,6 +246,12 @@ def main() -> int:
         print(f"play_product: missing {', '.join(missing)}", file=sys.stderr)
         return 1
     folder.mkdir(parents=True, exist_ok=True)
+    # Two runs would share the saves, the settings and the shader cache, and only the later one would get the steps.
+    # Gamescope inherits the lock, so it is held until all of the run is gone.
+    lock = (folder / "lock").open("w")
+    if not take_lock(lock):
+        print(f"play_product: another run still uses {folder}; send it quit", file=sys.stderr)
+        return 1
     if args.fresh and (folder / "data").exists():
         shutil.rmtree(folder / "data")
     (folder / "steps").unlink(missing_ok=True)
@@ -242,7 +264,8 @@ def main() -> int:
     ]
     with (folder / "gamescope.log").open("w") as output:
         gamescope = subprocess.Popen(
-            command, env={**environment, **SILENT}, stdout=output, stderr=subprocess.STDOUT, start_new_session=True
+            command, env={**environment, **SILENT}, stdout=output, stderr=subprocess.STDOUT, start_new_session=True,
+            pass_fds=(lock.fileno(),),
         )
         try:
             return gamescope.wait(timeout=args.seconds + 60)

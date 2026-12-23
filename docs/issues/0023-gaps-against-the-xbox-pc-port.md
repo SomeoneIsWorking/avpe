@@ -22,7 +22,7 @@ addresses are the Xbox program's and mean nothing here. Licences and what we may
 | 5 | sees it move | frame cap of choice, 60 by default; the game advances by measured time | the PS2's 30 frames a second |
 | 6 | reads text | the letters drawn again at 4x | the original letters |
 | 7 | reads a tutorial | text names the bound keys | pad glyphs in the text (issue 0008) |
-| 8 | scrolls and looks | WASD, arrows, edges; wheel zoom to limits; middle drag turns and tilts; right drag grabs the ground | arrows and edges; wheel through the pad's zoom; no turning by mouse |
+| 8 | scrolls and looks | WASD, arrows, edges; wheel zoom to limits; middle drag turns and tilts; right drag grabs the ground | arrows and edges; wheel zoom to limits; no turning by mouse |
 | 9 | gives orders | Shift+right attack-move, Alt+right waypoint, clickable order wheel | order letters and a clickable card; no attack-move |
 | 10 | uses groups | Ctrl+number makes, Shift+Ctrl adds, number twice centres, Ctrl+A takes all on screen | makes and recalls; the original itself centres on a quick second recall |
 | 11 | builds an army | the HUD's Dropship button and every row of the Uplink are clickable | the same, but only with one Comm Tech selected (issue 0021) |
@@ -53,7 +53,7 @@ Played on 2026-12-23 with `tools/play_product.py`: hidden, real key and mouse ev
 | 15 | "Creating Profile" stands still for about a minute | open (issue 0024) |
 | 16 | a click on the empty part of the Load Profile frame takes the focus from the profile | only rows take it |
 | 17 | the Uplink's key caps cover the first letter of "Order", "Clear" and "Exit" | the caps stand beside the words |
-| 18 | the wheel does not zoom the camera in a mission (three steps each way, no change seen) | open: not looked into |
+| 18 | the wheel does not zoom the camera in a mission (three steps each way, no change seen) | done: the PS2 game has no camera zoom (its zoom input drives the minimap), so the wheel moves the camera itself (`NativeCameraZoom`) |
 
 ## Better here
 
