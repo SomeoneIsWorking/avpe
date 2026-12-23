@@ -26,7 +26,7 @@ mapped to pad buttons. `ps2` — unchanged. `unseen` — never reached under the
 | `GSaveGameMenu`, `GLoadGameMenu`, `GLSDeleteMenu`, `GOverwriteMenu`, `GSaveOverwriteOrNewProfileMenu`, `GEndGameSaveProfileMenu`, `GLoadConfirmationMenu` | save and load | ps2: memory-card slot model (S016) |
 | `GFormatPacifyMenu`, `GFormatYesMenuButton`, `GNoSpaceForProfileMenu`, `GSaveFailedMenu`, `GErrorDeletingProfileMenu`, `*PacifyMenu` | memory-card format, space and progress dialogs | ps2: must become unreachable (S016) |
 | `GGoToDashboardConfirmMenu` | console dashboard exit | unseen; has no PC meaning |
-| `GControlOptionsMenu` | controls | ps2: pad layout, no key bindings (S029) |
+| `GControlOptionsMenu` | controls | keyboard and mouse: a list of the keys, Esc and Enter leave it; controller: the game's pad layouts; no key bindings (S029) |
 | `GAudioOptionsMenu` | audio | caps: mouse clicks on its buttons work |
 | no class | graphics, display, resolution | missing (S018) |
 | `GCheatsMenu`, `GCreditsMenu`, `GBeastiaryMenu`, `GMatrixModeMenu` | extras | unseen |

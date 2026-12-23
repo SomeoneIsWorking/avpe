@@ -22,7 +22,7 @@ the Alien and Predator campaigns and the unseen screens. S025 resumes after.
 | S007 | Reusable VM-thread EE-call shuttle | verified | fork-local `EECallShuttle`; fails closed on cycle budget |
 | S008 | Native absolute pointer injection moves the cursor | verified | `NativeInput::MoveAbsolute` renders through guest input |
 | S009 | Native mouse selection and command clicks | verified | mouse edges run the guest's handlers and DWIM buttons on the deferred shuttle (issue 0021); Audio-menu buttons work |
-| S010 | Keyboard and mouse menu navigation | partial | every front-end menu opens and goes back by mouse and Esc in the product (2026-12-24); the Controls page still shows the PS2 pad (issue #6) |
+| S010 | Keyboard and mouse menu navigation | partial | every front-end menu opens and goes back by mouse and Esc in the product (2026-12-24); the Controls page lists the keys (issue #6) |
 | S011 | Selector, camera, minimap, pointer-mode integration | partial | `Input_GPMove/Rotate/Zoom` invoked; minimap click/drag jumps the camera (live, issue 0021); no live selector-mode proof |
 | S012 | Fresh-clone provisioning through the zero-argument launcher | partial | submodule + deps prefix + target build automated; Ghidra-class RE prerequisites and platform gaps remain (issue #18) |
 | S013 | End-to-end windowed product playable with PC RTS controls | partial | the five tutorials played to their end by mouse and keyboard (issue 0033), the first mission of each campaign entered and played in part; no campaign mission won by play; open stumbles in issue 0023 |

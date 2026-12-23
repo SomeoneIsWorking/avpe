@@ -31,6 +31,7 @@ the decomp's `rendering.md`.
 | shapes in pixels (minimap, panels) | their corners; a fade or a backdrop over the whole picture stays |
 | a window over a part of the picture (briefing text, the Uplink's 3D unit) | its slot and scissor |
 | films | not: they keep 4:3 |
+| the title screen | not: its picture is a black 4:3 one, so both sides are drawn black too |
 
 Key caps, menu clicks and the minimap's click area use the same mapping (`PresentedDisplay::Flat`). In missions the PC bar
 spans the window. The controller's HUD and the Uplink are spread to the window's edges (`HudAnchors`): each menu item goes

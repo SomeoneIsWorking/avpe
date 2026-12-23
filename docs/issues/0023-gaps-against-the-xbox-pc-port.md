@@ -16,14 +16,14 @@ addresses are the Xbox program's and mean nothing here. Licences and what we may
 | # | the player | there | here |
 |---|---|---|---|
 | 1 | installs | a folder for the disc, one double click, a launcher with settings and updates | a source checkout, a hand-edited `.env`, a PS2 BIOS, and a first start that builds Qt and the emulator |
-| 2 | uses the front end with the mouse | point highlights, click chooses, right click goes back, wheel scrolls, the hints at the bottom are clickable | click works in the profile, campaign, pause and Audio menus; the rest unproven (S010) |
-| 3 | looks for settings | pages of the game's own menu: PC settings, key bindings, a picture of the keys | none (S018, S019) |
-| 4 | plays on a wide screen | wider view, HUD at the window's edges, menus spread or centred | the same (issue 0025); the title keeps a black 4:3 block |
+| 2 | uses the front end with the mouse | point highlights, click chooses, right click goes back, wheel scrolls, the hints at the bottom are clickable | click works in every front-end menu, and Esc goes back (S010) |
+| 3 | looks for settings | pages of the game's own menu: PC settings, key bindings, a picture of the keys | the Controls page is a list of the keys; no other settings, no key bindings (S018, S019) |
+| 4 | plays on a wide screen | wider view, HUD at the window's edges, menus spread or centred | the same (issue 0025); the title's own black fills the sides |
 | 5 | sees it move | frame cap of choice, 60 by default; the game advances by measured time | the PS2's 30 frames a second |
 | 6 | reads text | the letters drawn again at 4x | the original letters |
 | 7 | reads a tutorial | text names the bound keys | done: text for mouse and keyboard, every step counts (issue 0033) |
 | 8 | scrolls and looks | WASD, arrows, edges; wheel zoom to limits; middle drag turns and tilts; right drag grabs the ground | arrows and edges; wheel zoom to limits; no turning by mouse |
-| 9 | gives orders | Shift+right attack-move, Alt+right waypoint, clickable order wheel | order letters and a clickable card; no attack-move |
+| 9 | gives orders | Shift+right attack-move, Alt+right waypoint, clickable order wheel | order letters and a clickable card: A and a click attack-moves, Shift+right adds to the route |
 | 10 | uses groups | Ctrl+number makes, Shift+Ctrl adds, number twice centres, Ctrl+A takes all on screen | makes and recalls; the original itself centres on a quick second recall |
 | 11 | builds an army | the HUD's Dropship button and every row of the Uplink are clickable | the same, but only with one Comm Tech selected (issue 0021) |
 | 12 | changes keys | every mission action can be rebound | none |
