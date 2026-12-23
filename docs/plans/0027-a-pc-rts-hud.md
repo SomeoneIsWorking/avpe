@@ -1,7 +1,7 @@
 ---
 id: 27
 title: A PC RTS HUD in place of the converted controller panels
-status: planned
+status: in-progress
 created: 2026-12-23
 ---
 
@@ -36,7 +36,7 @@ The controller's order card, its d-pad, the unit panel, the key caps on them and
 
 ## Steps
 
-1. [ ] A mock-up picture over a real mission frame, shown to the user before the bar is built.
+1. [x] A mock-up picture over a real mission frame, sent to the user on 2026-12-23; the bar is built after their word on it.
 2. [ ] Read the selection (units, kinds, health, stance) and the orders each allows, for the three species.
 3. [ ] The bar with minimap, selection and order grid; the game's panels hidden.
 4. [ ] Reinforcements, and the Alien and Predator counterparts.
