@@ -22,7 +22,7 @@ mapped to pad buttons. `ps2` — unchanged. `unseen` — never reached under the
 | `GPressStartMenu` | title | caps: Enter named and works |
 | `GMainMenu`, `GStartMenu` | main menu | caps: list focus, no hover or click proof |
 | `GCampaignMenu` | species and mission select | unseen |
-| `GProfileMenu`, `GNewProfileMenu`, `GLoadProfileMenu`, `GDeleteProfileMenu` | profiles | caps: Enter/Esc seen; typing a name (`GMenuEditBox`) unchecked |
+| `GProfileMenu`, `GNewProfileMenu`, `GLoadProfileMenu`, `GDeleteProfileMenu` | profiles | caps: Enter/Esc seen; the name is typed (issue 0026); the delete menu is unused on the disc |
 | `GSaveGameMenu`, `GLoadGameMenu`, `GLSDeleteMenu`, `GOverwriteMenu`, `GSaveOverwriteOrNewProfileMenu`, `GEndGameSaveProfileMenu`, `GLoadConfirmationMenu` | save and load | ps2: memory-card slot model (S016) |
 | `GFormatPacifyMenu`, `GFormatYesMenuButton`, `GNoSpaceForProfileMenu`, `GSaveFailedMenu`, `GErrorDeletingProfileMenu`, `*PacifyMenu` | memory-card format, space and progress dialogs | ps2: must become unreachable (S016) |
 | `GGoToDashboardConfirmMenu` | console dashboard exit | unseen; has no PC meaning |

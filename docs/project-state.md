@@ -8,8 +8,8 @@ ownership in [`codemap.md`](codemap.md).
 `verified` — observed working. `partial` — named subset works, gap named.
 `blocked` — named item prevents completion. `missing` — absent.
 
-**Current focus:** S031 — a PC RTS HUD for missions (plan 0027), with the wide picture it needs (issue 0025); then the profile's
-name (0026), the Alien and Predator campaigns and the unseen screens. S025 resumes after.
+**Current focus:** S031 — a PC RTS HUD for missions (plan 0027), with the wide picture it needs (issue 0025); then
+the Alien and Predator campaigns and the unseen screens. S025 resumes after.
 
 | id | capability | state | evidence or gap |
 |---|---|---|---|

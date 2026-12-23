@@ -41,7 +41,7 @@ Played on 2026-12-23 with `tools/play_product.py`: hidden, real key and mouse ev
 | 3 | Enter skips some films only: the game marks its logos as not skippable, and a press between two films is lost | any film ends on Enter, Esc or a click |
 | 4 | one half-drawn pixel row at the top of the films | open |
 | 5 | black bars at the sides on every wide screen | open (issue 0025) |
-| 6 | New Profile is named "Extinction 1"; no other name can be typed | open (issue 0026) |
+| 6 | New Profile is named "Extinction 1"; no other name can be typed | done (issue 0026) |
 | 7 | "Memory card (8MB) (for PlayStation®2) is unformatted. Do you want to format?" | the save card is formatted before the game looks |
 | 8 | "Please do not turn off or reset the console", "MEMORY CARD slot 1" and thirty more | PC wording for each |
 | 9 | "Profile Created! Press Enter to Continue" ignores Enter: the menu has no focused item. **The campaign could not be reached** | Enter presses the menu's confirm item |
