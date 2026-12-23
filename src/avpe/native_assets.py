@@ -28,15 +28,15 @@ def provision_native_assets(chd: Path, store_parent: Path) -> Path:
     chd = chd.resolve()
     if not chd.is_file():
         raise NativeAssetError(f"game CHD is not a file: {chd}")
-    chdman = shutil.which("chdman")
-    if chdman is None:
-        raise NativeAssetError("required tool chdman is not on PATH")
-
     store_parent.mkdir(parents=True, exist_ok=True)
     final = store_parent / STORE_SCHEMA
     if final.exists():
         validate_native_store(final, full=True)
         return final / "files"
+
+    chdman = shutil.which("chdman")
+    if chdman is None:
+        raise NativeAssetError("required tool chdman is not on PATH")
 
     staging = Path(tempfile.mkdtemp(prefix=".provision-", dir=store_parent))
     try:
