@@ -26,16 +26,18 @@ the decomp's `rendering.md`.
 | drawn as | narrowed by |
 |---|---|
 | the world | a wider projection in windows 0 and 6; culling, picking and orders follow it |
-| flat meshes | their window's slot |
+| flat meshes | their own matrix (`PS2ProcessVerts`) |
 | letters and billboards | their packet: place and glyph boxes |
-| shapes in pixels (minimap, panels) | window 7's slot; a fade or a backdrop over the whole picture is widened to it. What window 7 would drop at the sides (the minimap in the PC bar) goes through window 6 |
-| the Uplink's 3D unit | window 6's slot, while that window is a panel |
+| shapes in pixels (minimap, panels) | their corners; a fade or a backdrop over the whole picture stays |
+| a window over a part of the picture (briefing text, the Uplink's 3D unit) | its slot and scissor |
 | films | not: they keep 4:3 |
 
 Key caps, menu clicks and the minimap's click area use the same mapping (`PresentedDisplay::Flat`). In missions the PC bar
-spans the window; the controller's HUD stays in the 4:3 middle.
+spans the window. The controller's HUD and the Uplink are spread to the window's edges (`HudAnchors`): each menu item goes
+to the side its place is on, and the one picture that holds all their panel frames is cut into its triangle strips. The
+other menus stay in the middle.
 
 ## Open
 
-- Seen at 16:9 in the front end, the first briefing, M1 in both layouts, the pause menu, the Uplink and the Bestiary. 21:9
-  and the Alien and Predator screens are not seen.
+- Seen at 16:9 in the front end, the first briefing, M1 in both layouts, the pause menu, the Uplink and the Bestiary; at 21:9
+  in the front end, M1 and the Uplink. The Alien and Predator screens, and the controller HUD's order card, are not seen.
