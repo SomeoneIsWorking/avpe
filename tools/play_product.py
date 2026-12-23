@@ -11,9 +11,14 @@ FIFO `<run folder>/steps`, one a line, and answers each in `<run folder>/steps.l
     move <x> <y>            click <x> <y> [1-5]      double <x> <y>
     drag <x0> <y0> <x1> <y1> [button]                down <button> / up <button>
     keydown <name> / keyup <name>                    shot <name>               quit
+    pad <button>...          stick <x> <y> <seconds>
 
 Keys are X names (Return, Escape, F11, alt+Return, w); x and y run from 0 to 1 over the screen.
 Pictures are written to `<run folder>/<name>.png`. The run ends by itself after --seconds.
+
+With --pad the product also has a controller that nothing else on the machine sees (virtual_pad.c).
+Its buttons are south, east, west, north, back, start, l3, r3, lb, rb, up, down, left and right; joined
+with + they are pressed together. The left stick runs from -1 to 1.
 """
 
 from __future__ import annotations
@@ -35,6 +40,8 @@ from avpe.pcsx2_config import ensure_product_config, ini_path, load_ini, save_in
 
 
 SILENT = {"SDL_AUDIODRIVER": "dummy", "PULSE_SERVER": "/nonexistent", "PIPEWIRE_REMOTE": "/nonexistent"}
+# The user's own controllers must not play along; the id is virtual_pad.c's.
+ONLY_VIRTUAL_PAD = {"SDL_GAMECONTROLLER_IGNORE_DEVICES_EXCEPT": "0x1209/0x4156"}
 
 
 def silence(data_dir: Path, bios_dir: Path) -> None:
@@ -46,9 +53,26 @@ def silence(data_dir: Path, bios_dir: Path) -> None:
     save_ini(path, sections)
 
 
+# In the order of SDL_GAMEPAD_BUTTON_*; None is the guide button.
+PAD_BUTTONS = ("south", "east", "west", "north", "back", None, "start", "l3", "r3", "lb", "rb", "up", "down", "left", "right")
+
+
+def build_virtual_pad(folder: Path) -> Path:
+    """Compile the controller against the SDL the product runs with."""
+    library = folder / "virtual_pad.so"
+    deps = Path(__file__).resolve().parents[1] / "build" / "deps"
+    subprocess.run(
+        ["cc", "-shared", "-fPIC", "-O1", f"-I{deps / 'include'}", "-o", str(library),
+         str(Path(__file__).with_name("virtual_pad.c")), "-ldl"],
+        check=True,
+    )
+    return library
+
+
 class Player:
     def __init__(self, folder: Path, size: tuple[int, int]) -> None:
         self.folder = folder
+        self.pad_state = folder / "virtual_pad.txt"
         self.size = size
 
     def _xdotool(self, *arguments: object) -> None:
@@ -62,6 +86,15 @@ class Player:
         self._xdotool("mousedown", button)
         time.sleep(0.08)
         self._xdotool("mouseup", button)
+
+    def _pad(self, buttons: str = "", x: float = 0, y: float = 0) -> None:
+        mask = sum(1 << PAD_BUTTONS.index(button) for button in buttons.split("+") if button)
+        fresh = self.pad_state.with_suffix(".new")
+        fresh.write_text(f"{mask:x} {round(x * 32767)} {round(y * 32767)}\n")
+        fresh.replace(self.pad_state)
+
+    def release_pad(self) -> None:
+        self._pad()
 
     def _shot(self, name: str) -> None:
         path = self.folder / f"{name}.png"
@@ -115,6 +148,16 @@ class Player:
                     x, y = (float(rest[i]) + (float(rest[i + 2]) - float(rest[i])) * part / 10 for i in (0, 1))
                     self._move(str(x), str(y))
                 self._xdotool("mouseup", button)
+            case "pad":
+                for buttons in rest:
+                    self._pad(buttons)
+                    time.sleep(0.12)
+                    self._pad()
+                    time.sleep(0.12)
+            case "stick":
+                self._pad(x=float(rest[0]), y=float(rest[1]))
+                time.sleep(float(rest[2]))
+                self._pad()
             case "shot":
                 self._shot(rest[0])
             case _:
@@ -122,7 +165,7 @@ class Player:
         return True
 
 
-def play(folder: Path, size: tuple[int, int], seconds: float) -> int:
+def play(folder: Path, size: tuple[int, int], seconds: float, pad: bool) -> int:
     """Runs inside Gamescope: start the product, then follow the FIFO."""
     configured = load_env()
     chd, bios = configured["AVPE_CHD"], Path(configured["AVPE_BIOS_DIR"])
@@ -131,9 +174,12 @@ def play(folder: Path, size: tuple[int, int], seconds: float) -> int:
     assets = provision_native_assets(Path(chd), NATIVE_ASSET_DIR)
     argv = build_argv(chd, data_dir)
     argv[argv.index("-logfile") + 1] = str(folder / "emulog.txt")
-    environment = {**build_environment(os.environ, assets, manifest_sha256(assets)), **SILENT, "QT_QPA_PLATFORM": "xcb"}
+    environment = {**build_environment(os.environ, assets, manifest_sha256(assets)), **SILENT, **ONLY_VIRTUAL_PAD, "QT_QPA_PLATFORM": "xcb"}
     deadline = time.monotonic() + seconds
     player = Player(folder, size)
+    if pad:
+        player.release_pad()
+        environment |= {"LD_PRELOAD": str(build_virtual_pad(folder)), "AVPE_VIRTUAL_PAD": str(player.pad_state)}
     fifo = os.open(folder / "steps", os.O_RDWR | os.O_NONBLOCK)
     with (folder / "product.log").open("w") as output, (folder / "steps.log").open("w", buffering=1) as answers:
         product = subprocess.Popen(argv, env=environment, stdout=output, stderr=subprocess.STDOUT)
@@ -171,12 +217,13 @@ def main() -> int:
     parser.add_argument("--size", default="1280x720")
     parser.add_argument("--seconds", type=float, default=600)
     parser.add_argument("--fresh", action="store_true", help="forget the last run's settings and saves")
+    parser.add_argument("--pad", action="store_true", help="give the product a virtual controller")
     parser.add_argument("--inside", action="store_true", help=argparse.SUPPRESS)
     args = parser.parse_args()
     folder = args.folder.resolve()
     width, height = (int(part) for part in args.size.split("x"))
     if args.inside:
-        return play(folder, (width, height), args.seconds)
+        return play(folder, (width, height), args.seconds, args.pad)
 
     missing = [tool for tool in ("gamescope", "gamescopectl", "xdotool") if shutil.which(tool) is None]
     if missing:
@@ -191,6 +238,7 @@ def main() -> int:
     command = [
         "gamescope", "--backend", "headless", "-W", str(width), "-H", str(height), "-w", str(width), "-h", str(height),
         "-r", "60", "--", sys.executable, __file__, str(folder), "--size", args.size, "--seconds", str(args.seconds), "--inside",
+        *(["--pad"] if args.pad else []),
     ]
     with (folder / "gamescope.log").open("w") as output:
         gamescope = subprocess.Popen(

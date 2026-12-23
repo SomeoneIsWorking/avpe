@@ -1,7 +1,7 @@
 ---
 id: 25
 title: The picture is 4:3 with black bars
-status: open
+status: investigating
 symptom: On every wide screen the game has black bars at both sides
 state_items: S019,S031
 tags: rendering,widescreen,hud
@@ -17,15 +17,25 @@ updated: 2026-12-23
   them to the window's edges has to be repeated then. The minimap's click area must move with its picture.
 - What the game culls at the sides must widen with the view.
 
-## Plan
+## How it is done
 
-The guest's 640 x 448 picture is shown across the whole window, so everything the guest draws is squeezed first by
-`(4/3) / window shape`:
+`NativeWideView`: the guest's 640 x 448 frame is stretched over the window, and what it draws is narrowed first by
+`(4/3) / window shape`, at the end of each frame, so a window can change its shape at any time. The guest facts are in
+the decomp's `rendering.md`.
 
-1. World: the aspect passed to `CMatrix::Perspective` in `GAvPCamera::SetNewViewport` (`0x001AE2C0`), and the same constant
-   in `GMenuCamera` (`0x002118B0`) and `GOrdering3dDisplay` (`0x001E2EB8`). Check `GetCullingBox` (`0x001000D0`) and the
-   ground drawn at the sides.
-2. Menus and HUD: the 2D windows' horizontal scale, kept at the centre for menus. Text places its letters by the window's
-   matrix and the letters themselves in pixels, so both need it.
-3. HUD pieces at the window's edges, and the mouse, key caps and minimap clicks by the same mapping.
-4. Films keep their own shape.
+| drawn as | narrowed by |
+|---|---|
+| the world | a wider projection in windows 0 and 6; culling, picking and orders follow it |
+| flat meshes | their window's slot |
+| letters and billboards | their packet: place and glyph boxes |
+| shapes in pixels (minimap, panels) | window 7's slot; a fade or a backdrop over the whole picture is widened to it. What window 7 would drop at the sides (the minimap in the PC bar) goes through window 6 |
+| the Uplink's 3D unit | window 6's slot, while that window is a panel |
+| films | not: they keep 4:3 |
+
+Key caps, menu clicks and the minimap's click area use the same mapping (`PresentedDisplay::Flat`). In missions the PC bar
+spans the window; the controller's HUD stays in the 4:3 middle.
+
+## Open
+
+- Seen at 16:9 in the front end, the first briefing, M1 in both layouts, the pause menu, the Uplink and the Bestiary. 21:9
+  and the Alien and Predator screens are not seen.

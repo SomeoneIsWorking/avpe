@@ -45,8 +45,9 @@ buttons named A, B, X and Y; touching the keyboard or mouse brings the bar back.
    order comes from its menu, so Aliens and Predators need no table, but neither is seen yet.
 3. [x] The bar with minimap, selection, group tabs, resources, order grid and hover texts; the game's panels hidden. Seen
    in M1: M, A, P, W by key and click, tile click, Ctrl+click, group tab, minimap jump, right click, reinforcements.
-4. [ ] The bar over the whole window (issue 0025).
+4. [x] The bar over the whole window (issue 0025), with a PC arrow, a red cross over enemies and a drag box.
 5. [ ] Reinforcements in the bar in place of the Uplink screen, and the Alien and Predator counterparts.
 6. [ ] The game's own unit pictures on the tiles; right click on the minimap sends units; Shift for a route.
-7. [ ] Controller: buttons bound when one is plugged in, and the switch between the two layouts seen with a real pad.
+7. [x] Controller: buttons bound when one is plugged in, and the layout follows the device touched last. Seen with the
+   virtual pad of `tools/play_product.py --pad`; not yet with a real one.
 8. [ ] A stop order, if the game has one.

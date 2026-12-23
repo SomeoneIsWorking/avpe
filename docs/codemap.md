@@ -26,6 +26,7 @@ in [`project-state.md`](project-state.md), and atomic work is in
 | Native host shell | Sole visible top-level window, render-surface lifecycle, resize/fullscreen, focus, product shutdown, termination signals | `thirdparty/pcsx2/pcsx2-avpe/HostWindow.*`, `HostTermination.*`, `RenderSurface.*`, `NativeWindow.*` | `AVPE::HostWindow`, `AVPE::HostTermination` | — |
 | Product input routing | Qt key translation, held-key ownership across menu/game transitions, and typed action dispatch | `thirdparty/pcsx2/pcsx2-avpe/HostInputRouter.*`, `HostWindow.*` | `AVPE::HostInputRouter` | [decomp: input](../thirdparty/avpe-decomp/docs/notes/input.md) |
 | Product mouse policy | Mouse motion, buttons, double-click and wheel to the live menu, the HUD's items, or the mission pointer and camera; edge scrolling; a click anywhere answers a menu with nothing focused | `thirdparty/pcsx2/pcsx2-avpe/HostPointerInput.*` | `AVPE::HostPointerInput` | [PC RTS controls](issues/0021-mission-controls-as-a-pc-rts.md) |
+| Controllers | Binds every connected SDL pad to the first controller port, at start and when plugged in | `thirdparty/pcsx2/pcsx2-avpe/HostControllers.*` | `AVPE::HostControllers::Bind` | [HUD plan](plans/0027-a-pc-rts-hud.md) |
 | Presentation bridge | GS-to-host window acquisition and narrow display/settings control | `thirdparty/pcsx2/pcsx2-avpe/HostServices.cpp`, `Runtime.*` | `Host::AcquireRenderWindow()` | — |
 | Control-test runner | Silent surfaceless PCSX2 process, isolated profile/card working copies, observed pad-hold and card-readiness lifecycles, independent bounded card-write drain, loopback transport, timebox, exact process-group cleanup | `tools/run_control_test.py`, `src/avpe/control_http.py`, `src/avpe/input_probe.py`, `src/avpe/memory_card_probe.py` | `main()`, `press_buttons()`, `await_memory_card_ready()`, `drain_memory_card_writes()` | — |
 | Diagnostic guest-buffer transport | Bounded loopback reads and writes of guest memory for grounded control probes; no title policy | `src/avpe/native_guest_buffer.py` | `read_guest_buffer()`, `write_guest_buffer()` | — |
@@ -98,6 +99,7 @@ in [`project-state.md`](project-state.md), and atomic work is in
 | TBD text | In-place PC wording for published TBD strings at each file's `SetupPublics` exit (PS2 buttons, memory card and console wording) | `thirdparty/pcsx2/pcsx2/AVPE/NativeTbdText.*`; hooked from `NativeEeExecutionHooks` | `AVPE::NativeTbdText::RewriteConfirmPrompt` | [prompt producer investigation](issues/0008-replace-ps2-button-prompts-with-pc-native-prompt.md) |
 | Prompt overlay | GS-thread key caps drawn over each published glyph, mapped from the guest framebuffer into the presented display rect, labelled with each item's key | `thirdparty/pcsx2/pcsx2/AVPE/NativePromptOverlay.*`; called from `GSRenderer::EndPresentFrame` | `AVPE::NativePromptOverlay::{Publish,Render}` | [prompt producer investigation](issues/0008-replace-ps2-button-prompts-with-pc-native-prompt.md) |
 | Presented display rect | The top-origin window rect the guest image is presented in, stored by the GS thread each present; window-to-image pointer normalization | `thirdparty/pcsx2/pcsx2/AVPE/PresentedDisplay.*`; stored from `GSRenderer` | `AVPE::PresentedDisplay::{Store,Load,TopOrigin,Normalize}` | [decomp: input](../thirdparty/avpe-decomp/docs/notes/input.md) |
+| Wide picture | Fills a window of any shape: widens the world's projection and narrows flat meshes, letters and pixel shapes; films keep 4:3 | `thirdparty/pcsx2/pcsx2/AVPE/NativeWideView.*`; shape from `GSRenderer`, hooks in `NativeEeExecutionHooks` | `AVPE::NativeWideView::{Present,EndFrame,ToFrame,ToFlat}` | [picture](issues/0025-the-picture-is-4-3-with-black-bars.md), [decomp: rendering](../thirdparty/avpe-decomp/docs/notes/rendering.md) |
 | Host menu bindings | The one key-to-menu-action table; the router reads actions from it and prompts read each action's first key label; library `avpe-menu-bindings`, linked by `avpe` and the `pcsx2-qt` control-test frontend | `thirdparty/pcsx2/pcsx2-avpe/HostMenuBindings.*` | `AVPE::HostMenuBindings::{ActionForKey,PromptLabel,PublishPromptLabels}` | [prompt producer investigation](issues/0008-replace-ps2-button-prompts-with-pc-native-prompt.md) |
 | Synchronous mesh-bounds capture probe | Composes the pause-admission proof with the mesh-bounds trace arm/poll/capture/stop sequence entirely inside one control-test process, avoiding cross-turn HTTP timing dependence on a still-live VM | `src/avpe/native_mesh_bounds_probe.py` | `probe_native_mesh_bounds()` via `tools/run_control_test.py --probe-native-mesh-bounds` | [prompt producer investigation](issues/0008-replace-ps2-button-prompts-with-pc-native-prompt.md) |
 | PS2 submesh vertex-stream decode | Decodes the stream header, scale vector and V4-16 vertex payload `PS2ProcessVerts` hands VU1 | `src/avpe/ps2_submesh_stream.py` | `decode_submesh_stream()`; `read_prompt_vertices()` in the mesh-bounds probe | [prompt producer investigation](issues/0008-replace-ps2-button-prompts-with-pc-native-prompt.md) |
@@ -182,6 +184,7 @@ tools/                         project automation and control clients
 ├── avpe_http.py               live control client
 ├── run_control_test.py        surfaceless and silent test process owner
 ├── play_product.py            the product in a headless Gamescope: keys, mouse, pictures
+├── virtual_pad.c              a pad only the product sees (`play_product.py --pad`)
 ├── ci.py, verify.py           hosted and local verification gates
 ├── raw2352.py                 disc-sector conversion
 └── ghidra_scripts/            maintainer-only RE extraction
@@ -219,6 +222,7 @@ thirdparty/pcsx2/pcsx2/AVPE/   fork-side AVPE integration owner
 ├── NativeMenuInput.*          callback/menu-modal discovery and typed menu actions
 ├── NativeMenuItems.*          bounded menu-item discovery and action eligibility
 ├── MissionHud*.*              the PC RTS bar of a mission
+├── NativeWideView.*          the picture in a window wider than 4:3
 ├── InputLayout.*              keyboard and mouse, or controller
 ├── NativeUnitCommands.*       PC keys for in-mission unit commands
 ├── NativeMouseButtons.*       guest calls each mouse edge makes
@@ -233,6 +237,7 @@ thirdparty/pcsx2/pcsx2-avpe/    standalone product frontend
 ├── HostServices.cpp            PCSX2 Host callback implementation
 ├── HostInputRouter.*          key-to-typed-action policy
 ├── HostPointerInput.*         mouse policy and edge scrolling
+├── HostControllers.*         pads bound when they are plugged in
 ├── HostTermination.*          SIGTERM/SIGINT/SIGHUP to graceful window close
 ├── HostMenuBindings.*         key-to-menu-action table and Enter/Esc prompt labels
 ├── HostWindow.*               window and platform event capture
