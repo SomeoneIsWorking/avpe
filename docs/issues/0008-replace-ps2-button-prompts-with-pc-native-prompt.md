@@ -6,7 +6,7 @@ symptom: The product still presents PlayStation 2 controller button prompts whil
 state_items: S029
 tags: input,ui,prompts,keyboard,mouse
 created: 2026-08-27
-updated: 2026-10-08
+updated: 2026-12-24
 ---
 
 ## Root cause
@@ -194,14 +194,16 @@ to the first selected unit's handle, so a hovered object still wins and the sele
 otherwise. Live: the panel stayed after the pointer left the unit, appeared after recalling group
 1, and cleared on deselect.
 
+## Controller
+
+`NativeTbdText` names the confirm key when a file of texts loads. With a controller in use then it names START, which
+the title, the briefing and the intro of a mission all take. Seen with a virtual pad on 2026-12-24.
+
 ## Remaining gap
 
-- Mission public `0x7B0E244D` ("Press START button", a string field of an M01 TBD object) is not
-  rewritten: the screen that draws it, and so the key it should name, is not identified.
-- The controller-removed and card-space messages keep their PS2 wording; the first cannot show
-  (the host pad never disconnects), the second names no button.
-- Inline font glyphs (`TheFont` 0xA9..0xB4) are not replaced.
-- Bindings are a fixed table in `HostMenuBindings`; they are not yet user-configurable.
+- The texts are written once for each load: one loaded before the first press of a pad says Enter, and one loaded with
+  a pad keeps START after a change to the keyboard, until the next load.
+- With a controller the tutorials keep the original's words and button pictures (`TheFont` 0xA9..0xB4).
 
 ## Resolution
 

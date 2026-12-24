@@ -5,6 +5,11 @@
     uv run --frozen python tools/release.py cut 0.1.0 --notes-file NOTES.md --package build/ubuntu/AVPE-x86_64.AppImage
     uv run --frozen python tools/release.py publish 0.1.0
 
+Before the package, clang-tidy with .clang-tidy (the analyzer too, warnings as errors) passes on every source of ours, in
+a build of that commit; no `cut` checks this:
+
+    find thirdparty/pcsx2/pcsx2/AVPE thirdparty/pcsx2/pcsx2-avpe -name '*.cpp' | xargs -P 6 -n 1 clang-tidy -p build --quiet
+
 `cut` takes only the package that was built from this very commit, which the record beside it says, and only when main
 is clean and pushed and pyproject.toml has the version. It makes the draft with its files before the tag, so nobody is
 told of a release without its package. `publish` downloads the draft's files, compares them with their sums and makes the
