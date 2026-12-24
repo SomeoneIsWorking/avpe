@@ -1,7 +1,7 @@
 ---
 id: 38
 title: Missions at 60 frames a second
-status: in-progress
+status: done
 created: 2026-12-24
 ---
 
@@ -64,7 +64,7 @@ Marine 2 from one save, the same orders, on the Ally unless said otherwise:
 | | 30, as on the PS2 | 60 |
 |---|---|---|
 | walking speed at most: infantry, synthetic | 3.12, 4.00 | 3.12, 4.00 |
-| reinforcements land after | 28.4 s | 26.6 to 28.2 s |
+| reinforcements land after, five orders each | 25.4 to 25.7 s | 25.2 to 25.9 s |
 | healing | 8.08/s | 8.08/s |
 | an egg's life, median of 16 | 56.7 s | 56.7 s |
 | the fight in the save after 5, 10, 20 s, three loads each | the same hits within the spread of 30 | |
@@ -82,7 +82,7 @@ The big fight, 18 marines against a hive, 130 units, drawn:
 | this PC (Ryzen 7 5700X), 60 | 16.7, 16.7 ms, one of 2081 frames missed | | 4.6, 8.2, 10.6 ms |
 | Ally with other jobs, 60 | 16.7, 16.7 ms, one of 2504 | 62 to 74 % of a core | 8.1, 15.6, 21.9 ms |
 | Ally, all threads on one core, 60 | 16.7, 16.7 ms | 47 to 55 % | |
-| the same with half of that core taken away | 33.3 ms, at the game's true speed | | |
+| the same with about half of that core taken away | 50.0 ms, 20 frames and turns, at the game's true speed | | |
 
 The sound of the films at the start is the same at 30 and 60, without gaps. All 21 missions were started, saved, loaded and
 ended at 60 (issue 0040).
