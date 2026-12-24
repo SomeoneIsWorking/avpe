@@ -17,16 +17,16 @@ addresses are the Xbox program's and mean nothing here. Licences and what we may
 |---|---|---|---|
 | 1 | installs | a folder for the disc, one double click, a launcher with settings and updates | a source checkout, a hand-edited `.env`, a PS2 BIOS, and a first start that builds Qt and the emulator |
 | 2 | uses the front end with the mouse | point highlights, click chooses, right click goes back, wheel scrolls, the hints at the bottom are clickable | click works in every front-end menu, and Esc goes back (S010) |
-| 3 | looks for settings | pages of the game's own menu: PC settings, key bindings, a picture of the keys | the Controls page is a list of the keys; full screen is F11 and the drawing resolution fits the screen by itself; no page for either, no key bindings (S018, S019) |
+| 3 | looks for settings | pages of the game's own menu: PC settings, key bindings, a picture of the keys | the Controls page lists the keys and changes them; full screen is F11 and the drawing resolution fits the screen by itself, with no page for either (S018, S019) |
 | 4 | plays on a wide screen | wider view, HUD at the window's edges, menus spread or centred | the same (issue 0025); the title's own black fills the sides |
 | 5 | sees it move | frame cap of choice, 60 by default; the game advances by measured time | the PS2's 30 frames a second |
 | 6 | reads text | the letters drawn again at 4x | the original letters |
 | 7 | reads a tutorial | text names the bound keys | done: text for mouse and keyboard, every step counts (issue 0033) |
-| 8 | scrolls and looks | WASD, arrows, edges; wheel zoom to limits; middle drag turns and tilts; right drag grabs the ground | arrows and edges; wheel zoom to limits; no turning by mouse |
+| 8 | scrolls and looks | WASD, arrows, edges; wheel zoom to limits; middle drag turns and tilts; right drag grabs the ground | arrows (or any keys, as WASD) and edges; wheel zoom to limits; no turning by mouse |
 | 9 | gives orders | Shift+right attack-move, Alt+right waypoint, clickable order wheel | order letters and a clickable card: A and a click attack-moves, Shift+right adds to the route |
 | 10 | uses groups | Ctrl+number makes, Shift+Ctrl adds, number twice centres, Ctrl+A takes all on screen | makes and recalls; the original itself centres on a quick second recall |
 | 11 | builds an army | the HUD's Dropship button and every row of the Uplink are clickable | the same, but only with one Comm Tech selected (issue 0021) |
-| 12 | changes keys | every mission action can be rebound | none |
+| 12 | changes keys | every mission action can be rebound | done on the Controls page, for the camera, jumps, stances and orders; Esc, Enter, F11, the group numbers and the mouse are fixed, and keys that print no ASCII sign are refused |
 | 13 | saves | F5 and F9 in the game's own list, three autosaves by game time | the game's own menus over ordinary files (plan 0029); no quick save |
 | 14 | plugs in a pad | works beside the mouse, prompts follow the device used last | the same (plan 0027); not tried with a real pad |
 
