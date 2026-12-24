@@ -34,11 +34,14 @@ program was started from, which now go to the player's data.
 
 Direct3D under Wine needs more than Wine: its shader compiler cannot translate the core's shaders yet (texts scrambled, models
 missing). With Microsoft's `d3dcompiler_47.dll` in the test's Wine folder and Proton's `d3d12.dll`, `d3d12core.dll`, `dxgi.dll` and
-`d3d11.dll`, set as native in `WINEDLLOVERRIDES`, the picture is right. A crash inside code the core generated ends the program
-without a crash file, as in PCSX2: Windows finds no way from there to the handler.
+`d3d11.dll`, set as native in `WINEDLLOVERRIDES`, the picture is right. Windows finds no way back through code the core
+generated, so a crash in it, or under it, ended the program without a crash file; `common/CrashHandler.cpp` now notices that case.
 
 Real Windows is not at hand. `.github/workflows/windows-check.yml` starts the released package on a hosted Windows computer without
 the game, by hand. README and release notes say what was tried where.
+
+With the first release that has the Windows package, and not before: `"AVPE.exe"` after `"AppRun"` in `start.program` of
+`recomplauncher.json` (`tools/release.py cut` refuses without it), and the download and `%LOCALAPPDATA%\AVPE` in the README.
 
 Updates: the port has no updater; the AppImage only carries the address AppImage tools ask. An update on Windows would need the
 shared `self-update` module: the signed list beside every release, the fixed name `AVPE-windows-x86_64.zip`, and a step that

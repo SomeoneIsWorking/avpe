@@ -13,10 +13,12 @@ a build of that commit; no `cut` checks this:
 
     find thirdparty/pcsx2/pcsx2/AVPE thirdparty/pcsx2/pcsx2-avpe -name '*.cpp' | xargs -P 6 -n 1 clang-tidy -p build --quiet
 
-`cut` takes only packages that were built from this very commit, which the record beside each says, and only when main
-is clean and pushed and pyproject.toml has the version. It makes the draft with its files before the tag, so nobody is
-told of a release without its package. `publish` downloads the draft's files, compares them with their sums, takes away the
-core_test.exe that only the Windows check needs, and makes the release public. The draft is made from here and not by a workflow, which would send a notice to every watcher.
+A release without the Windows package leaves out --windows and the check. `cut` takes only packages that were built
+from this very commit, which the record beside each says, and only when main is clean and pushed and pyproject.toml
+has the version. It makes the draft with its files before the tag, so nobody is told of a release without its package.
+`publish` downloads the draft's files, compares them with their sums, takes away the core_test.exe that only the
+Windows check needs, and makes the release public. The draft is made from here and not by a workflow, which would send
+a notice to every watcher.
 """
 
 from __future__ import annotations
@@ -32,7 +34,7 @@ import tomllib
 from pathlib import Path
 
 from avpe import windows_package
-from avpe.appimage import ARTIFACT, REPOSITORY, ZSYNC
+from avpe.appimage import ARTIFACT, LAUNCHER_MANIFEST, REPOSITORY, ZSYNC
 
 ROOT = Path(__file__).resolve().parent.parent
 SUMS = "SHA256SUMS.txt"
@@ -85,13 +87,21 @@ def check_tree(version: str) -> str:
     return commit
 
 
-def cut(version: str, notes: Path, package: Path, windows: Path) -> None:
+def check_launcher(manifest: Path, windows: bool) -> None:
+    """RecompLauncher's file names the Windows program when the release has it, and only then."""
+    if (windows_package.PROGRAM in json.loads(manifest.read_text(encoding="utf-8"))["start"]["program"]) != windows:
+        raise ReleaseError(f"{manifest.name} has to name {windows_package.PROGRAM} when a release has the Windows package, and only then")
+
+
+def cut(version: str, notes: Path, package: Path, windows: Path | None) -> None:
     tag = f"v{version}"
     if not notes.is_file() or not notes.read_text(encoding="utf-8").strip():
         raise ReleaseError(f"{notes} holds no release notes")
     commit = check_tree(version)
+    check_launcher(ROOT / LAUNCHER_MANIFEST, windows is not None)
     files = check_package(package.resolve(), ARTIFACT, ZSYNC, commit)
-    files += check_package(windows.resolve(), windows_package.ARTIFACT, windows_package.TESTS, commit)
+    if windows is not None:
+        files += check_package(windows.resolve(), windows_package.ARTIFACT, windows_package.TESTS, commit)
     with tempfile.TemporaryDirectory() as folder:
         sums = Path(folder) / SUMS
         sums.write_text("".join(f"{digest(file)}  {file.name}\n" for file in files if file.name != windows_package.TESTS), encoding="utf-8")
@@ -107,8 +117,8 @@ def publish(version: str) -> None:
     with tempfile.TemporaryDirectory(dir=ROOT / "build") as folder:
         run("gh", "release", "download", tag, "--repo", REPOSITORY, "--dir", folder)
         listed = dict(reversed(line.split("  ", 1)) for line in (Path(folder) / SUMS).read_text().splitlines())
-        for name in (ARTIFACT, ZSYNC, windows_package.ARTIFACT):
-            if listed.get(name) != digest(Path(folder) / name):
+        for name in {ARTIFACT, ZSYNC, *listed}:
+            if not (Path(folder) / name).is_file() or listed.get(name) != digest(Path(folder) / name):
                 raise ReleaseError(f"the draft's {name} is not the one that was sent")
         if (Path(folder) / windows_package.TESTS).is_file():
             run("gh", "release", "delete-asset", tag, windows_package.TESTS, "--repo", REPOSITORY, "--yes")
@@ -122,7 +132,7 @@ def main() -> int:
     cutting.add_argument("version")
     cutting.add_argument("--notes-file", type=Path, required=True)
     cutting.add_argument("--package", type=Path, required=True)
-    cutting.add_argument("--windows", type=Path, required=True)
+    cutting.add_argument("--windows", type=Path)
     steps.add_parser("publish").add_argument("version")
     args = parser.parse_args()
     if shutil.which("gh") is None:

@@ -7,7 +7,7 @@ from pathlib import Path
 from avpe.appimage import ARTIFACT, RECORD, ZSYNC, write_record
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
-from release import ReleaseError, check_package  # noqa: E402
+from release import ReleaseError, check_launcher, check_package  # noqa: E402
 
 
 class PackageOfTheCommitTests(unittest.TestCase):
@@ -38,3 +38,14 @@ class PackageOfTheCommitTests(unittest.TestCase):
 
     def test_the_record_holds_no_folder(self) -> None:
         self.assertEqual(set(json.loads(self.package.with_name(RECORD).read_text())), {"commit", "sha256"})
+
+
+class LauncherTests(unittest.TestCase):
+    def test_the_launchers_file_names_the_windows_program_only_with_its_package(self) -> None:
+        with tempfile.TemporaryDirectory() as folder:
+            manifest = Path(folder) / "recomplauncher.json"
+            for program, windows in ((["AppRun"], False), (["AppRun", "AVPE.exe"], True)):
+                manifest.write_text(json.dumps({"start": {"program": program}}))
+                check_launcher(manifest, windows)
+                with self.assertRaises(ReleaseError):
+                    check_launcher(manifest, not windows)
