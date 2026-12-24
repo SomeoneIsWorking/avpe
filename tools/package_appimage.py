@@ -15,7 +15,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-from avpe.appimage import ARTIFACT, PackageError, bundle, stage, write_record
+from avpe.appimage import ARTIFACT, PackageError, bundle, source_commit, stage, write_record
 from avpe.build import BuildError, BuildPaths, prepare_product_package
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -57,14 +57,6 @@ def run_in_container(engine: str, jobs: int) -> None:
     )
 
 
-def source_commit() -> str:
-    """What is built, for the release to compare with; changed files say so and are never released."""
-    def git(*arguments: str) -> str:
-        return subprocess.run(["git", "-C", str(ROOT), *arguments], check=True, capture_output=True, text=True).stdout.strip()
-
-    return git("rev-parse", "HEAD") + ("-changed" if git("status", "--porcelain") else "")
-
-
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--engine", choices=("podman", "docker"), default="podman")
@@ -75,7 +67,7 @@ def main() -> int:
         if args.inside:
             print(f"package_appimage: {package()}")
         else:
-            commit = source_commit()
+            commit = source_commit(ROOT)
             run_in_container(args.engine, args.jobs)
             write_record(CONTAINER_BUILD / ARTIFACT, commit)
             print(f"package_appimage: {CONTAINER_BUILD / ARTIFACT}")

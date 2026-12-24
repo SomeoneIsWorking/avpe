@@ -11,7 +11,7 @@
     }
   ],
   "start": {
-    "program": ["AVPE-x86_64.AppImage", "AppRun"],
+    "program": ["AVPE-x86_64.AppImage", "AppRun", "AVPE.exe"],
     "args": ["--game={input:game}"]
   },
   "saves": ["{data}/PCSX2/saves", "{data}/PCSX2/inis"],

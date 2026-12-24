@@ -1,7 +1,7 @@
 ---
 id: 39
 title: The port on Windows, then the Mac; what Android would take
-status: planned
+status: in-progress
 created: 2026-12-24
 ---
 
@@ -19,6 +19,17 @@ that build is open too: it is made for MIPS and does not depend on the system.
    Release notes say that real Windows is untried until someone has tried it.
 3. Ship it in the release beside `AVPE-x86_64.AppImage`, whose name must stay. `recomplauncher.json` gets the Windows package in
    the same release, and fedora gets the exact file name for the listings.
+
+How it is built (2026-12-24): `tools/package_windows.py`, from Linux, with clang-cl, lld-link and Microsoft's headers and
+libraries from an `xwin splat` tree. PCSX2 supports clang-cl itself, so its core stays as it is but for file names in the wrong
+case and one macro; llvm-mingw, which the other ports use, would mean rewriting its Microsoft assembler and more. The
+libraries are PCSX2's own pins for Windows (`build-dependencies.bat`), static, and so is the C runtime: a player installs
+nothing. `shaderc_shared.dll` lies beside the program, which opens it by name.
+
+Updates: the port has no updater; the AppImage only carries the address AppImage tools ask. An update on Windows would need the
+shared `self-update` module: the signed list beside every release, the fixed name `AVPE-windows-x86_64.zip`, and a step that
+puts the new files in place after the program has ended, as Windows does not let a running one be replaced. Not under
+RecompLauncher, which updates by itself.
 
 ## Mac
 

@@ -19,7 +19,8 @@ Pictures are written to `<run folder>/<name>.png`. The run ends by itself after 
 A folder takes one run at a time.
 
 With --program FILE that program is started instead, a package for one, with nothing prepared: no files
-named, no settings, and an empty home for its data in `<run folder>/home` the first time.
+named, no settings, and an empty home for its data in `<run folder>/home` the first time. A Windows program (.exe)
+runs under Wine, whose own folders are in that home; its user has a Polish letter in the name, as some players have.
 
 With --bios FILE the game runs on that console's BIOS instead of the port's own console ROM.
 
@@ -184,6 +185,18 @@ class Player:
         return True
 
 
+def wine_environment(home: Path) -> dict[str, str]:
+    """A Wine that touches nothing outside `home` and has no sound."""
+    environment = {"WINEPREFIX": str(home / "wine"), "WINEDEBUG": "-all", "USER": "Łukasz", "LOGNAME": "Łukasz", "LC_ALL": "C.UTF-8",
+                   # Nothing to install, no menu entries, no sound device.
+                   "WINEDLLOVERRIDES": "mscoree,mshtml,winemenubuilder.exe,winepulse.drv,winealsa.drv,wineoss.drv="}
+    subprocess.run(["wineboot", "--init"], env={**os.environ, "HOME": str(home), **environment}, check=True)
+    # Wine links a new user's folders to those of HOME.
+    if links := [path for path in (home / "wine/drive_c/users").rglob("*") if path.is_symlink() and not path.resolve().is_relative_to(home)]:
+        raise RuntimeError(f"{links[0]} leads out of the Wine folder")
+    return environment
+
+
 def prepare(folder: Path, program: Path | None, bios: Path | None, sound: bool) -> tuple[list[str], dict[str, str]]:
     """What to start, and its environment."""
     if program is not None:
@@ -191,6 +204,8 @@ def prepare(folder: Path, program: Path | None, bios: Path | None, sound: bool) 
         home.mkdir(exist_ok=True)
         environment = {**os.environ, "HOME": str(home), "XDG_DATA_HOME": str(home), "XDG_CONFIG_HOME": str(home / "config"),
                        "XDG_CACHE_HOME": str(home / "cache")}
+        if program.suffix == ".exe":
+            return ["wine", str(program)], environment | wine_environment(home)
         return [str(program)], environment
     configured = load_env()
     disc = configured["AVPE_CHD"]
@@ -244,6 +259,8 @@ def play(folder: Path, size: tuple[int, int], seconds: float, pad: bool, sound: 
                 product.wait()
                 answers.write("the product did not close in 20 s\n")
         answers.write(f"ended, exit {product.returncode}\n")
+    if program is not None and program.suffix == ".exe":
+        subprocess.run(["wineserver", "-k"], env=environment, check=False)
     return 0
 
 

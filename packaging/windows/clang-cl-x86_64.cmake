@@ -1,0 +1,57 @@
+# Windows x86-64 from Linux: clang-cl, lld-link and the static C runtime, with Microsoft's headers and import libraries
+# from an `xwin splat` tree (AVPE_WINDOWS_SDK). clang-cl is a compiler PCSX2 supports, so its core builds as it is.
+set(CMAKE_SYSTEM_NAME Windows)
+set(CMAKE_SYSTEM_PROCESSOR AMD64)
+list(APPEND CMAKE_TRY_COMPILE_PLATFORM_VARIABLES AVPE_WINDOWS_SDK)
+if(NOT IS_DIRECTORY "${AVPE_WINDOWS_SDK}/sdk/include/um")
+	message(FATAL_ERROR "AVPE_WINDOWS_SDK must name an `xwin splat` tree")
+endif()
+
+foreach(avpe_tool clang-cl lld-link llvm-rc llvm-mt llvm-lib llvm-ml64)
+	string(MAKE_C_IDENTIFIER "AVPE_${avpe_tool}" avpe_variable)
+	find_program(${avpe_variable} ${avpe_tool} NO_CMAKE_FIND_ROOT_PATH REQUIRED)
+endforeach()
+set(CMAKE_C_COMPILER ${AVPE_clang_cl})
+set(CMAKE_CXX_COMPILER ${AVPE_clang_cl})
+set(CMAKE_C_COMPILER_TARGET x86_64-pc-windows-msvc)
+set(CMAKE_CXX_COMPILER_TARGET x86_64-pc-windows-msvc)
+set(CMAKE_LINKER ${AVPE_lld_link})
+set(CMAKE_RC_COMPILER ${AVPE_llvm_rc})
+set(CMAKE_MT ${AVPE_llvm_mt})
+set(CMAKE_AR ${AVPE_llvm_lib})
+set(CMAKE_ASM_MASM_COMPILER ${AVPE_llvm_ml64})
+
+# Projects see these names too, so none may be a common one.
+set(avpe_flags "")
+set(avpe_resource_flags "")
+foreach(avpe_directory crt/include sdk/include/ucrt sdk/include/um sdk/include/shared sdk/include/winrt)
+	string(APPEND avpe_flags " /imsvc \"${AVPE_WINDOWS_SDK}/${avpe_directory}\"")
+	string(APPEND avpe_resource_flags " /I \"${AVPE_WINDOWS_SDK}/${avpe_directory}\"")
+endforeach()
+# A program names the files of its messages, and no package names the folders of who built it.
+get_filename_component(avpe_port "${CMAKE_CURRENT_LIST_DIR}/../.." ABSOLUTE)
+string(APPEND avpe_flags " /clang:-ffile-prefix-map=\"${AVPE_WINDOWS_SDK}\"=sdk /clang:-ffile-prefix-map=\"${avpe_port}\"=avpe")
+set(CMAKE_C_FLAGS_INIT "${avpe_flags}")
+set(CMAKE_CXX_FLAGS_INIT "${avpe_flags} /EHsc")
+set(CMAKE_RC_FLAGS_INIT "${avpe_resource_flags}")
+set(avpe_link "")
+foreach(avpe_directory crt/lib sdk/lib/um sdk/lib/ucrt)
+	string(APPEND avpe_link " /libpath:\"${AVPE_WINDOWS_SDK}/${avpe_directory}/x86_64\"")
+endforeach()
+foreach(avpe_kind EXE SHARED MODULE)
+	set(CMAKE_${avpe_kind}_LINKER_FLAGS_INIT "${avpe_link}")
+endforeach()
+
+# A player need not install Microsoft's runtime. The tree has its release libraries only.
+set(CMAKE_POLICY_DEFAULT_CMP0091 NEW)
+set(CMAKE_MSVC_RUNTIME_LIBRARY MultiThreaded)
+set(CMAKE_TRY_COMPILE_CONFIGURATION Release)
+
+# Libraries, headers and packages come from the Windows prefix, programs from this computer.
+list(APPEND CMAKE_FIND_ROOT_PATH ${CMAKE_PREFIX_PATH})
+set(CMAKE_FIND_ROOT_PATH_MODE_PROGRAM NEVER)
+set(CMAKE_FIND_ROOT_PATH_MODE_LIBRARY ONLY)
+set(CMAKE_FIND_ROOT_PATH_MODE_INCLUDE ONLY)
+set(CMAKE_FIND_ROOT_PATH_MODE_PACKAGE ONLY)
+set(CMAKE_FIND_USE_PACKAGE_REGISTRY OFF)
+set(ENV{PKG_CONFIG_LIBDIR} "")

@@ -104,21 +104,25 @@ def stage(root: Path, installed: Path, prefix: Path, appdir: Path) -> None:
     for folder, names in QT_PLUGINS.items():
         source = installed / "plugins" / folder
         for file in sorted(source.glob("*.so")) if names is None else [source / name for name in names]:
-            _copy(file, usr / "plugins" / folder / file.name)
+            copy(file, usr / "plugins" / folder / file.name)
     for name in OPENED_LIBRARIES:
         found = [folder / name for folder in (prefix / "lib", prefix / "lib64") if (folder / name).is_file()]
-        _copy(found[0] if found else prefix / "lib" / name, usr / "lib" / name)
+        copy(found[0] if found else prefix / "lib" / name, usr / "lib" / name)
     for binary in elf_files(appdir):
         subprocess.run(["strip", "--strip-unneeded", str(binary)], check=True)
 
     packaging = root / "packaging"
-    _copy(packaging / f"{APP_ID}.desktop", usr / "share/applications" / f"{APP_ID}.desktop")
-    _copy(packaging / f"{APP_ID}.svg", usr / "share/icons/hicolor/scalable/apps" / f"{APP_ID}.svg")
-    _copy(packaging / f"{APP_ID}.appdata.xml", usr / "share/metainfo" / f"{APP_ID}.appdata.xml")
-    _copy(root / LAUNCHER_MANIFEST, appdir / LAUNCHER_MANIFEST)
+    copy(packaging / f"{APP_ID}.desktop", usr / "share/applications" / f"{APP_ID}.desktop")
+    copy(packaging / f"{APP_ID}.svg", usr / "share/icons/hicolor/scalable/apps" / f"{APP_ID}.svg")
+    copy(packaging / f"{APP_ID}.appdata.xml", usr / "share/metainfo" / f"{APP_ID}.appdata.xml")
+    copy(root / LAUNCHER_MANIFEST, appdir / LAUNCHER_MANIFEST)
 
+    stage_licences(root, usr / "share/doc/avpe")
+
+
+def stage_licences(root: Path, folder: Path) -> None:
+    """The licences of the port and of the sources built into its program, in every package."""
     source = root / "thirdparty" / "pcsx2"
-    licences = usr / "share/doc/avpe"
     for file, name in (
         (root / "LICENSE", "AVPE.txt"),
         (source / "COPYING.GPLv3", "PCSX2-GPLv3.txt"),
@@ -127,7 +131,7 @@ def stage(root: Path, installed: Path, prefix: Path, appdir: Path) -> None:
         (source / "3rdparty/setup-ui/LICENSE", "setup-ui.txt"),
         (source / "3rdparty/lucent/LICENSE", "lucent.txt"),
     ):
-        _copy(file, licences / name)
+        copy(file, folder / name)
 
 
 def bundle(appdir: Path, prefix: Path, tools: Path, output: Path) -> None:
@@ -165,8 +169,16 @@ def bundle(appdir: Path, prefix: Path, tools: Path, output: Path) -> None:
         raise PackageError(f"no {ZSYNC} was made; zsyncmake is missing")
 
 
+def source_commit(root: Path) -> str:
+    """What is built, for the release to compare with; changed files say so and are never released."""
+    def git(*arguments: str) -> str:
+        return subprocess.run(["git", "-C", str(root), *arguments], check=True, capture_output=True, text=True).stdout.strip()
+
+    return git("rev-parse", "HEAD") + ("-changed" if git("status", "--porcelain") else "")
+
+
 def write_record(package: Path, commit: str) -> None:
-    package.with_name(RECORD).write_text(json.dumps({"commit": commit, "sha256": _sha256(package)}) + "\n", encoding="utf-8")
+    package.with_name(f"{package.name}.json").write_text(json.dumps({"commit": commit, "sha256": _sha256(package)}) + "\n", encoding="utf-8")
 
 
 def check(appdir: Path) -> None:
@@ -178,23 +190,25 @@ def check(appdir: Path) -> None:
                      "usr/lib/libshaderc_shared.so.1", "usr/plugins/platforms/libqxcb.so", FIRMWARE_LICENCE)
         if not (appdir / name).exists()
     ]
-    if FIRMWARE_MARK not in _read(appdir / FIRMWARE):
-        problems.append(f"{FIRMWARE} is not the port's own console ROM")
-    problems += [
-        f"a player's file: {path.relative_to(appdir)}"
-        for path in sorted(appdir.rglob("*"))
-        if path.is_file() and path.suffix.lower() in _FORBIDDEN_SUFFIXES and path != appdir / FIRMWARE
-    ]
-    problems += [
-        f"{path.relative_to(appdir)} names a person's folder"
-        for path in sorted(appdir.rglob("*"))
-        if path.is_file() and _PERSONS_FOLDER.search(path.read_bytes())
-    ]
+    problems += unwanted_files(appdir, FIRMWARE)
     for path in elf_files(appdir):
         if (needed := glibc_needed(path)) > GLIBC_FLOOR:
             problems.append(f"{path.relative_to(appdir)} needs glibc {needed[0]}.{needed[1]}")
     if problems:
         raise PackageError("; ".join(problems))
+
+
+def unwanted_files(folder: Path, firmware: str) -> list[str]:
+    """What no package may hold: another console ROM than ours, a player's files, the folders of who built it."""
+    problems = [] if FIRMWARE_MARK in _read(folder / firmware) else [f"{firmware} is not the port's own console ROM"]
+    files = [path for path in sorted(folder.rglob("*")) if path.is_file()]
+    problems += [
+        f"a player's file: {path.relative_to(folder)}"
+        for path in files
+        if path.suffix.lower() in _FORBIDDEN_SUFFIXES and path != folder / firmware
+    ]
+    problems += [f"{path.relative_to(folder)} names a person's folder" for path in files if _PERSONS_FOLDER.search(path.read_bytes())]
+    return problems
 
 
 def _read(path: Path) -> bytes:
@@ -219,7 +233,7 @@ def newest_glibc(listing: str) -> tuple[int, int]:
     return max(versions, default=(0, 0))
 
 
-def _copy(source: Path, target: Path) -> None:
+def copy(source: Path, target: Path) -> None:
     if not source.is_file():
         raise PackageError(f"missing {source}")
     target.parent.mkdir(parents=True, exist_ok=True)

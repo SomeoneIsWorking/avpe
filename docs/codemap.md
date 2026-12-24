@@ -55,6 +55,7 @@ in [`project-state.md`](project-state.md), and atomic work is in
 | First run | What is still needed at a start: named files, else the kept ones, else the setup screen, which is the shared `setup-ui` in a window of its own | `thirdparty/pcsx2/pcsx2-avpe/FirstRun.*`, `SetupScreen.*`, `3rdparty/setup-ui` | `AVPE::FirstRun::Prepare` | — |
 | Console words left on the disc | Lists every text of the user's own disc that names a console, a card or a button and has no PC wording; a local check, as it needs the disc | `src/avpe/disc_words.py`, `tools/check_disc_words.py`; the wordings are `NativeTbdText`'s | `disc_words.without_wording()` | — |
 | Linux package | The AppImage: program, resources and libraries staged, checked for player files, missing parts and too new a glibc; built in the shared Ubuntu 22.04 image | `src/avpe/appimage.py`, `tools/package_appimage.py`, `packaging/`, `recomplauncher.json`, `thirdparty/ubuntu-build-image` | `tools/package_appimage.py` | — |
+| Windows package | The zip that runs without installing: PCSX2's own library pins built static with clang-cl, the program staged, checked for DLLs no Windows has, and packed the same way each time | `src/avpe/windows_dependencies.py`, `src/avpe/windows_package.py`, `tools/package_windows.py`, `packaging/windows/`, `thirdparty/pcsx2/pcsx2-avpe/windows/` | `tools/package_windows.py` | — |
 | Release | A draft with the package of the released commit, its tag, and the publishing after the draft's files were compared | `tools/release.py` | `cut`, `publish` |
 | Memory card import | Reads the title's folders off a PS2 card image; once by itself for an earlier version's card, or for a card the player names (`avpe -import-card`, `avpe import-saves`) | `thirdparty/pcsx2/pcsx2/AVPE/NativeSaveImport.*` | `AVPE::NativeSaveImport::{ReadCard,ImportOnce,ImportCard}` | — |
 | Native profile save probe | Validation policy for the bounded live `CProfile` payload snapshot captured at the exact game-save entry | `src/avpe/native_save_probe.py`; composed by `src/avpe/native_bios_probe.py` | `profile_snapshot_is_verified()` | — |
@@ -208,7 +209,7 @@ src/avpe/                      host-side product orchestration
 tools/                         project automation and control clients
 ├── avpe_http.py               live control client
 ├── run_control_test.py        surfaceless and silent test process owner
-├── play_product.py            the product in a headless Gamescope: keys, mouse, pictures
+├── play_product.py            the product in a headless Gamescope, a Windows one under Wine: keys, mouse, pictures
 ├── virtual_pad.c              a pad only the product sees (`play_product.py --pad`)
 ├── verify.py                  local verification gates
 ├── raw2352.py                 disc-sector conversion
