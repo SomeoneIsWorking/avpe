@@ -1,0 +1,26 @@
+{
+  "$schema": "https://recomplauncher.com/schema/recomplauncher.json",
+  "format": 1,
+  "repo": "SomeoneIsWorking/avpe",
+  "inputs": [
+    {
+      "id": "game",
+      "label": "Your disc image (.chd, .iso or .bin) of Aliens Versus Predator: Extinction, the USA release (SLUS-20147)",
+      "formats": [{ "type": "file", "extensions": ["chd", "iso", "bin", "cso", "zso"] }],
+      "check": { "ids": ["SLUS-20147"] }
+    },
+    {
+      "id": "bios",
+      "label": "The BIOS of your PS2",
+      "help": "A file of about 4 MB, dumped from your own console. Any region works.",
+      "role": "other",
+      "formats": [{ "type": "file" }]
+    }
+  ],
+  "start": {
+    "program": ["AVPE-x86_64.AppImage", "AppRun"],
+    "args": ["--game={input:game}", "--bios={input:bios}"]
+  },
+  "saves": ["{data}/PCSX2/saves", "{data}/PCSX2/inis"],
+  "system": { "linux": { "glibc": "2.35" } }
+}

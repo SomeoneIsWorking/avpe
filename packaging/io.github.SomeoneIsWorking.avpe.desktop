@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=AVP: Extinction
+GenericName=Real-time Strategy Game
+Comment=PC port of Aliens Versus Predator: Extinction, played from your own disc
+Exec=avpe
+Icon=io.github.SomeoneIsWorking.avpe
+Terminal=false
+Categories=Game;StrategyGame;

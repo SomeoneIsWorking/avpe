@@ -15,17 +15,17 @@ addresses are the Xbox program's and mean nothing here. Licences and what we may
 
 | # | the player | there | here |
 |---|---|---|---|
-| 1 | installs | a folder for the disc, one double click, a launcher with settings and updates | a source checkout, a hand-edited `.env`, a PS2 BIOS, and a first start that builds Qt and the emulator |
-| 2 | uses the front end with the mouse | point highlights, click chooses, right click goes back, wheel scrolls, the hints at the bottom are clickable | click works in every front-end menu, and Esc goes back (S010) |
+| 1 | installs | a folder for the disc, one double click, a launcher with settings and updates | one program that asks for the disc and a PS2 BIOS in a window at the first start, takes them by their content and keeps them; nothing is built on the player's machine; Linux only so far, and not published |
+| 2 | uses the front end with the mouse | point highlights, click chooses, right click goes back, wheel scrolls, the hints at the bottom are clickable | the same: the item under the pointer lights, a click chooses, a click on a key hint at the bottom acts as its key, a right click or Esc goes back, the wheel moves the choice |
 | 3 | looks for settings | pages of the game's own menu: PC settings, key bindings, a picture of the keys | the Controls page lists the keys and changes them; PC Settings, in the main menu's options and the pause's, has full screen, drawing resolution, filtering, smoothing, vertical sync and autosaves (S018, S019); no picture of the keys |
 | 4 | plays on a wide screen | wider view, HUD at the window's edges, menus spread or centred | the same (issue 0025); the title's own black fills the sides |
 | 5 | sees it move | frame cap of choice, 60 by default; the game advances by measured time | the PS2's 30 frames a second |
 | 6 | reads text | the letters drawn again at 4x | the original letters |
 | 7 | reads a tutorial | text names the bound keys | done: text for mouse and keyboard, every step counts (issue 0033) |
-| 8 | scrolls and looks | WASD, arrows, edges; wheel zoom to limits; middle drag turns and tilts; right drag grabs the ground | arrows (or any keys, as WASD) and edges; wheel zoom to limits; middle drag turns and tilts, a middle click straightens; no grabbing the ground |
-| 9 | gives orders | Shift+right attack-move, Alt+right waypoint, clickable order wheel | order letters and a clickable card: A and a click attack-moves, Shift+right adds to the route |
-| 10 | uses groups | Ctrl+number makes, Shift+Ctrl adds, number twice centres, Ctrl+A takes all on screen | makes and recalls; the original itself centres on a quick second recall |
-| 11 | builds an army | the HUD's Dropship button and every row of the Uplink are clickable | the same, but only with one Comm Tech selected (issue 0021) |
+| 8 | scrolls and looks | WASD, arrows, edges; wheel zoom to limits; middle drag turns and tilts; right drag grabs the ground | arrows (or any keys, as WASD), edges and the minimap; wheel zoom to limits; middle drag turns and tilts, a middle click straightens. No grabbing the ground: a right press gives its order at once, and telling a drag from it would hold back every order until the button is up |
+| 9 | gives orders | Shift+right attack-move, Alt+right waypoint, clickable order wheel | order letters and a clickable card: the attack key and a click attack-moves, Shift+right adds to the route, which is what a waypoint is there, so Alt adds nothing |
+| 10 | uses groups | Ctrl+number makes, Shift+Ctrl adds, number twice centres, Ctrl+A takes all on screen | the same: Ctrl+1-4 makes, Shift (with or without Ctrl) adds, a second press centres, Ctrl+A takes all on the screen above the bar (`MissionSelection`); the original has four groups |
+| 11 | builds an army | the HUD's Dropship button and every row of the Uplink are clickable | the same, whatever is selected, and with nothing selected: R or the bar's button opens the orders as long as there is a Comm Tech, and every unit is a click or a key (plan 0027) |
 | 12 | changes keys | every mission action can be rebound | done on the Controls page, for the camera, jumps, stances and orders; Esc, Enter, F11, the group numbers and the mouse are fixed, and keys that print no ASCII sign are refused |
 | 13 | saves | F5 and F9 in the game's own list, three autosaves by game time | the game's own menus over ordinary files (plan 0029); the same: F5 and F9, and three autosaves in turn after every five minutes of game time; the game's Load Game list shows them all, the newest first, and its Save Game list its own four places (`SaveSlots`, `QuickSave`) |
 | 14 | plugs in a pad | works beside the mouse, prompts follow the device used last | the same (plan 0027); not tried with a real pad |

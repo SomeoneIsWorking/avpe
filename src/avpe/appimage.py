@@ -1,0 +1,199 @@
+"""The Linux package: one AppImage a player starts, with no game files in it."""
+
+from __future__ import annotations
+
+import hashlib
+import os
+import re
+import shutil
+import subprocess
+import tarfile
+import urllib.request
+from dataclasses import dataclass
+from pathlib import Path
+
+APP_ID = "io.github.SomeoneIsWorking.avpe"
+ARTIFACT = "AVPE-x86_64.AppImage"
+LAUNCHER_MANIFEST = "recomplauncher.json"
+# Ubuntu 22.04, the oldest system the AppImage catalog tests on.
+GLIBC_FLOOR = (2, 35)
+
+# Each folder of Qt plugins the product uses; None takes every file of it.
+QT_PLUGINS: dict[str, tuple[str, ...] | None] = {
+    "platforms": ("libqxcb.so", "libqwayland.so", "libqoffscreen.so"),
+    "platformthemes": ("libqxdgdesktopportal.so",),
+    "platforminputcontexts": None,
+    "wayland-decoration-client": None,
+    "wayland-graphics-integration-client": None,
+    "wayland-shell-integration": None,
+    "xcbglintegrations": None,
+}
+# Opened by name while the product runs, so no other file asks for it.
+OPENED_LIBRARIES = ("libshaderc_shared.so.1",)
+_FORBIDDEN_SUFFIXES = frozenset(
+    {".bin", ".chd", ".cso", ".elf", ".irx", ".iso", ".nvm", ".p2s", ".ps2", ".rom", ".sav", ".zso"}
+)
+
+
+class PackageError(RuntimeError):
+    """The package could not be made, or holds what it may not."""
+
+
+@dataclass(frozen=True)
+class Tool:
+    name: str
+    url: str
+    sha256: str
+
+
+LINUXDEPLOY = Tool(
+    "linuxdeploy-x86_64.AppImage",
+    "https://github.com/linuxdeploy/linuxdeploy/releases/download/1-alpha-20251107-1/linuxdeploy-x86_64.AppImage",
+    "c20cd71e3a4e3b80c3483cef793cda3f4e990aca14014d23c544ca3ce1270b4d",
+)
+APPIMAGETOOL = Tool(
+    "appimagetool-x86_64.AppImage",
+    "https://github.com/AppImage/appimagetool/releases/download/1.9.1/appimagetool-x86_64.AppImage",
+    "ed4ce84f0d9caff66f50bcca6ff6f35aae54ce8135408b3fa33abfc3cb384eb0",
+)
+RUNTIME = Tool(
+    "runtime-x86_64",
+    "https://github.com/AppImage/type2-runtime/releases/download/20251108/runtime-x86_64",
+    "2fca8b443c92510f1483a883f60061ad09b46b978b2631c807cd873a47ec260d",
+)
+# Older versions, linuxdeploy's own among them, write libraries the loader crashes on.
+PATCHELF = Tool(
+    "patchelf-0.19.1-x86_64.tar.gz",
+    "https://github.com/NixOS/patchelf/releases/download/0.19.1/patchelf-0.19.1-x86_64.tar.gz",
+    "a6818fef80128fb354423234ecacdcca3e993913d774e5d8346bc63f70fed4cf",
+)
+
+
+def fetch(tool: Tool, folder: Path) -> Path:
+    path = folder / tool.name
+    if not (path.is_file() and _sha256(path) == tool.sha256):
+        folder.mkdir(parents=True, exist_ok=True)
+        fresh = path.with_name(path.name + ".download")
+        urllib.request.urlretrieve(tool.url, fresh)
+        if (found := _sha256(fresh)) != tool.sha256:
+            fresh.unlink()
+            raise PackageError(f"{tool.url} has SHA-256 {found}, not the pinned {tool.sha256}")
+        fresh.replace(path)
+    path.chmod(0o755)
+    return path
+
+
+def stage(root: Path, installed: Path, prefix: Path, appdir: Path) -> None:
+    """Lay the installed product out as an AppDir; its libraries come later, from what the files ask for."""
+    if appdir.exists():
+        shutil.rmtree(appdir)
+    usr = appdir / "usr"
+    shutil.copytree(installed / "bin", usr / "bin", symlinks=True)
+    for folder, names in QT_PLUGINS.items():
+        source = installed / "plugins" / folder
+        for file in sorted(source.glob("*.so")) if names is None else [source / name for name in names]:
+            _copy(file, usr / "plugins" / folder / file.name)
+    for name in OPENED_LIBRARIES:
+        found = [folder / name for folder in (prefix / "lib", prefix / "lib64") if (folder / name).is_file()]
+        _copy(found[0] if found else prefix / "lib" / name, usr / "lib" / name)
+    for binary in elf_files(appdir):
+        subprocess.run(["strip", "--strip-unneeded", str(binary)], check=True)
+
+    packaging = root / "packaging"
+    _copy(packaging / f"{APP_ID}.desktop", usr / "share/applications" / f"{APP_ID}.desktop")
+    _copy(packaging / f"{APP_ID}.svg", usr / "share/icons/hicolor/scalable/apps" / f"{APP_ID}.svg")
+    _copy(packaging / f"{APP_ID}.appdata.xml", usr / "share/metainfo" / f"{APP_ID}.appdata.xml")
+    _copy(root / LAUNCHER_MANIFEST, appdir / LAUNCHER_MANIFEST)
+
+    source = root / "thirdparty" / "pcsx2"
+    licences = usr / "share/doc/avpe"
+    for file, name in (
+        (root / "LICENSE", "AVPE.txt"),
+        (source / "COPYING.GPLv3", "PCSX2-GPLv3.txt"),
+        (source / "bin/docs/ThirdPartyLicenses.html", "PCSX2-third-party.html"),
+        (source / "3rdparty/RmlUi/LICENSE.txt", "RmlUi.txt"),
+        (source / "3rdparty/setup-ui/LICENSE", "setup-ui.txt"),
+        (source / "3rdparty/lucent/LICENSE", "lucent.txt"),
+    ):
+        _copy(file, licences / name)
+
+
+def bundle(appdir: Path, prefix: Path, tools: Path, output: Path) -> None:
+    """Add the libraries the files ask for, check the result, and pack it."""
+    with tarfile.open(fetch(PATCHELF, tools)) as archive:
+        archive.extract("./bin/patchelf", tools / "patchelf", filter="data")
+    environment = {
+        **os.environ,
+        "APPIMAGE_EXTRACT_AND_RUN": "1",
+        "ARCH": "x86_64",
+        "LD_LIBRARY_PATH": f"{prefix / 'lib'}:{prefix / 'lib64'}",
+        # Stripped before: patchelf followed by strip breaks Qt's libraries.
+        "NO_STRIP": "1",
+        "PATCHELF": str(tools / "patchelf/bin/patchelf"),
+    }
+    share = appdir / "usr/share"
+    command = [
+        str(fetch(LINUXDEPLOY, tools)), "--appdir", str(appdir),
+        "--executable", str(appdir / "usr/bin/avpe"),
+        "--desktop-file", str(share / "applications" / f"{APP_ID}.desktop"),
+        "--icon-file", str(share / "icons/hicolor/scalable/apps" / f"{APP_ID}.svg"),
+    ]
+    command += [f"--deploy-deps-only={appdir / 'usr/plugins' / folder}" for folder in QT_PLUGINS]
+    subprocess.run(command, env=environment, cwd=output.parent, check=True)
+    check(appdir)
+    output.unlink(missing_ok=True)
+    subprocess.run(
+        [str(fetch(APPIMAGETOOL, tools)), "--runtime-file", str(fetch(RUNTIME, tools)), str(appdir), str(output)],
+        env=environment, cwd=output.parent, check=True,
+    )
+
+
+def check(appdir: Path) -> None:
+    """Refuse a package with a player's files in it, without its parts, or too new for the oldest system."""
+    problems = [
+        f"missing {name}"
+        for name in ("AppRun", LAUNCHER_MANIFEST, "usr/bin/avpe", "usr/bin/qt.conf",
+                     "usr/bin/resources/GameIndex.yaml", "usr/bin/resources/fonts/Roboto-Regular.ttf",
+                     "usr/lib/libshaderc_shared.so.1", "usr/plugins/platforms/libqxcb.so")
+        if not (appdir / name).exists()
+    ]
+    problems += [
+        f"a player's file: {path.relative_to(appdir)}"
+        for path in sorted(appdir.rglob("*"))
+        if path.is_file() and path.suffix.lower() in _FORBIDDEN_SUFFIXES
+    ]
+    for path in elf_files(appdir):
+        if (needed := glibc_needed(path)) > GLIBC_FLOOR:
+            problems.append(f"{path.relative_to(appdir)} needs glibc {needed[0]}.{needed[1]}")
+    if problems:
+        raise PackageError("; ".join(problems))
+
+
+def elf_files(folder: Path) -> list[Path]:
+    def is_elf(path: Path) -> bool:
+        with path.open("rb") as source:
+            return source.read(4) == b"\x7fELF"
+
+    return [path for path in sorted(folder.rglob("*")) if path.is_file() and not path.is_symlink() and is_elf(path)]
+
+
+def glibc_needed(path: Path) -> tuple[int, int]:
+    listing = subprocess.run(["readelf", "-V", "--wide", str(path)], check=True, capture_output=True, text=True).stdout
+    return newest_glibc(listing)
+
+
+def newest_glibc(listing: str) -> tuple[int, int]:
+    versions = [(int(major), int(minor)) for major, minor in re.findall(r"Name: GLIBC_(\d+)\.(\d+)", listing)]
+    return max(versions, default=(0, 0))
+
+
+def _copy(source: Path, target: Path) -> None:
+    if not source.is_file():
+        raise PackageError(f"missing {source}")
+    target.parent.mkdir(parents=True, exist_ok=True)
+    shutil.copy2(source, target)
+
+
+def _sha256(path: Path) -> str:
+    with path.open("rb") as source:
+        return hashlib.file_digest(source, "sha256").hexdigest()

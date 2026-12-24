@@ -162,7 +162,8 @@ def _configure_command(
     if platform.system() == "Darwin":
         command.append(f"-DCMAKE_OSX_DEPLOYMENT_TARGET={MACOS_MINIMUM_VERSION}")
     if install_prefix is not None:
-        command.append(f"-DCMAKE_INSTALL_PREFIX={install_prefix}")
+        # A package runs on other processors than the one that built it.
+        command += [f"-DCMAKE_INSTALL_PREFIX={install_prefix}", "-DDISABLE_ADVANCE_SIMD=ON"]
     return command
 
 

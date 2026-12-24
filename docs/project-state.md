@@ -44,6 +44,7 @@ the Alien and Predator campaigns and the unseen screens. S025 resumes after.
 | S029 | Product prompts name PC actions instead of PS2 buttons | partial | every `MASTER.TBD` glyph-mesh prompt is covered by a key cap keyed by its drawing item (Enter confirm, Esc back, label letter for other commands, as in a PC RTS) at the VU1-placed rect; live placement and keys verified in the M1 pause menu; key caps seen in the product's profile menus (Enter/Esc); orders and stances are in the bar (`MissionHud`, plan 0027), 1-4/Ctrl+1-4 recall/assign control groups and Space/Backspace jump to event/base and Q fires the unit special (group, base and Comm Tech special verified live); inline sentences name Enter with room for its cap; tutorial text glyphs and configurable bindings missing (issue #8) |
 | S030 | Hosted redistributable build and verification matrix | partial | `.github/workflows/verify.yml` covers Linux, Intel macOS, and Apple Silicon macOS; Windows not covered |
 | S031 | Every game screen behaves as a PC game, not the PS2 game | partial | issue 0023 lists the gaps in the player's order, issue 0022 each UI class: missions have a PC RTS bar with unit portraits and a theme for each faction, Marines and Predators order reinforcements and Aliens upgrades in it, the Aliens' upgrades are still to do (plan 0027); the picture fills a wide window (issue 0025); the Alien and Predator campaigns, save/load and many screens are unseen under the port |
+| S032 | A player starts one program, chooses the disc and a BIOS in a window and plays | partial | from an empty data folder the setup screen took the disc and a European BIOS together, told by their content, and the game started; the second start goes straight in (seen in the build of the checkout, 2026-12-24); the Linux package is made by `tools/package_appimage.py`; not published; the desktop's own file picker, macOS and Windows not tried |
 
 ## Comparison baseline
 
@@ -52,6 +53,7 @@ PS2 behaviour; issue 0022 lists it.
 
 | area | original | this port |
 |---|---|---|
+| first start | the disc in a PS2 | a window asks for a copy of the disc and a PS2 BIOS, tells wrong files with the reason, and keeps the choice |
 | prompts | PS2 button glyphs; title and load errors "Press START button" | PC key caps over every glyph-mesh prompt; every "Press ..." sentence names Enter; no wording about consoles or memory cards |
 | menus | pad | arrows, Enter/Space, Esc/Backspace, mouse, prompted letters |
 | orders | hold R2, press a face button | the order grid of the bar: M, A, P, F, W, S to stop, stances Z, X, C, V, or a click, nothing held |

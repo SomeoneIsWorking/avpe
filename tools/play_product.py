@@ -17,6 +17,9 @@ Keys are X names (Return, Escape, F11, alt+Return, w); x and y run from 0 to 1 o
 Pictures are written to `<run folder>/<name>.png`. The run ends by itself after --seconds.
 A folder takes one run at a time.
 
+With --program FILE that program is started instead, a package for one, with nothing prepared: no files
+named, no settings, and an empty home for its data in `<run folder>/home` the first time.
+
 With --pad the product also has a controller that nothing else on the machine sees (virtual_pad.c).
 Its buttons are south, east, west, north, back, start, l3, r3, lb, rb, up, down, left and right; joined
 with + they are pressed together. The left stick runs from -1 to 1.
@@ -37,19 +40,24 @@ from pathlib import Path
 from typing import TextIO
 
 from avpe.cli import load_env
-from avpe.launch import NATIVE_ASSET_DIR, build_argv, build_environment
+from avpe.control_test import find_bios
+from avpe.launch import AVPE_BIN, NATIVE_ASSET_DIR, build_argv, build_environment
 from avpe.native_assets import manifest_sha256, provision_native_assets
-from avpe.pcsx2_config import ensure_product_config, ini_path, load_ini, save_ini
+from avpe.pcsx2_config import ini_path, load_ini, save_ini
 
 
-SILENT = {"SDL_AUDIODRIVER": "dummy", "PULSE_SERVER": "/nonexistent", "PIPEWIRE_REMOTE": "/nonexistent"}
+SILENT = {"SDL_AUDIODRIVER": "dummy", "PULSE_SERVER": "/nonexistent", "PIPEWIRE_REMOTE": "/nonexistent",
+          "ALSA_CONFIG_PATH": "/dev/null"}
+# The desktop's file picker, asked over the session's bus, would open on the user's own screen.
+HIDDEN = {"DBUS_SESSION_BUS_ADDRESS": "disabled:"}
 # The user's own controllers must not play along; the id is virtual_pad.c's.
 ONLY_VIRTUAL_PAD = {"SDL_GAMECONTROLLER_IGNORE_DEVICES_EXCEPT": "0x1209/0x4156"}
 
 
-def silence(data_dir: Path, bios_dir: Path) -> None:
+def silence(data_dir: Path) -> None:
     """The product's own first-run settings, without a sound device."""
-    ensure_product_config(data_dir, bios_dir)
+    subprocess.run([str(AVPE_BIN), "-datapath", str(data_dir), "--test-config"], check=True,
+                   env={**os.environ, "QT_QPA_PLATFORM": "offscreen"})
     path = ini_path(data_dir)
     sections = load_ini(path)
     sections.setdefault("SPU2/Output", {}).update({"Backend": "Null", "OutputMuted": "True"})
@@ -168,16 +176,28 @@ class Player:
         return True
 
 
-def play(folder: Path, size: tuple[int, int], seconds: float, pad: bool) -> int:
-    """Runs inside Gamescope: start the product, then follow the FIFO."""
+def prepare(folder: Path, program: Path | None) -> tuple[list[str], dict[str, str]]:
+    """What to start, and its environment."""
+    if program is not None:
+        home = folder / "home"
+        home.mkdir(exist_ok=True)
+        environment = {**os.environ, "HOME": str(home), "XDG_DATA_HOME": str(home), "XDG_CONFIG_HOME": str(home / "config"),
+                       "XDG_CACHE_HOME": str(home / "cache")}
+        return [str(program)], environment
     configured = load_env()
-    chd, bios = configured["AVPE_CHD"], Path(configured["AVPE_BIOS_DIR"])
+    disc = configured["AVPE_CHD"]
     data_dir = folder / "data"
-    silence(data_dir, bios)
-    assets = provision_native_assets(Path(chd), NATIVE_ASSET_DIR)
-    argv = build_argv(chd, data_dir)
+    silence(data_dir)
+    assets = provision_native_assets(Path(disc), NATIVE_ASSET_DIR)
+    argv = build_argv(disc, find_bios(configured["AVPE_BIOS_DIR"]), data_dir)
     argv[argv.index("-logfile") + 1] = str(folder / "emulog.txt")
-    environment = {**build_environment(os.environ, assets, manifest_sha256(assets)), **SILENT, **ONLY_VIRTUAL_PAD, "QT_QPA_PLATFORM": "xcb"}
+    return argv, build_environment(os.environ, assets, manifest_sha256(assets))
+
+
+def play(folder: Path, size: tuple[int, int], seconds: float, pad: bool, program: Path | None) -> int:
+    """Runs inside Gamescope: start the product, then follow the FIFO."""
+    argv, environment = prepare(folder, program)
+    environment |= {**SILENT, **ONLY_VIRTUAL_PAD, "QT_QPA_PLATFORM": "xcb"}
     deadline = time.monotonic() + seconds
     player = Player(folder, size)
     if pad:
@@ -234,12 +254,13 @@ def main() -> int:
     parser.add_argument("--seconds", type=float, default=600)
     parser.add_argument("--fresh", action="store_true", help="forget the last run's settings and saves")
     parser.add_argument("--pad", action="store_true", help="give the product a virtual controller")
+    parser.add_argument("--program", type=Path, help="start this instead of the build of this checkout")
     parser.add_argument("--inside", action="store_true", help=argparse.SUPPRESS)
     args = parser.parse_args()
     folder = args.folder.resolve()
     width, height = (int(part) for part in args.size.split("x"))
     if args.inside:
-        return play(folder, (width, height), args.seconds, args.pad)
+        return play(folder, (width, height), args.seconds, args.pad, args.program)
 
     missing = [tool for tool in ("gamescope", "gamescopectl", "xdotool") if shutil.which(tool) is None]
     if missing:
@@ -252,19 +273,20 @@ def main() -> int:
     if not take_lock(lock):
         print(f"play_product: another run still uses {folder}; send it quit", file=sys.stderr)
         return 1
-    if args.fresh and (folder / "data").exists():
-        shutil.rmtree(folder / "data")
+    if args.fresh:
+        for kept in ("data", "home"):
+            shutil.rmtree(folder / kept, ignore_errors=True)
     (folder / "steps").unlink(missing_ok=True)
     os.mkfifo(folder / "steps")
     environment = {key: value for key, value in os.environ.items() if key not in ("DISPLAY", "WAYLAND_DISPLAY")}
     command = [
         "gamescope", "--backend", "headless", "-W", str(width), "-H", str(height), "-w", str(width), "-h", str(height),
         "-r", "60", "--", sys.executable, __file__, str(folder), "--size", args.size, "--seconds", str(args.seconds), "--inside",
-        *(["--pad"] if args.pad else []),
+        *(["--pad"] if args.pad else []), *(["--program", str(args.program.resolve())] if args.program else []),
     ]
     with (folder / "gamescope.log").open("w") as output:
         gamescope = subprocess.Popen(
-            command, env={**environment, **SILENT}, stdout=output, stderr=subprocess.STDOUT, start_new_session=True,
+            command, env={**environment, **SILENT, **HIDDEN}, stdout=output, stderr=subprocess.STDOUT, start_new_session=True,
             pass_fds=(lock.fileno(),),
         )
         try:

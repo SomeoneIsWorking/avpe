@@ -2,12 +2,12 @@
 
 from collections.abc import Mapping
 import os
-import platform
 import signal
 import subprocess
 import sys
 from pathlib import Path
 
+from avpe.control_test import find_bios
 from avpe.log import log
 from avpe.native_assets import (
     MANIFEST_SHA256_ENVIRONMENT,
@@ -15,8 +15,6 @@ from avpe.native_assets import (
     manifest_sha256,
     provision_native_assets,
 )
-from avpe.data_root import resolve_native_data_root
-from avpe.pcsx2_config import ensure_product_config
 
 ROOT = Path(__file__).resolve().parent.parent.parent
 
@@ -25,12 +23,16 @@ LOG_PATH = ROOT / "scratch" / "logs" / "emulog.txt"
 NATIVE_ASSET_DIR = ROOT / "scratch" / "native-assets"
 
 
-def build_argv(chd: str, data_dir: Path) -> list[str]:
-    argv = [str(AVPE_BIN)]
-    argv += ["-datapath", str(data_dir)]
+def build_argv(disc: str, bios: Path | None = None, data_dir: Path | None = None) -> list[str]:
+    """The product with the files `.env` names; it asks the player for any that is missing."""
     LOG_PATH.parent.mkdir(parents=True, exist_ok=True)
-    argv += ["-logfile", str(LOG_PATH), "-fastboot"]
-    argv += ["--", chd]
+    argv = [str(AVPE_BIN), "-logfile", str(LOG_PATH)]
+    if data_dir is not None:
+        argv += ["-datapath", str(data_dir)]
+    if disc:
+        argv.append(f"--game={disc}")
+    if bios is not None:
+        argv.append(f"--bios={bios}")
     return argv
 
 
@@ -46,34 +48,21 @@ def build_environment(
     return env
 
 
-def launch(chd: str, bios_dir: str) -> int:
+def launch(disc: str, bios_dir: str) -> int:
     if not AVPE_BIN.exists():
         log("error", "launch", f"{AVPE_BIN} missing — run uv run --frozen avpe doctor for the exact blocker")
         return 1
-    if not Path(chd).exists():
-        log("error", "launch", f"game CHD missing: {chd} — fix AVPE_CHD in .env")
-        return 1
-    if not bios_dir or not Path(bios_dir).is_dir():
-        log("error", "launch", f"BIOS directory missing: {bios_dir or '(unset)'} — fix AVPE_BIOS_DIR in .env")
-        return 1
 
-    try:
-        native_asset_root = provision_native_assets(Path(chd), NATIVE_ASSET_DIR)
-        native_asset_manifest_sha256 = manifest_sha256(native_asset_root)
-    except (NativeAssetError, OSError) as error:
-        log("error", "launch", f"native asset provisioning failed: {error}")
-        return 1
+    env = dict(os.environ)
+    if disc:
+        try:
+            native_asset_root = provision_native_assets(Path(disc), NATIVE_ASSET_DIR)
+            env = build_environment(env, native_asset_root, manifest_sha256(native_asset_root))
+        except (NativeAssetError, OSError) as error:
+            log("error", "launch", f"native asset provisioning failed: {error}")
+            return 1
 
-    try:
-        data_dir = resolve_native_data_root(os.environ, system=platform.system(), home=Path.home())
-    except ValueError as error:
-        log("error", "launch", str(error))
-        return 1
-    ensure_product_config(data_dir, Path(bios_dir))
-    argv = build_argv(chd, data_dir)
-    env = build_environment(
-        os.environ, native_asset_root, native_asset_manifest_sha256
-    )
+    argv = build_argv(disc, find_bios(bios_dir))
 
     log("info", "launch", "exec: " + " ".join(argv))
     out_path = ROOT / "scratch" / "logs" / "avpe-stdout.log"
@@ -104,14 +93,7 @@ def import_card(card: Path) -> int:
     if not AVPE_BIN.exists():
         log("error", "import-saves", f"AVPE missing: {AVPE_BIN} — run `avpe prepare` first")
         return 1
-    try:
-        data_dir = resolve_native_data_root(os.environ, system=platform.system(), home=Path.home())
-    except ValueError as error:
-        log("error", "import-saves", str(error))
-        return 1
-    return subprocess.run(
-        [str(AVPE_BIN), "-datapath", str(data_dir), "-import-card", str(card.resolve())]
-    ).returncode
+    return subprocess.run([str(AVPE_BIN), "-import-card", str(card.resolve())]).returncode
 
 
 if __name__ == "__main__":

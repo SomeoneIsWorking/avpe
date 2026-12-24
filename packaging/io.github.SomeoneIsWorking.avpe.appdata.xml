@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>io.github.SomeoneIsWorking.avpe</id>
+  <name>AVPE</name>
+  <summary>PC port of Aliens Versus Predator: Extinction</summary>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>GPL-3.0-or-later</project_license>
+  <description>
+    <p>
+      Plays the PlayStation 2 strategy game with mouse and keyboard, a PC strategy game's command bar and wide
+      screens. It asks for your own copies of the game disc and a PS2 BIOS the first time it starts.
+    </p>
+  </description>
+  <launchable type="desktop-id">io.github.SomeoneIsWorking.avpe.desktop</launchable>
+  <url type="homepage">https://github.com/SomeoneIsWorking/avpe</url>
+  <content_rating type="oars-1.1">
+    <content_attribute id="violence-fantasy">intense</content_attribute>
+    <content_attribute id="violence-bloodshed">moderate</content_attribute>
+  </content_rating>
+</component>

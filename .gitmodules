@@ -7,3 +7,6 @@
 [submodule "thirdparty/symbol-constants"]
 	path = thirdparty/symbol-constants
 	url = https://github.com/SomeoneIsWorking/symbol-constants
+[submodule "thirdparty/ubuntu-build-image"]
+	path = thirdparty/ubuntu-build-image
+	url = https://github.com/SomeoneIsWorking/ubuntu-build-image.git

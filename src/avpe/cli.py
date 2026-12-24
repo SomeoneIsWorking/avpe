@@ -25,7 +25,6 @@ def load_env() -> dict[str, str]:
     path = ROOT / ".env"
     env: dict[str, str] = {}
     if not path.exists():
-        log("warn", "env", f"{path} missing — copy .env.example to .env and fill it in")
         return env
     for lineno, raw in enumerate(path.read_text().splitlines(), 1):
         line = raw.strip()
@@ -65,8 +64,7 @@ def doctor() -> int:
     # 1. Game CHD
     chd = env.get("AVPE_CHD", "")
     if not chd:
-        print("FAIL  AVPE_CHD not set in .env — cannot locate the game disc")
-        failures += 1
+        print("note  AVPE_CHD not set in .env — the game asks for its disc, and the disc tests cannot run")
     elif not Path(chd).exists():
         print(f"FAIL  AVPE_CHD points at a nonexistent file: {chd}")
         failures += 1
@@ -78,8 +76,7 @@ def doctor() -> int:
     bios_dir = env.get("AVPE_BIOS_DIR", "")
     bins: list[Path] = []
     if not bios_dir:
-        print("FAIL  AVPE_BIOS_DIR not set in .env")
-        failures += 1
+        print("note  AVPE_BIOS_DIR not set in .env — the game asks for a BIOS")
     elif not Path(bios_dir).is_dir():
         print(f"FAIL  AVPE_BIOS_DIR is not a directory: {bios_dir}")
         failures += 1
@@ -115,7 +112,7 @@ def doctor() -> int:
         failures += 1
 
     # 5. Toolchain
-    for tool in ("cmake", "ninja", "ccache", "chdman", "git"):
+    for tool in ("cmake", "ninja", "ccache", "git", *(("chdman",) if chd else ())):
         if not check_tool(tool):
             failures += 1
 
@@ -165,10 +162,6 @@ def main(argv: list[str] | None = None) -> int:
     if args.cmd in (None, "launch"):
         from avpe.launch import launch
         env = load_env()
-        chd = env.get("AVPE_CHD", "")
-        if not chd:
-            log("error", "cli", "AVPE_CHD not set in .env")
-            return 1
         if args.cmd is None:
             log("info", "cli", "no command given -> windowed launch")
         try:
@@ -176,7 +169,7 @@ def main(argv: list[str] | None = None) -> int:
         except BuildError as error:
             log("error", "prepare", str(error))
             return 1
-        return launch(chd, env.get("AVPE_BIOS_DIR", ""))
+        return launch(env.get("AVPE_CHD", ""), env.get("AVPE_BIOS_DIR", ""))
     if args.cmd == "doctor":
         return doctor()
     if args.cmd == "provision":

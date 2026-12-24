@@ -1,0 +1,76 @@
+#!/usr/bin/env python3
+"""Build the Linux package, build/ubuntu/AVPE-x86_64.AppImage, in the shared Ubuntu 22.04 image.
+
+    uv run --frozen python tools/package_appimage.py [--jobs N] [--engine podman|docker]
+
+The container sees build/ubuntu as this checkout's build folder, so its Qt, its build tree and the host's stay apart.
+The first run builds Qt.
+"""
+
+from __future__ import annotations
+
+import argparse
+import os
+import subprocess
+import sys
+from pathlib import Path
+
+from avpe.appimage import ARTIFACT, PackageError, bundle, stage
+from avpe.build import BuildError, BuildPaths, prepare_product_package
+
+ROOT = Path(__file__).resolve().parent.parent
+IMAGE_SOURCE = ROOT / "thirdparty" / "ubuntu-build-image"
+CONTAINER_BUILD = ROOT / "build" / "ubuntu"
+
+
+def package() -> Path:
+    """Runs inside the container."""
+    paths = BuildPaths(ROOT)
+    installed = prepare_product_package(ROOT)
+    appdir = paths.build_dir / "AVPE.AppDir"
+    output = paths.build_dir / ARTIFACT
+    stage(ROOT, installed, paths.dependency_prefix, appdir)
+    bundle(appdir, paths.dependency_prefix, paths.build_dir / "tools", output)
+    return output
+
+
+def run_in_container(engine: str, jobs: int) -> None:
+    sys.path.insert(0, str(IMAGE_SOURCE))
+    import ubuntu_build_image
+
+    build = ROOT / "build"
+    (CONTAINER_BUILD / "home").mkdir(parents=True, exist_ok=True)
+    subprocess.run(
+        [
+            engine, "run", "--rm", *ubuntu_build_image.run_options(engine),
+            "-v", f"{ROOT}:{ROOT}", "-v", f"{CONTAINER_BUILD}:{build}", "-w", str(ROOT),
+            "-e", f"HOME={build / 'home'}", "-e", f"UV_PROJECT_ENVIRONMENT={build / 'venv'}",
+            ubuntu_build_image.ensure(engine),
+            # Every builder counts the processors it may use.
+            "taskset", "--cpu-list", f"0-{jobs - 1}",
+            "uv", "run", "--frozen", "python", "tools/package_appimage.py", "--inside",
+        ],
+        check=True,
+    )
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("--engine", choices=("podman", "docker"), default="podman")
+    parser.add_argument("--jobs", type=int, default=os.cpu_count() or 1)
+    parser.add_argument("--inside", action="store_true", help=argparse.SUPPRESS)
+    args = parser.parse_args()
+    try:
+        if args.inside:
+            print(f"package_appimage: {package()}")
+        else:
+            run_in_container(args.engine, args.jobs)
+            print(f"package_appimage: {CONTAINER_BUILD / ARTIFACT}")
+    except (BuildError, PackageError, OSError, subprocess.CalledProcessError) as error:
+        print(f"package_appimage: {error}", file=sys.stderr)
+        return 1
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

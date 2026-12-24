@@ -4,97 +4,59 @@ AVPE is a reverse-engineering-driven PC game port of *Aliens Versus
 Predator: Extinction* (PS2). It combines a maintained PCSX2 fork with an
 AVPE-owned host frontend and native PC input and asset-I/O work.
 
+## Playing
+
+There is no release yet. The Linux package is one file, `AVPE-x86_64.AppImage`; for now it has to be built (below).
+
+Start it. The first time, a window asks for two files, both of which must be your own:
+
+- **the game disc**, the USA edition, as a `.chd`, `.iso`, `.bin`, `.cso` or `.zso` image;
+- **a PS2 BIOS**, the file of about 4 MB from your own console, of any region.
+
+Choose both at once, one after the other, or drop them on the window. Each is checked by what it holds, and the window
+says what is wrong with one it cannot use. The disc image stays where it is and is remembered; the BIOS is copied. From
+then on the game starts by itself. If the disc image is moved, the window asks for it again.
+
+The accepted disc:
+
+| Edition | Serial | CRC32 of the disc as one `.bin` (632,509,248 bytes) | CRC32 of `SLUS_201.47` on it |
+|---|---|---|---|
+| Aliens Versus Predator: Extinction (USA) | SLUS-20147 | `466A3F61` | `969C7BEA` |
+
+Any image format works as long as the game's program on the disc is unchanged.
+
+Saves and settings are in `~/.local/share/AVPE` on Linux and `~/Library/Application Support/AVPE` on macOS.
+
 ## Current status
 
-This repository is public, but the product is still in development. Today,
-you must provide both a legally obtained AVP:E game image and a compatible
-PS2 BIOS. The BIOS-free HLE target is not implemented, and the end-to-end
-windowed product has not yet been verified.
+The game is playable with mouse and keyboard or a controller: a PC strategy game's command bar and minimap, wide
+screens, changeable keys, PC settings in the game's own options, quick saves and autosaves. It runs on a PCSX2 core, so
+a BIOS is still needed; doing without one is planned. What works and what does not is in
+[`docs/project-state.md`](docs/project-state.md); the goals are in [`docs/project-goals.md`](docs/project-goals.md).
 
-The currently verified capabilities include:
+## Building
 
-- locked Python/`uv` project setup and a tracked PCSX2 fork;
-- a surfaceless, null-audio control-test runtime with loopback diagnostics;
-- game-native absolute pointer movement, mouse selection, contextual commands,
-  pause-menu navigation, Audio slider adjustment and cancellation, attract
-  cancellation and title-to-profile activation
-  without controller emulation, and camera/minimap probes (verified through the
-  surfaceless backend);
-- validated native asset-store provisioning from the user’s disc image;
-- native reads for the supported AVP:E asset paths, with byte and loading-time
-  evidence against the emulator’s optical-I/O path; and
-- grounded investigation of the AVP:E save boundary and BIOS/IOP service
-  surface.
-
-The following remain incomplete: full real-window keyboard/mouse delivery and
-playability, complete menu coverage,
-project-owned options, and the AVP:E-specific BIOS/HLE implementation. The
-authoritative capability inventory is [`docs/project-state.md`](docs/project-state.md);
-epic intent is in [`docs/project-goals.md`](docs/project-goals.md).
-
-## Requirements
-
-The supported development path currently targets Linux and macOS and requires:
+Linux and macOS are supported, and need:
 
 - `uv`;
 - a C++ compiler (GCC, Clang, or AppleClang), CMake, Ninja, and `ccache`;
-- `git`, `bash`, `curl`, `make`, `patch`, `gzip`, `tar`, and `shasum` for
-  dependency provisioning;
-- `pkg-config`, SDL3 development files, and MAME’s `chdman` utility; and
-- the user-supplied AVP:E CHD and PCSX2 BIOS directory.
+- `git`, `bash`, `curl`, `make`, `patch`, `gzip`, `tar`, and `shasum`.
 
-The launcher provisions the project’s Qt/dependency prefix under ignored
-`build/deps/` when needed. It does not install system packages or copyrighted
-assets. If a native dependency is missing, `doctor` reports the missing name
-and a platform-specific command for the user to run. Windows is not currently
-an automatic provisioning target.
-
-## Fresh checkout
-
-1. Install the requirements above, including `uv` and the native packages for
-   your operating system.
-2. Create the local asset configuration:
-
-   ```sh
-   cp .env.example .env
-   ```
-
-3. Edit `.env` so the paths name your own files:
-
-   ```text
-   AVPE_CHD=/path/to/Aliens Versus Predator - Extinction (USA).chd
-   AVPE_BIOS_DIR=/path/to/PCSX2/bios
-   ```
-
-4. Run `./run.sh`. It checks the prerequisites, prepares the tracked
-   submodule, dependency prefix, and executable when needed, then launches AVPE.
-
-The CHD and BIOS files must remain outside version control. Derived asset
-bytes are kept under ignored `scratch/` directories; generated build outputs
-belong under ignored `build/`.
-
-## Running AVPE
-
-The zero-argument command is the product launcher:
+`./run.sh` builds the game and starts it. The first run fetches the submodules and builds Qt and the other libraries
+under `build/deps/`, which takes a while. `uv run --frozen avpe doctor` names what is missing.
 
 ```sh
-./run.sh
-```
-
-It prepares the current AVPE target when necessary, validates/provisions the
-native asset store from `AVPE_CHD`, and starts the standalone AVPE host.
-Maintainer setup commands use the separate `avpe` CLI:
-
-```sh
-uv run --frozen avpe doctor     # inspect prerequisites
-uv run --frozen avpe provision  # initialize or repair the tracked submodules
-uv run --frozen avpe prepare    # build without launching the product
-uv run --frozen avpe assets     # validate/provision native assets only
+uv run --frozen python tools/package_appimage.py   # the Linux package, in podman: build/ubuntu/AVPE-x86_64.AppImage
+uv run --frozen avpe provision                     # initialize or repair the tracked submodules
+uv run --frozen avpe prepare                       # build without starting the game
 uv run --frozen avpe import-saves --memory-card /path/to/card.ps2  # copy its saves into the game's folder
 ```
 
-The diagnostic runner is a separate maintainer interface and is intentionally
-not hidden behind `run.sh`:
+For development, a `.env` (see `.env.example`) can name the disc image and the BIOS folder. The disc's files are then
+unpacked with MAME's `chdman` into ignored `scratch/`, which the tests need. The program itself takes `--game=` and
+`--bios=` too.
+
+The diagnostic runner is a separate maintainer interface:
 
 ```sh
 uv run --frozen python tools/run_control_test.py --seconds 30
