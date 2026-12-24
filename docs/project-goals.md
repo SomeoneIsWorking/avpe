@@ -140,6 +140,9 @@ strict sense, by its own README; nothing in our fork comes from Sony's code.
 - 2026-12-23: the user's game files may be copied to their own machines, for builds and test runs there.
 - 2026-12-24: the port is published on GitHub, and "it needs to be HLE bios as I asked so people won't need bios to
   play": the first public release is the one that needs no BIOS file (G006).
+- 2026-12-24: "It should behave like a PC game on disk operations, no DVD, no memory card, speeds should match how
+  they should be on a PC with SSD" (issue 0036, before the release).
+- 2026-12-24: no mention of memory cards or a console anywhere in the port.
 
 ## Constraints and non-goals
 
