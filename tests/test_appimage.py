@@ -44,6 +44,11 @@ class PackageTests(unittest.TestCase):
                 with self.assertRaisesRegex(PackageError, re.escape(name)):
                     check(self.appdir)
 
+    def test_the_build_machines_folders_are_refused(self) -> None:
+        (self.appdir / "usr/bin/avpe").write_bytes(b"\0/home/test/avpe/Main.cpp\0")
+        with self.assertRaisesRegex(PackageError, "usr/bin/avpe names a person's folder"):
+            check(self.appdir)
+
     def test_a_missing_part_is_named(self) -> None:
         (self.appdir / "usr/bin/avpe").unlink()
         with self.assertRaisesRegex(PackageError, "missing usr/bin/avpe"):

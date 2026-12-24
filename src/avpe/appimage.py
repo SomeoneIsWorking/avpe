@@ -41,6 +41,7 @@ OPENED_LIBRARIES = ("libshaderc_shared.so.1",)
 FIRMWARE = "usr/bin/resources/firmware/OpenPS2BIOS.bin"
 FIRMWARE_LICENCE = "usr/bin/resources/firmware/LICENSE"
 FIRMWARE_MARK = b"OpenPS2BIOS"
+_PERSONS_FOLDER = re.compile(rb"/(?:home|Users)/[A-Za-z0-9_.-]+/")
 _FORBIDDEN_SUFFIXES = frozenset(
     {".bin", ".chd", ".cso", ".elf", ".irx", ".iso", ".nvm", ".p2s", ".ps2", ".rom", ".sav", ".zso"}
 )
@@ -183,6 +184,11 @@ def check(appdir: Path) -> None:
         f"a player's file: {path.relative_to(appdir)}"
         for path in sorted(appdir.rglob("*"))
         if path.is_file() and path.suffix.lower() in _FORBIDDEN_SUFFIXES and path != appdir / FIRMWARE
+    ]
+    problems += [
+        f"{path.relative_to(appdir)} names a person's folder"
+        for path in sorted(appdir.rglob("*"))
+        if path.is_file() and _PERSONS_FOLDER.search(path.read_bytes())
     ]
     for path in elf_files(appdir):
         if (needed := glibc_needed(path)) > GLIBC_FLOOR:

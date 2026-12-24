@@ -21,6 +21,8 @@ from avpe.build import BuildError, BuildPaths, prepare_product_package
 ROOT = Path(__file__).resolve().parent.parent
 IMAGE_SOURCE = ROOT / "thirdparty" / "ubuntu-build-image"
 CONTAINER_BUILD = ROOT / "build" / "ubuntu"
+# Where the container sees the checkout. Compilers write source paths into programs, and a package names nobody's folders.
+INSIDE = Path("/avpe")
 
 
 def package() -> Path:
@@ -38,12 +40,13 @@ def run_in_container(engine: str, jobs: int) -> None:
     sys.path.insert(0, str(IMAGE_SOURCE))
     import ubuntu_build_image
 
-    build = ROOT / "build"
+    build = INSIDE / "build"
     (CONTAINER_BUILD / "home").mkdir(parents=True, exist_ok=True)
     subprocess.run(
         [
             engine, "run", "--rm", *ubuntu_build_image.run_options(engine),
-            "-v", f"{ROOT}:{ROOT}", "-v", f"{CONTAINER_BUILD}:{build}", "-w", str(ROOT),
+            "-v", f"{ROOT}:{INSIDE}", "-v", f"{CONTAINER_BUILD}:{build}", "-w", str(INSIDE),
+            "-e", f"CCACHE_BASEDIR={INSIDE}",
             "-e", f"HOME={build / 'home'}", "-e", f"UV_PROJECT_ENVIRONMENT={build / 'venv'}",
             ubuntu_build_image.ensure(engine),
             # Every builder counts the processors it may use.
