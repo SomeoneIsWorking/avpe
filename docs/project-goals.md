@@ -143,6 +143,9 @@ strict sense, by its own README; nothing in our fork comes from Sony's code.
 - 2026-12-24: "It should behave like a PC game on disk operations, no DVD, no memory card, speeds should match how
   they should be on a PC with SSD" (issue 0036, before the release).
 - 2026-12-24: no mention of memory cards or a console anywhere in the port.
+- 2026-12-24: the port runs at 60 frames a second instead of 30, by the game itself if its logic allows, else by
+  interpolation (plan 0038).
+- 2026-12-24: the port should run on more than Linux: Windows first, then the Mac (plan 0039).
 
 ## Constraints and non-goals
 
