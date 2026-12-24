@@ -28,8 +28,14 @@ nothing. `shaderc_shared.dll` lies beside the program, which opens it by name.
 
 What Wine showed, all fixed (2026-12-25): a buffer of 1 MB on the stack, which is all the stack a Windows thread has; a disc from
 the file dialog refused for the direction of its slashes; a stop at the start with a controller connected; no picture when
-Direct3D 12 does not start (the program now takes Vulkan, then Direct3D 11, and remembers it); crash files in the folder the
+Direct3D 12 does not start (the program now takes Vulkan, then Direct3D 11, remembers it, and searches again when that one fails
+later); crash files in the folder the
 program was started from, which now go to the player's data.
+
+Direct3D under Wine needs more than Wine: its shader compiler cannot translate the core's shaders yet (texts scrambled, models
+missing). With Microsoft's `d3dcompiler_47.dll` in the test's Wine folder and Proton's `d3d12.dll`, `d3d12core.dll`, `dxgi.dll` and
+`d3d11.dll`, set as native in `WINEDLLOVERRIDES`, the picture is right. A crash inside code the core generated ends the program
+without a crash file, as in PCSX2: Windows finds no way from there to the handler.
 
 Real Windows is not at hand. `.github/workflows/windows-check.yml` starts the released package on a hosted Windows computer without
 the game, by hand. README and release notes say what was tried where.
