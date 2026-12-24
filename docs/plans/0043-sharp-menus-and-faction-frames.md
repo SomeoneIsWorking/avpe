@@ -42,6 +42,15 @@ Built: `SharpText` takes the letters out of the game's packets, `GlyphTrace` dra
 the line where its coverage, enlarged as a smooth surface, passes 0.54; the ink's colour is a line fitted from top to foot, the shadow
 is enlarged softly. The coloured signs among the letters are only enlarged smoothly.
 
+## 4. The device in hand
+
+A tutorial names the keys with mouse and keyboard, and with a controller the buttons of that one, at once when the player changes.
+
+Built: `NativeTbdText` keeps the texts that depend on the device and writes them anew. The game draws copies of them, so `CzFont::Render`
+is given the right one in place of a copy with the other device's words. A tutorial's wording for a controller is the
+original's; its button pictures are drawn by `PadButtons` for the controller used last, by SDL's kind of it. A short text that stood
+in the middle of something keeps its middle.
+
 ## Shown by
 
 Pictures of every menu and of each faction's mission at 1280x720, 1920x1080, 2560x1080 and 3840x2160; the cost of a frame before and
