@@ -67,5 +67,5 @@ PS2 behaviour; issue 0022 lists it.
 | mission intro | ✕ skips | Enter, Esc or a click skips |
 | right click | moves the selection (Circle runs the context action) | the context action, as Circle: attack an enemy, move on ground; with Shift held, a route |
 | unit status panel | the unit under the pointer only | the unit under the pointer, else the first selected unit |
-| loading | optical reads | native asset store (S024) |
+| loading | optical reads | native asset store (S024), and no speed limit while loading (issue 0034) |
 

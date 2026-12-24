@@ -37,10 +37,10 @@ Played on 2026-12-23 with `tools/play_product.py`: hidden, real key and mouse ev
 | # | what the player meets | state |
 |---|---|---|
 | 1 | the window opens white | black from the start |
-| 2 | black for up to 40 s on the very first start, while shaders compile on a busy machine; about 10 s later | open: nothing says it is loading |
+| 2 | black for up to 40 s on the very first start, while shaders compile on a busy machine; about 10 s later | done: "Loading" for under two seconds (issue 0034) |
 | 3 | Enter skips some films only: the game marks its logos as not skippable, and a press between two films is lost | any film ends on Enter, Esc or a click |
 | 4 | one half-drawn pixel row at the top of the films | open |
-| 5 | black bars at the sides on every wide screen | open (issue 0025) |
+| 5 | black bars at the sides on every wide screen | done (issue 0025) |
 | 6 | New Profile is named "Extinction 1"; no other name can be typed | done (issue 0026) |
 | 7 | "Memory card (8MB) (for PlayStation®2) is unformatted. Do you want to format?" | the save card is formatted before the game looks |
 | 8 | "Please do not turn off or reset the console", "MEMORY CARD slot 1" and thirty more | PC wording for each |
@@ -50,7 +50,7 @@ Played on 2026-12-23 with `tools/play_product.py`: hidden, real key and mouse ev
 | 12 | in a mission an order key or a click on the HUD does nothing, or sticks half done: the game calls no input callback in a frame without pad input, and ours waited for one | ours gets its own call every frame |
 | 13 | the order card is shown only while Tab is held, with a d-pad picture for the stances | replaced by the bar of plan 0027: orders and stances with icons, keys and hover texts, the stance in force lit |
 | 14 | the emulator's own notices over the game | none are shown |
-| 15 | "Creating Profile" stands still for about a minute | open (issue 0024) |
+| 15 | "Creating Profile" stands still for about a minute | done (issue 0024) |
 | 16 | a click on the empty part of the Load Profile frame takes the focus from the profile | only rows take it |
 | 17 | the Uplink's key caps cover the first letter of "Order", "Clear" and "Exit" | the caps stand beside the words |
 | 18 | the wheel does not zoom the camera in a mission (three steps each way, no change seen) | done: the PS2 game has no camera zoom (its zoom input drives the minimap), so the wheel moves the camera itself (`NativeCameraZoom`) |
