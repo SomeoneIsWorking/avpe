@@ -1,7 +1,7 @@
 ---
 id: 41
 title: Recompilers for arm64, for the Mac first
-status: planned
+status: in-progress
 created: 2026-12-24
 ---
 
@@ -39,17 +39,105 @@ out, first of all fastmem, we write from the x86 recompiler. Its MetalFX and oth
 
 Writing our own from nothing would repeat about 20,000 lines that exist, are licensed for it and follow the code we already run.
 
-To settle in the review, before any build: `acdcc8a9e` (2026-06-08, 1,611 lines in `aR5900.cpp`, by an ARMSX2 founder, no source named).
-If its origin stays open, that part is written again from the x86 one.
-
-Known gaps, by its own progress file: the "likely" branches, QFSRV and most COP0 instructions call the interpreter, constants are not
-propagated, and a block that reaches into a changed range from before it can be missed.
+The review below settled `acdcc8a9e`: it comes from ARMSX2 and is not taken.
 
 ## Steps
 
-1. Review the code at the cut, file by file, against the x86 recompilers.
+1. Done 2026-12-25: review the code at the cut, file by file, against the x86 recompilers (below).
 2. Bring it to our base, then the upstream fixes to the x86 recompilers since then that apply to both (2026-11-20 to 11-29).
 3. Block tests for each unit, EE, FPU, MMI, COP2, IOP, VU0, VU1: the same blocks and inputs through arm64, the interpreter and, on
    x86-64, its recompiler. Where the two old ones differ from each other, the difference is written down, not averaged.
 4. The game on the Mac: the first missions, the same steps and pictures as on Linux, then its cost.
 5. The Mac package, signed as the other ports' are.
+
+## Review of the cut (2026-12-25)
+
+By reading only: nothing was built or run, so every fault below is one read in the code, not one seen. The test of each unit against
+the interpreter (step 3) has to show it. x86 files are those of the same commit. "Lines" are the file's at the cut.
+
+### Origin
+
+- `acdcc8a9e` is ARMSX2's: it carries the macro `ARMSX2_ENABLE_EE_HOTPATH_DIAGNOSTICS` and code for iOS. 1,294 of the 4,309 lines of
+  `aR5900.cpp` at the cut are still its author's: constant propagation, the cache of guest registers, the jump to a known next block.
+  No other file has any. `656796423`, `dde553ba2` and the cache part of `545f48231` build on it. None of this is taken; it is written
+  from `iCore.cpp`, `iR5900.cpp` and `iR5900Templates.cpp`.
+- The rest is isztldav's, with 42 lines by archie2x in `aVU.cpp` and `aVU_Compile.inl`. Its comments name only PCSX2's x86 files. A search of the
+  arm64 code, tests and port notes for the other projects finds nothing else. That does not prove an origin, but nothing speaks against it.
+- `9462a0409` (an event test after ERET and EI) and `4d3002778` (FPU as in x86) are clean and wanted. `37d4131a4` (FlushCache skipped) needs
+  the constants, so it is written with them.
+- No network, process or file access, but for debug switches read from the environment, which stay out.
+
+### File by file
+
+| part | lines | against x86 | verdict |
+|---|---|---|---|
+| `aR5900.cpp`, block compiler | 4,309 | no list of blocks, no liveness, the ARMSX2 part woven in | **written by us**; taken from it: dispatchers, page protection, COP2 transfers and waits for VU0, DI, traps, decoding |
+| `aR5900Analysis` | 601 | copy of the COP2 passes; no backward pass over registers | take, without the dump |
+| `aR5900Arith`, `MultDiv`, `Branch`, `MMI` | 2,551 | same results; an overflow wraps, as in x86 | take |
+| `aR5900LoadStore` | 422 | same results; no fastmem | take, fastmem by us |
+| `aR5900FPU` | 1,090 | default mode follows the interpreter, full mode x86 | take with `4d3002778`, then faults 3 and 4 |
+| `aR3000A` | 1,266 | instructions right; dispatcher in C++, registers in memory, no wait loops | take the instructions, **block part by us** |
+| `aVU*` | 11,211 | close translation; faults 5 to 7 | take, about 770 lines of debug harness out |
+| `AsmHelpers`, `Vif_*`, `RecStubs` | | one changed comment line each | ours stay; `RecStubs` goes when the VU part is in |
+| `arm64_emit_test.cpp` | 3,118 | 240 tests with written-out expectations | take; our block tests are new |
+| outside `arm64/` | | `FASTJMP_RETURNS_TWICE`, `intExecuteOneInst`, `iopExecuteOneInst`, choice of the recompilers, CMake | take; nothing of its GS, Metal, Qt or workflow changes |
+
+### Faults
+
+Each is fixed on the way in, with a test that fails without the fix.
+
+1. **Changed code stays in use (EE).** `recClear` takes its size as bytes, the callers give words: after a change of the TLB only the
+   first of four KB is cleared. It also clears only the entries inside the range, so a block that starts before it and reaches into it stays.
+   Our deferred guest calls clear one word and depend on this.
+2. **The same for the IOP**, where every store clears the one word it writes: code changed in the middle of a block stays old. x86 looks
+   up the blocks that cover a range. Both need its list of blocks (`BaseblockEx.h`).
+3. **FPU, default mode**: ADD and SUB lack the PS2's guard-bit mask (1.0 - 2^-26 gives 0x3F7FFFFF, x86 0x3F800000); DIV and SQRT round
+   to zero where x86 rounds to nearest; RSQRT of zero takes the wrong sign. `4d3002778` states it repairs the first and the last; the
+   rounding has to be checked with it.
+4. **FPU, small**: `CFC1` returns the control register without its fixed bits; `FpuMulHack` is not there.
+5. **VU, clamping**: `FMINNM`/`FMAXNM` turn a signalling-NaN pattern, on the PS2 a huge number, into -max; x86 gives +max. The same in SQRT.
+   Default mode, values loaded from memory.
+6. **VU, a conditional branch in a delay slot** compares 32 bits of a 16-bit register: -1 counts as 65535.
+7. **VU, small**: the default NaN has the other sign on arm, so the sign flag can differ; a comparison with NaN misses the overflow flag.
+8. **Interpreter steps count the PS2's cycles.** An instruction without a generator ends the block and goes through
+   `intExecuteOneInst`: MADD and its kin, the moves of HI1/LO1, QFSRV, the SA register's, PREF, SYSCALL, EI, ERET, `MFC0 Count`. For our clock
+   (plan 0042) such a step has to count as part of a block, and the frequent ones need generators.
+9. **Missing in the block compiler**: the skipped timeout loop, the film-end pattern (`skipMPEG_By_Pattern`), patches,
+   breakpoints, an event test after a read of a timer, the end of a block where a known one begins. `GoemonTlbHack` is for another game and stays out.
+10. **To check in VIXL**: `armEmitCall`/`armEmitJmp` compute the distance before the scope that may emit a pool; if one is emitted there, the
+    jump goes astray. `ArmConstantPool` checks for 8 free bytes and writes 16. Both are upstream's own code.
+
+Upstream has since fixed faults that the arm64 code copied: `4102a0bd2` (mask of the flag hack in the state compare), `62a79afff` (width of
+`xgkicklastcycle`), `d20a95c38` (order of the FBRST reset). Not in the arm64 code, by reading: `29ea20f06` (LWR). The
+other upstream fixes to x86 and the interpreter since our base, `d9dcb0abd` to `e149fdeca`, about 40, change the x86 builds. They are
+not part of this work until that is decided; the interpreter's (`1dff55d64`, `6d05c7ef1`, `d015b27b9`, `be8d00ac3`, `d2bb32f5c`) matter
+to step 3, for the tests compare with it.
+
+### Our own changes that reach into the x86 recompilers
+
+| change | x86 | on arm64 |
+|---|---|---|
+| `NativeEeExecutionHooks` | a block starts at a hooked address, and before the instruction all registers go to memory and the hook runs; also in `recJR` | same place in our block compiler; hooks change registers, so cached ones and constants are dropped after it |
+| `GuestClock`, one cycle a block | `scaleblockcycles_calculation` | `recScaleBlockCycles`, also used by the waits for VU0, and fault 8 |
+| `EECallShuttle` | `TryCompleteDeferredCall` at the start of `recRecompile`; `recExecuteUntil` in the provider | the same two; depends on fault 1 |
+| `NativeBiosTrace` | the skipped FlushCache; import calls of the IOP | with the constants; import calls go through the interpreter, which has the trace |
+| `NativeIopReturnSites` | first thing in an IOP block | same |
+
+The 60 frames, `TextureGate`, `DrawListWait` and the game's screens act through the hooks and need nothing of their own. The changes in `R5900.cpp`,
+`Counters.cpp`, `VMManager.cpp` and `IopBios.cpp` are the same for every processor.
+
+### What is left, by part
+
+- Take over and bring to our base, with authorship: about 20,000 lines, 3,100 of them tests. Small conflicts.
+- Write from x86: the EE's block compiler with constants, register cache, list of blocks and linking (the largest part, some 3,000 lines); fastmem
+  with its backpatching (about 700); the IOP's block part (about 500); generators for the instructions of fault 8 (about 400).
+- Fix: faults 3 to 7, a few lines each.
+- Block tests against the interpreter for each unit, and a hand-started run on arm64 Linux and an arm64 Mac.
+
+### Doubts
+
+- Two of the parts, the instruction files and the VU, were read by helper agents. Read again by the main reviewer: the clamping, the branch
+  in a delay slot, both notes of fault 10 and the COP2 transfers.
+- Speed is unknown. Until the register cache is written, every guest register lives in memory.
+- A Mac has pages of 16 KB, not 4: more code shares a page with data, and more blocks check themselves each time they run.
+- arm and x86 differ in NaNs; the tests will show how much of that a game could see.
