@@ -38,7 +38,9 @@ missing). With Microsoft's `d3dcompiler_47.dll` in the test's Wine folder and Pr
 generated, so a crash in it, or under it, ended the program without a crash file; `common/CrashHandler.cpp` now notices that case.
 
 Real Windows is not at hand. `.github/workflows/windows-check.yml` starts the released package on a hosted Windows computer without
-the game, by hand. README and release notes say what was tried where.
+the game, by hand. README and release notes say what was tried where. First passed on 2026-12-25 on Windows Server 2025, from a
+test draft since deleted ([run](https://github.com/SomeoneIsWorking/avpe/actions/runs/51685878966)): the core tests, the setup
+window, and the console ROM drawing its message for an unreadable disc through Direct3D 11.
 
 With the first release that has the Windows package, and not before: `"AVPE.exe"` after `"AppRun"` in `start.program` of
 `recomplauncher.json` (`tools/release.py cut` refuses without it), and the download and `%LOCALAPPDATA%\AVPE` in the README.

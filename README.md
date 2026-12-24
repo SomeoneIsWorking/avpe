@@ -34,7 +34,10 @@ The accepted disc:
 
 Any image format works as long as the game's program on the disc is unchanged.
 
-Saves and settings are in `~/.local/share/AVPE`. Only Linux is released so far; Windows is planned next, then macOS.
+Saves and settings are in `~/.local/share/AVPE`. Only Linux is released so far; Windows is next, then macOS.
+
+The Windows version is not released yet. It was tested under Wine and started on a Windows computer without the game; nobody has
+played it on one yet.
 
 ## Current status
 
