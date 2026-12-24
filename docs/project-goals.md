@@ -147,9 +147,7 @@ strict sense, by its own README; nothing in our fork comes from Sony's code.
   interpolation (plan 0038).
 - 2026-12-24: the port should run on more than Linux: Windows first, then the Mac (plan 0039).
 - 2026-12-24: on arm64 it runs natively, not under Rosetta, the Mac first (plan 0041).
-- 2026-12-24: "Try to use PC processor not PS2, use dynarec" and "I don't think we should use emulated processor": the game's
-  code runs as PC code through the dynarec, with no PS2 clock deciding how much fits in a frame, and parts of the console are
-  replaced by native code over time (plan 0042).
+- 2026-12-24: "processor speed should match the device it is on and if it causes bugs then we fix those" (plan 0042).
 
 ## Constraints and non-goals
 
