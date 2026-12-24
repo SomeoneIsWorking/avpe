@@ -1,8 +1,16 @@
-# AVPE
+# Aliens Versus Predator: Extinction
 
-AVPE is a reverse-engineering-driven PC game port of *Aliens Versus
-Predator: Extinction* (PS2). It combines a maintained PCSX2 fork with an
-AVPE-owned host frontend and native PC input and asset-I/O work.
+Play *Aliens Versus Predator: Extinction*, the 2003 PlayStation 2 strategy game, as a PC game: mouse and keyboard, a
+command bar with minimap and unit portraits, wide screens, and quick saves. You need your own copy of the game (USA
+edition); no PS2 BIOS is needed.
+
+AVPE, as this port is called for short, is not a recompilation. The original game runs on a built-in fork of the
+[PCSX2](https://pcsx2.net) emulator, and the port replaces its controls, screens, saves and disc loading with PC ones.
+
+| | |
+|---|---|
+| ![Marines fighting Aliens](docs/screenshots/marine.png) | ![Predators hunting](docs/screenshots/predator.png) |
+| ![An Alien hive with its eggs](docs/screenshots/alien.png) | ![The PC Settings page](docs/screenshots/pc-settings.png) |
 
 ## Playing
 
