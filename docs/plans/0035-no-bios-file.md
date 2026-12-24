@@ -1,7 +1,7 @@
 ---
 id: 35
 title: No BIOS file, an open console ROM in the program
-status: in-progress
+status: done
 created: 2026-12-24
 ---
 
@@ -39,5 +39,5 @@ From an empty data folder, with no BIOS on the machine that the product could fi
 - [x] each campaign's first mission starts, is played, saved and loaded
 - [x] sound comes out as on a console's BIOS (recorded and measured, not listened to)
 - [x] a pad works
-- [ ] the package does the same
+- [x] the package does the same (2026-12-24: the AppImage from an empty home; each campaign loads its own save)
 - [x] the services the game used under a console's BIOS and under ours are compared (issue 0020)
