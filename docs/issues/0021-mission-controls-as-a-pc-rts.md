@@ -3,7 +3,7 @@ id: 21
 title: Mission controls as a PC RTS
 status: investigating
 created: 2026-10-10
-updated: 2026-12-23
+updated: 2026-12-24
 ---
 
 Goal: in a mission, mouse and keyboard work as in a PC RTS (StarCraft): click and drag-box
@@ -37,7 +37,8 @@ input fires, which an idle mission rarely does, so `NativeInputDispatch` makes t
 | orders | the bar of plan 0027 gives them: M, A, P, F, W by key or click, then a click on the ground; W and P take several points and a right click or the key again sends them (M1). An attack on an enemy and following a unit are not tried live |
 | minimap click jumps the camera | fixed: a left press or drag on the map calls `GAvPCamera::Move` (`0x001AF660`) with the world point under the pointer (`GMiniMap::GetCamPointerPos` mapping in `NativeMinimap`) and is not passed to selection; checked live at map centre (target 113, 113) and corner (9, 7) |
 | command card always visible and clickable | fixed: the order grid of the bar (plan 0027), shown while units are selected, not during the briefing or the intro |
-| buy units from a clickable production panel | partly: the Comm Tech's Dropship Uplink (`GOrderingMenu`, vt `0x0033C720`) opens through Q (R1 special) with one Comm Tech selected; the Comm Tech's own order in the bar opens it too. Rows, upgrades, Order, Clear and Exit are clickable (M1: two Infantry bought and ordered by mouse only). Still open: it needs one selected Comm Tech, so there is no always-available build button |
+| buy units from a clickable production panel | fixed: R or the button in the bar opens the orders with any selection or none, as long as there is a Comm Tech or a shrine (plan 0027) |
+| add to a group, take all on the screen | Shift+number runs the guest's `CreateGroup` over the group's units and the selection, then selects what was selected; Ctrl+A is the guest's own box over the picture above the bar (`MissionSelection`) |
 | clicks never stall the shuttle | fixed: every mouse edge's calls run in order on the deferred shuttle; live: 180 mixed plain, Shift and Ctrl clicks with no overrun or refusal after one run of 60 with 36 refused edges that did not recur |
 
 ## Resolution

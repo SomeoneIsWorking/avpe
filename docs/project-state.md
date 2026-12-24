@@ -59,7 +59,7 @@ PS2 behaviour; issue 0022 lists it.
 | films | some cannot be skipped | any ends on Enter, Esc or a click |
 | new save | asks to format a memory card | the save file is made ready without a question |
 | window | TV | fullscreen at the screen's resolution |
-| control groups | d-pad recalls, L2 + d-pad assigns | 1-4 recalls, Ctrl+1-4 assigns |
+| control groups | d-pad recalls, L2 + d-pad assigns | 1-4 recalls, Ctrl+1-4 assigns, Shift+1-4 adds; Ctrl+A selects all on the screen |
 | jumps and special | Triangle event, Square base, R1 special, L1 + R1 its second special | Space, Backspace, Q, E |
 | quick save and load | none | F5 and F9 |
 | autosaves | none | every five minutes of game time, the last three kept |
