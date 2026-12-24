@@ -30,12 +30,12 @@ The game's own means, no change of the program: in the profile's record (`BASLUS
 
 - [x] A large selection stands in two rows of small tiles, whose health bars covered the names.
 - [ ] The Predators' gun (PredGun) stands too high in its picture and is cut off.
+- [x] The Aliens' eggs were hard to make out in the bar's tiles; the portraits stand on a lit ground now (plan 0043).
 
 ## Left
 
 - [ ] Each Predator and Alien unit alone with its special orders used.
 - [ ] The picture behind the Aliens' result screen leaves the sides of a wide window black; the other two factions' fill it.
-- [ ] The Aliens' eggs are hard to make out in the bar's tiles.
 - [ ] What players of another port of the game (`github.com/Adolini1715/AVP-Extinction-Port`, issues 3 and 5) ran into, to try in ours:
   ordering for more than the money allows; units sent by a right click on the minimap; the Aliens' gather order with a second place
   to bring hosts to; hatching eggs without making Praetorian ones; the Alien ambush south of the start in Predator 1 every time; slow
