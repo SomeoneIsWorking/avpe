@@ -62,6 +62,7 @@ PS2 behaviour; issue 0022 lists it.
 | control groups | d-pad recalls, L2 + d-pad assigns | 1-4 recalls, Ctrl+1-4 assigns |
 | jumps and special | Triangle event, Square base, R1 special, L1 + R1 its second special | Space, Backspace, Q, E |
 | quick save and load | none | F5 and F9 |
+| camera | fixed heading and distance | wheel zooms, middle drag turns and tilts, middle click straightens |
 | pause | Start | Esc (when no order waits and the shop is closed) |
 | mouse selection | hold grows a selection disk around the press point | drag a box from the press point to the cursor; double-click or Ctrl+click selects the type; Shift+click adds or removes; the cursor at the edge scrolls |
 | minimap | pad only | left click or drag on the map moves the camera there; right click sends the units |
