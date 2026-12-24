@@ -30,7 +30,8 @@ The game's own means, no change of the program: in the profile's record (`BASLUS
 
 - [x] A large selection stands in two rows of small tiles, whose health bars covered the names.
 - [ ] The Predators' gun (PredGun) stands too high in its picture and is cut off.
-- [x] The Aliens' eggs were hard to make out in the bar's tiles; the portraits stand on a lit ground now (plan 0043).
+- [x] The Aliens' eggs were hard to make out in the bar's tiles; the portraits stand on a lit ground now, and
+  the models get light from everywhere (plan 0043).
 
 ## Left
 
