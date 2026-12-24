@@ -15,7 +15,7 @@ addresses are the Xbox program's and mean nothing here. Licences and what we may
 
 | # | the player | there | here |
 |---|---|---|---|
-| 1 | installs | a folder for the disc, one double click, a launcher with settings and updates | one program that asks for the disc and a PS2 BIOS in a window at the first start, takes them by their content and keeps them; nothing is built on the player's machine; Linux only so far, and not published |
+| 1 | installs | a folder for the disc, one double click, a launcher with settings and updates | one program that asks for the disc in a window at the first start, takes it by its content and remembers it; no BIOS is needed; nothing is built on the player's machine; Linux only so far, and not published |
 | 2 | uses the front end with the mouse | point highlights, click chooses, right click goes back, wheel scrolls, the hints at the bottom are clickable | the same: the item under the pointer lights, a click chooses, a click on a key hint at the bottom acts as its key, a right click or Esc goes back, the wheel moves the choice |
 | 3 | looks for settings | pages of the game's own menu: PC settings, key bindings, a picture of the keys | the Controls page lists the keys and changes them; PC Settings, in the main menu's options and the pause's, has full screen, drawing resolution, filtering, smoothing, vertical sync and autosaves (S018, S019); no picture of the keys |
 | 4 | plays on a wide screen | wider view, HUD at the window's edges, menus spread or centred | the same (issue 0025); the title's own black fills the sides |

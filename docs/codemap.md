@@ -51,7 +51,7 @@ in [`project-state.md`](project-state.md), and atomic work is in
 | Native profile contract | Validated live `CProfile` object/payload capture | `thirdparty/pcsx2/pcsx2/AVPE/NativeProfileContract.*` | `AVPE::NativeProfileContract::CaptureCurrent` | — |
 | User data folder | Where saves, settings and the kept choices live on each system and under RecompLauncher | `thirdparty/pcsx2/pcsx2/AVPE/PlayerDataFolder.*` | `AVPE::PlayerDataFolder::Find` | — |
 | Game identity | The one disc this port runs: serial, checksums and size, for the setup screen, the addresses' guards and the README | `thirdparty/pcsx2/pcsx2/AVPE/GameIdentity.h` | `AVPE::GameIdentity` | — |
-| Player's files | Tells the disc, a BIOS and anything else apart by content, with a reason for a refusal; keeps a copy of the BIOS | `thirdparty/pcsx2/pcsx2/AVPE/PlayerFiles.*` | `AVPE::PlayerFiles::{Judge,KeepBios}` | — |
+| Game disc | Tells the disc from anything else by content, with a reason for a refusal | `thirdparty/pcsx2/pcsx2/AVPE/GameDisc.*` | `AVPE::GameDisc::WhyNotTheDisc` | — |
 | First run | What is still needed at a start: named files, else the kept ones, else the setup screen, which is the shared `setup-ui` in a window of its own | `thirdparty/pcsx2/pcsx2-avpe/FirstRun.*`, `SetupScreen.*`, `3rdparty/setup-ui` | `AVPE::FirstRun::Prepare` | — |
 | Linux package | The AppImage: program, resources and libraries staged, checked for player files, missing parts and too new a glibc; built in the shared Ubuntu 22.04 image | `src/avpe/appimage.py`, `tools/package_appimage.py`, `packaging/`, `recomplauncher.json`, `thirdparty/ubuntu-build-image` | `tools/package_appimage.py` | — |
 | Memory card import | Reads the title's folders off a PS2 card image; once by itself for an earlier version's card, or for a card the player names (`avpe -import-card`, `avpe import-saves`) | `thirdparty/pcsx2/pcsx2/AVPE/NativeSaveImport.*` | `AVPE::NativeSaveImport::{ReadCard,ImportOnce,ImportCard}` | — |
@@ -151,7 +151,7 @@ in [`project-state.md`](project-state.md), and atomic work is in
 | Shell-shutdown census boundary | Exact live `CShell::Quit` entry through `CShell::MainLoop` return, including BIOS/IOP capture scoping and quit-bit validation; no menu policy or host/VM lifecycle ownership | `thirdparty/pcsx2/pcsx2/AVPE/NativeShellShutdownBoundary.*`; composed by `NativeEeExecutionHooks.*` | `AVPE::NativeShellShutdownBoundary::Start()`, `CaptureJson()` | — |
 | BIOS/IOP census event store | Bounded sequence-ordered event admission, identity/result-summary coalescing, JSON serialization, and exact EE BIOS and IOP oracle entry/return pairing under the trace owner's lock | `thirdparty/pcsx2/pcsx2/AVPE/NativeBiosEventStore.*` | `AVPE::NativeBiosEventStore::Store` | — |
 | CPU exception observation | CPU-thread scoped before/after register snapshots across actual EE/IOP exception routines, including early returns; no CPU semantics or handler execution inference | `thirdparty/pcsx2/pcsx2/AVPE/NativeExceptionObservation.*` | `AVPE::NativeExceptionObservation` | — |
-| AVP:E-specific HLE BIOS | Required firmware-service inventory, clean-room EE kernel/BIOS behavior, IOP/module services, and BIOS-free boot policy | target: a dedicated `HLE` submodule under `thirdparty/pcsx2/pcsx2/AVPE/`; narrow hooks at existing BIOS/IOP service owners | target: `AVPE::HLE` | target: HLE-BIOS RE contract |
+| Console ROM | The open ROM in the program, or a developer's `--bios=`; where the console's own settings are kept; the ROM's complaints about missing services as named errors | `thirdparty/pcsx2/pcsx2/AVPE/Firmware.*`, `3rdparty/openps2bios`, target `avpe-firmware` in `pcsx2-avpe/CMakeLists.txt` | `AVPE::Firmware` | — |
 | Diagnostic UI | RmlUi developer-only diagnostics and inspection surfaces | target: a `DebugUI` module under `thirdparty/pcsx2/pcsx2-avpe/` | target: `AVPE::DebugUI` | target: debug-UI contract |
 | Diagnostic pad injection | Bootstrap-only active-low DS2 injection | `thirdparty/pcsx2/pcsx2/SIO/Pad/PadDualshock2.cpp` | `GetButtons()` integration | [control-channel contract](re/control-channel.md) |
 | RE helpers | Ghidra extraction, caller discovery, static-data inspection, singleton inventory | `tools/ghidra_scripts/`, `tools/pthe_syms.txt` | individual tools | [decomp: input](../thirdparty/avpe-decomp/docs/notes/input.md) |
@@ -303,10 +303,9 @@ docs/issues/                   atomic work and investigation points
 - Native-versus-optical timing evidence belongs in peer `NativeLoadTiming` and
   the strict Python timing policy. It does not own shipping cache policy, and
   it never runs with byte tracing enabled.
-- AVP:E-specific firmware behavior belongs in a dedicated HLE submodule under
-  the fork-local `thirdparty/pcsx2/pcsx2/AVPE/`
-  owner. Existing BIOS, EE kernel, and IOP integration points remain narrow
-  hooks; they do not become a second copy of the game-specific service model.
+- What the console's kernel and modules do belongs in our fork of OpenPS2BIOS
+  (`3rdparty/openps2bios`), not in hooks. The fork's BIOS, EE kernel and IOP
+  integration points stay narrow and hold no second copy of a service.
 - The visible native window and its platform lifecycle belong in the fork's
   standalone `thirdparty/pcsx2/pcsx2-avpe/` frontend. PCSX2's Qt application
   is a diagnostic/oracle frontend only and is absent from the product target.

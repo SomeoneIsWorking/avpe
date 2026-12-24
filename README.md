@@ -8,14 +8,13 @@ AVPE-owned host frontend and native PC input and asset-I/O work.
 
 There is no release yet. The Linux package is one file, `AVPE-x86_64.AppImage`; for now it has to be built (below).
 
-Start it. The first time, a window asks for two files, both of which must be your own:
+Start it. The first time, a window asks for the game disc: an image of your own copy of the USA edition, as a `.chd`,
+`.iso`, `.bin`, `.cso` or `.zso` file, chosen or dropped on the window. It is checked by what it holds, and the window
+says what is wrong with a file it cannot use. The image stays where it is and is remembered, so from then on the game
+starts by itself. If the image is moved, the window asks for it again.
 
-- **the game disc**, the USA edition, as a `.chd`, `.iso`, `.bin`, `.cso` or `.zso` image;
-- **a PS2 BIOS**, the file of about 4 MB from your own console, of any region.
-
-Choose both at once, one after the other, or drop them on the window. Each is checked by what it holds, and the window
-says what is wrong with one it cannot use. The disc image stays where it is and is remembered; the BIOS is copied. From
-then on the game starts by itself. If the disc image is moved, the window asks for it again.
+No PS2 BIOS is needed. The game runs on an open console ROM that is built into the program,
+[OpenPS2BIOS](https://github.com/TamaribaEmu/OpenPS2BIOS) (MIT).
 
 The accepted disc:
 
@@ -30,8 +29,8 @@ Saves and settings are in `~/.local/share/AVPE` on Linux and `~/Library/Applicat
 ## Current status
 
 The game is playable with mouse and keyboard or a controller: a PC strategy game's command bar and minimap, wide
-screens, changeable keys, PC settings in the game's own options, quick saves and autosaves. It runs on a PCSX2 core, so
-a BIOS is still needed; doing without one is planned. What works and what does not is in
+screens, changeable keys, PC settings in the game's own options, quick saves and autosaves. It runs on a PCSX2 core.
+What works and what does not is in
 [`docs/project-state.md`](docs/project-state.md); the goals are in [`docs/project-goals.md`](docs/project-goals.md).
 
 ## Building
@@ -40,6 +39,7 @@ Linux and macOS are supported, and need:
 
 - `uv`;
 - a C++ compiler (GCC, Clang, or AppleClang), CMake, Ninja, and `ccache`;
+- LLVM's own `clang` with MIPS, `ld.lld` and `llvm-objcopy` (20 or newer), and Python, for the console ROM;
 - `git`, `bash`, `curl`, `make`, `patch`, `gzip`, `tar`, and `shasum`.
 
 `./run.sh` builds the game and starts it. The first run fetches the submodules and builds Qt and the other libraries
@@ -52,9 +52,9 @@ uv run --frozen avpe prepare                       # build without starting the 
 uv run --frozen avpe import-saves --memory-card /path/to/card.ps2  # copy its saves into the game's folder
 ```
 
-For development, a `.env` (see `.env.example`) can name the disc image and the BIOS folder. The disc's files are then
-unpacked with MAME's `chdman` into ignored `scratch/`, which the tests need. The program itself takes `--game=` and
-`--bios=` too.
+For development, a `.env` (see `.env.example`) can name the disc image, and a folder with a console's BIOS that the
+control tests compare with. The disc's files are then unpacked with MAME's `chdman` into ignored `scratch/`, which the tests need. The program itself takes `--game=`,
+and `--bios=` to run on a console's BIOS instead.
 
 The diagnostic runner is a separate maintainer interface:
 

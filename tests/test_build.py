@@ -88,7 +88,7 @@ class ProductPreparationTests(unittest.TestCase):
 
         self.assertEqual(main([]), 0)
         prepare.assert_called_once()
-        launch.assert_called_once_with("/game/test.chd", "/firmware")
+        launch.assert_called_once_with("/game/test.chd")
 
     @patch("avpe.build.platform.system", return_value="Linux")
     @patch("avpe.build._run")

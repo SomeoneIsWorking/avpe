@@ -23,7 +23,7 @@ purpose = "ours, MIT: turns the decomp's maps into C++ and Python constants at b
 
 [setup-ui]
 url = "https://github.com/SomeoneIsWorking/setup-ui"
-purpose = "ours: the first-run screen that asks for the disc and the BIOS (submodule of the pcsx2 fork)"
+purpose = "ours: the first-run screen that asks for the disc (submodule of the pcsx2 fork)"
 
 [rmlui]
 url = "https://github.com/mikke89/RmlUi"
@@ -32,3 +32,9 @@ purpose = "layout and drawing under setup-ui, MIT (submodule of the pcsx2 fork)"
 [ubuntu-build-image]
 url = "https://github.com/SomeoneIsWorking/ubuntu-build-image"
 purpose = "ours: the Ubuntu 22.04 image the Linux package is built in, so that it starts on older systems"
+
+[openps2bios]
+url = "https://github.com/TamaribaEmu/OpenPS2BIOS"
+upstream_rev = "828f71e"
+purpose = "open PS2 console ROM the game runs on, so that no BIOS is needed, MIT (submodule of the pcsx2 fork)"
+fork_url = "https://github.com/SomeoneIsWorking/OpenPS2BIOS"

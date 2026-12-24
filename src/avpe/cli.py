@@ -76,7 +76,7 @@ def doctor() -> int:
     bios_dir = env.get("AVPE_BIOS_DIR", "")
     bins: list[Path] = []
     if not bios_dir:
-        print("note  AVPE_BIOS_DIR not set in .env — the game asks for a BIOS")
+        print("note  AVPE_BIOS_DIR not set in .env — the control tests, which compare with a console's BIOS, cannot run")
     elif not Path(bios_dir).is_dir():
         print(f"FAIL  AVPE_BIOS_DIR is not a directory: {bios_dir}")
         failures += 1
@@ -169,7 +169,7 @@ def main(argv: list[str] | None = None) -> int:
         except BuildError as error:
             log("error", "prepare", str(error))
             return 1
-        return launch(env.get("AVPE_CHD", ""), env.get("AVPE_BIOS_DIR", ""))
+        return launch(env.get("AVPE_CHD", ""))
     if args.cmd == "doctor":
         return doctor()
     if args.cmd == "provision":

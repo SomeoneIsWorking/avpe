@@ -6,8 +6,14 @@ symptom: The AVP:E-specific BIOS/HLE service surface is not yet inventoried
 state_items: S025,S026,S027,S028
 tags: bios,hle,iop,inventory,re
 created: 2026-08-28
-updated: 2026-10-04
+updated: 2026-12-24
 ---
+
+## The way chosen, 2026-12-24
+
+The game runs on OpenPS2BIOS, an open ROM that already has these services, and not on a set of our own written from this
+inventory (plan 0035). What is below is now for comparing the two ROMs and for finding a service it lacks. The two
+"hard prerequisites" named at the end, the syscall table in the ROM's memory and the code the game copies there, work.
 
 ## Root cause
 

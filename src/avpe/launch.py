@@ -7,7 +7,6 @@ import subprocess
 import sys
 from pathlib import Path
 
-from avpe.control_test import find_bios
 from avpe.log import log
 from avpe.native_assets import (
     MANIFEST_SHA256_ENVIRONMENT,
@@ -24,7 +23,7 @@ NATIVE_ASSET_DIR = ROOT / "scratch" / "native-assets"
 
 
 def build_argv(disc: str, bios: Path | None = None, data_dir: Path | None = None) -> list[str]:
-    """The product with the files `.env` names; it asks the player for any that is missing."""
+    """The product with the disc `.env` names, else it asks; a BIOS takes the place of the port's own console ROM."""
     LOG_PATH.parent.mkdir(parents=True, exist_ok=True)
     argv = [str(AVPE_BIN), "-logfile", str(LOG_PATH)]
     if data_dir is not None:
@@ -48,7 +47,7 @@ def build_environment(
     return env
 
 
-def launch(disc: str, bios_dir: str) -> int:
+def launch(disc: str) -> int:
     if not AVPE_BIN.exists():
         log("error", "launch", f"{AVPE_BIN} missing — run uv run --frozen avpe doctor for the exact blocker")
         return 1
@@ -62,7 +61,7 @@ def launch(disc: str, bios_dir: str) -> int:
             log("error", "launch", f"native asset provisioning failed: {error}")
             return 1
 
-    argv = build_argv(disc, find_bios(bios_dir))
+    argv = build_argv(disc)
 
     log("info", "launch", "exec: " + " ".join(argv))
     out_path = ROOT / "scratch" / "logs" / "avpe-stdout.log"
@@ -97,4 +96,4 @@ def import_card(card: Path) -> int:
 
 
 if __name__ == "__main__":
-    sys.exit(launch(os.environ.get("AVPE_CHD", ""), os.environ.get("AVPE_BIOS_DIR", "")))
+    sys.exit(launch(os.environ.get("AVPE_CHD", "")))

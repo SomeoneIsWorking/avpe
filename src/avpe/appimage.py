@@ -30,6 +30,10 @@ QT_PLUGINS: dict[str, tuple[str, ...] | None] = {
 }
 # Opened by name while the product runs, so no other file asks for it.
 OPENED_LIBRARIES = ("libshaderc_shared.so.1",)
+# The console ROM built from OpenPS2BIOS, whose text no console's own BIOS has; its licence goes with it.
+FIRMWARE = "usr/bin/resources/firmware/OpenPS2BIOS.bin"
+FIRMWARE_LICENCE = "usr/bin/resources/firmware/LICENSE"
+FIRMWARE_MARK = b"OpenPS2BIOS"
 _FORBIDDEN_SUFFIXES = frozenset(
     {".bin", ".chd", ".cso", ".elf", ".irx", ".iso", ".nvm", ".p2s", ".ps2", ".rom", ".sav", ".zso"}
 )
@@ -154,19 +158,25 @@ def check(appdir: Path) -> None:
         f"missing {name}"
         for name in ("AppRun", LAUNCHER_MANIFEST, "usr/bin/avpe", "usr/bin/qt.conf",
                      "usr/bin/resources/GameIndex.yaml", "usr/bin/resources/fonts/Roboto-Regular.ttf",
-                     "usr/lib/libshaderc_shared.so.1", "usr/plugins/platforms/libqxcb.so")
+                     "usr/lib/libshaderc_shared.so.1", "usr/plugins/platforms/libqxcb.so", FIRMWARE_LICENCE)
         if not (appdir / name).exists()
     ]
+    if FIRMWARE_MARK not in _read(appdir / FIRMWARE):
+        problems.append(f"{FIRMWARE} is not the port's own console ROM")
     problems += [
         f"a player's file: {path.relative_to(appdir)}"
         for path in sorted(appdir.rglob("*"))
-        if path.is_file() and path.suffix.lower() in _FORBIDDEN_SUFFIXES
+        if path.is_file() and path.suffix.lower() in _FORBIDDEN_SUFFIXES and path != appdir / FIRMWARE
     ]
     for path in elf_files(appdir):
         if (needed := glibc_needed(path)) > GLIBC_FLOOR:
             problems.append(f"{path.relative_to(appdir)} needs glibc {needed[0]}.{needed[1]}")
     if problems:
         raise PackageError("; ".join(problems))
+
+
+def _read(path: Path) -> bytes:
+    return path.read_bytes() if path.is_file() else b""
 
 
 def elf_files(folder: Path) -> list[Path]:

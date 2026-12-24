@@ -20,6 +20,11 @@ A folder takes one run at a time.
 With --program FILE that program is started instead, a package for one, with nothing prepared: no files
 named, no settings, and an empty home for its data in `<run folder>/home` the first time.
 
+With --bios FILE the game runs on that console's BIOS instead of the port's own console ROM.
+
+With --record-sound what would be heard is written to `<run folder>/sound.raw` (still no sound device): 32-bit
+float stereo, 48 kHz.
+
 With --pad the product also has a controller that nothing else on the machine sees (virtual_pad.c).
 Its buttons are south, east, west, north, back, start, l3, r3, lb, rb, up, down, left and right; joined
 with + they are pressed together. The left stick runs from -1 to 1.
@@ -40,7 +45,6 @@ from pathlib import Path
 from typing import TextIO
 
 from avpe.cli import load_env
-from avpe.control_test import find_bios
 from avpe.launch import AVPE_BIN, NATIVE_ASSET_DIR, build_argv, build_environment
 from avpe.native_assets import manifest_sha256, provision_native_assets
 from avpe.pcsx2_config import ini_path, load_ini, save_ini
@@ -54,13 +58,14 @@ HIDDEN = {"DBUS_SESSION_BUS_ADDRESS": "disabled:"}
 ONLY_VIRTUAL_PAD = {"SDL_GAMECONTROLLER_IGNORE_DEVICES_EXCEPT": "0x1209/0x4156"}
 
 
-def silence(data_dir: Path) -> None:
+def silence(data_dir: Path, record: bool) -> None:
     """The product's own first-run settings, without a sound device."""
     subprocess.run([str(AVPE_BIN), "-datapath", str(data_dir), "--test-config"], check=True,
                    env={**os.environ, "QT_QPA_PLATFORM": "offscreen"})
     path = ini_path(data_dir)
     sections = load_ini(path)
-    sections.setdefault("SPU2/Output", {}).update({"Backend": "Null", "OutputMuted": "True"})
+    sections.setdefault("SPU2/Output", {}).update(
+        {"Backend": "SDL", "OutputMuted": "False"} if record else {"Backend": "Null", "OutputMuted": "True"})
     save_ini(path, sections)
 
 
@@ -176,7 +181,7 @@ class Player:
         return True
 
 
-def prepare(folder: Path, program: Path | None) -> tuple[list[str], dict[str, str]]:
+def prepare(folder: Path, program: Path | None, bios: Path | None, sound: bool) -> tuple[list[str], dict[str, str]]:
     """What to start, and its environment."""
     if program is not None:
         home = folder / "home"
@@ -187,17 +192,21 @@ def prepare(folder: Path, program: Path | None) -> tuple[list[str], dict[str, st
     configured = load_env()
     disc = configured["AVPE_CHD"]
     data_dir = folder / "data"
-    silence(data_dir)
+    silence(data_dir, sound)
     assets = provision_native_assets(Path(disc), NATIVE_ASSET_DIR)
-    argv = build_argv(disc, find_bios(configured["AVPE_BIOS_DIR"]), data_dir)
+    argv = build_argv(disc, bios, data_dir)
     argv[argv.index("-logfile") + 1] = str(folder / "emulog.txt")
     return argv, build_environment(os.environ, assets, manifest_sha256(assets))
 
 
-def play(folder: Path, size: tuple[int, int], seconds: float, pad: bool, program: Path | None) -> int:
+def play(folder: Path, size: tuple[int, int], seconds: float, pad: bool, sound: bool, program: Path | None, bios: Path | None) -> int:
     """Runs inside Gamescope: start the product, then follow the FIFO."""
-    argv, environment = prepare(folder, program)
+    argv, environment = prepare(folder, program, bios, sound)
     environment |= {**SILENT, **ONLY_VIRTUAL_PAD, "QT_QPA_PLATFORM": "xcb"}
+    if sound:
+        # SDL's "disk" driver writes a file where a device would play.
+        environment |= {"SDL_AUDIO_DRIVER": "disk", "SDL_AUDIODRIVER": "disk",
+                        "SDL_AUDIO_DISK_OUTPUT_FILE": str(folder / "sound.raw")}
     deadline = time.monotonic() + seconds
     player = Player(folder, size)
     if pad:
@@ -254,13 +263,15 @@ def main() -> int:
     parser.add_argument("--seconds", type=float, default=600)
     parser.add_argument("--fresh", action="store_true", help="forget the last run's settings and saves")
     parser.add_argument("--pad", action="store_true", help="give the product a virtual controller")
+    parser.add_argument("--record-sound", action="store_true", help="write what would be heard to a file")
     parser.add_argument("--program", type=Path, help="start this instead of the build of this checkout")
+    parser.add_argument("--bios", type=Path, help="run on this console's BIOS, to compare with")
     parser.add_argument("--inside", action="store_true", help=argparse.SUPPRESS)
     args = parser.parse_args()
     folder = args.folder.resolve()
     width, height = (int(part) for part in args.size.split("x"))
     if args.inside:
-        return play(folder, (width, height), args.seconds, args.pad, args.program)
+        return play(folder, (width, height), args.seconds, args.pad, args.record_sound, args.program, args.bios)
 
     missing = [tool for tool in ("gamescope", "gamescopectl", "xdotool") if shutil.which(tool) is None]
     if missing:
@@ -282,7 +293,9 @@ def main() -> int:
     command = [
         "gamescope", "--backend", "headless", "-W", str(width), "-H", str(height), "-w", str(width), "-h", str(height),
         "-r", "60", "--", sys.executable, __file__, str(folder), "--size", args.size, "--seconds", str(args.seconds), "--inside",
-        *(["--pad"] if args.pad else []), *(["--program", str(args.program.resolve())] if args.program else []),
+        *(["--pad"] if args.pad else []), *(["--record-sound"] if args.record_sound else []),
+        *(["--program", str(args.program.resolve())] if args.program else []),
+        *(["--bios", str(args.bios.resolve())] if args.bios else []),
     ]
     with (folder / "gamescope.log").open("w") as output:
         gamescope = subprocess.Popen(

@@ -8,8 +8,7 @@ ownership in [`codemap.md`](codemap.md).
 `verified` — observed working. `partial` — named subset works, gap named.
 `blocked` — named item prevents completion. `missing` — absent.
 
-**Current focus:** S031 — a PC RTS HUD for missions (plan 0027), with the wide picture it needs (issue 0025); then
-the Alien and Predator campaigns and the unseen screens. S025 resumes after.
+**Current focus:** S025 to S028 — no BIOS file (the user, 2026-12-24), before a first release; then S031.
 
 | id | capability | state | evidence or gap |
 |---|---|---|---|
@@ -38,13 +37,13 @@ the Alien and Predator campaigns and the unseen screens. S025 resumes after.
 | S023 | Supported asset requests use native storage, not emulated optical I/O | verified | `NativeAssetStore` + manifest SHA-256 admission; TBF, movies, FSSOUND streams |
 | S024 | Native asset I/O preserves behavior and cuts loading time | verified | canonical-chunk match against the ISO oracle; fallthrough counter and timing evidence in `scratch/` |
 | S025 | Required BIOS, kernel, and IOP service surface inventoried | partial | bounded census at `GET /bios/trace` with paired EE BIOS and IOP oracle returns; title completion, shutdown, and negative paths absent (issue #20) |
-| S026 | Clean-room AVP:E-specific HLE service implementation | blocked | blocked by S025; needs success, error, timing, ordering, and loud refusal of unknown services |
-| S027 | Supported target boots and runs without retail BIOS bytes | blocked | blocked by S026 |
-| S028 | HLE behavior differentially verified against the BIOS oracle | blocked | blocked by S025 and S026 |
+| S026 | Open implementation of the console services the game uses | partial | OpenPS2BIOS 0.8 (MIT), built from source in the fork (plan 0035); a missing service stops the ROM and is logged by name; none met so far; no mission after the first of each campaign played on it |
+| S027 | Supported target boots and runs without retail BIOS bytes | partial | from an empty data folder on the ROM in the program: films, profile, menus, first missions of all three campaigns, orders, pause, saves, loads, quit to the menu, sound, a pad and a restart (2026-12-24); longer play not seen |
+| S028 | Behaviour on the open ROM compared with a console's BIOS | partial | the same steps on both through all three first missions gave the same screens and sound at the same levels (2026-12-24); services not yet compared call by call (issue #20) |
 | S029 | Product prompts name PC actions instead of PS2 buttons | partial | every `MASTER.TBD` glyph-mesh prompt is covered by a key cap keyed by its drawing item (Enter confirm, Esc back, label letter for other commands, as in a PC RTS) at the VU1-placed rect; live placement and keys verified in the M1 pause menu; key caps seen in the product's profile menus (Enter/Esc); orders and stances are in the bar (`MissionHud`, plan 0027), 1-4/Ctrl+1-4 recall/assign control groups and Space/Backspace jump to event/base and Q fires the unit special (group, base and Comm Tech special verified live); inline sentences name Enter with room for its cap; tutorial text glyphs and configurable bindings missing (issue #8) |
 | S030 | Hosted redistributable build and verification matrix | partial | `.github/workflows/verify.yml` covers Linux, Intel macOS, and Apple Silicon macOS; Windows not covered |
 | S031 | Every game screen behaves as a PC game, not the PS2 game | partial | issue 0023 lists the gaps in the player's order, issue 0022 each UI class: missions have a PC RTS bar with unit portraits and a theme for each faction, Marines and Predators order reinforcements and Aliens upgrades in it, the Aliens' upgrades are still to do (plan 0027); the picture fills a wide window (issue 0025); the Alien and Predator campaigns, save/load and many screens are unseen under the port |
-| S032 | A player starts one program, chooses the disc and a BIOS in a window and plays | partial | from an empty data folder the setup screen took the disc and a European BIOS together, told by their content, and the game started; the second start goes straight in (seen in the build of the checkout, 2026-12-24); the Linux package is made by `tools/package_appimage.py`; not published; the desktop's own file picker, macOS and Windows not tried |
+| S032 | A player starts one program, chooses the disc in a window and plays | partial | from an empty data folder the setup screen takes the disc by its content and the game starts; the second start goes straight in; no BIOS is asked for or needed (S027); the Linux package is made by `tools/package_appimage.py`; not published; the desktop's own file picker, macOS and Windows not tried |
 
 ## Comparison baseline
 
@@ -53,7 +52,7 @@ PS2 behaviour; issue 0022 lists it.
 
 | area | original | this port |
 |---|---|---|
-| first start | the disc in a PS2 | a window asks for a copy of the disc and a PS2 BIOS, tells wrong files with the reason, and keeps the choice |
+| first start | the disc in a PS2 | a window asks for a copy of the disc, says why a wrong file is wrong, and keeps the choice |
 | prompts | PS2 button glyphs; title and load errors "Press START button" | PC key caps over every glyph-mesh prompt; every "Press ..." sentence names Enter; no wording about consoles or memory cards |
 | menus | pad | arrows, Enter/Space, Esc/Backspace, mouse, prompted letters |
 | orders | hold R2, press a face button | the order grid of the bar: M, A, P, F, W, S to stop, stances Z, X, C, V, or a click, nothing held |

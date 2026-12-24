@@ -112,26 +112,22 @@ condition for the PC-native path.
 
 **Related state items.** S021–S024.
 
-## G006 — AVP:E-specific HLE BIOS
+## G006 — No BIOS file
 
-**Outcome.** AVPE boots and runs the supported game revision through a
-project-owned high-level implementation of the PS2 firmware and platform
-services it actually uses, without requiring a user-supplied retail BIOS.
+**Outcome.** AVPE boots and runs the supported game revision on an open
+implementation of the PS2 firmware that is part of the program, without a
+retail BIOS.
 
 **Why.** A PC-native release should not depend on opaque copyrighted console
-firmware when the target's required service contract can be implemented and
-verified directly. Limiting the HLE surface to AVP:E keeps the work grounded
-and avoids pretending to provide a general PS2 BIOS replacement.
+firmware, and a player should not have to find one.
 
-**Success conditions.** Every BIOS syscall, kernel primitive, interrupt/timer
-behavior, executable-loader operation, and IOP/module service reached by the
-supported target is inventoried with positive and negative traces; a clean-room
-HLE implementation supplies those contracts deterministically; the game boots,
-loads missions, saves, and completes representative play sequences with no
-retail BIOS bytes present; unimplemented or divergent services fail by exact
+**Success conditions.** The firmware is OpenPS2BIOS, MIT, built from source in
+our own fork (plan 0035). The game boots, loads, plays, saves, transitions and
+quits with no retail BIOS bytes present; an unknown service fails by its exact
 name; and the normal product cannot silently fall back to external firmware.
-Behavior is compared against the current BIOS-backed oracle until each required
-service is grounded.
+Behaviour is compared against a console's BIOS until each required service is
+verified. OpenPS2BIOS is an independent rewrite, not clean-room work in the
+strict sense, by its own README; nothing in our fork comes from Sony's code.
 
 **Related state items.** S025–S028.
 
@@ -142,6 +138,8 @@ service is grounded.
 - 2026-12-23: keyboard prompts on the controller's panels still play like a console RTS; a mission needs a HUD along the
   bottom with clickable icons, as PC RTS games have (plan 0027).
 - 2026-12-23: the user's game files may be copied to their own machines, for builds and test runs there.
+- 2026-12-24: the port is published on GitHub, and "it needs to be HLE bios as I asked so people won't need bios to
+  play": the first public release is the one that needs no BIOS file (G006).
 
 ## Constraints and non-goals
 
@@ -162,7 +160,7 @@ service is grounded.
 - PC-native asset I/O replaces AVP:E's normal game-data reads only. Copyrighted
   content remains derived from the user's own disc image and is never committed
   or distributed by the project.
-- The HLE BIOS is a clean-room, AVP:E-specific platform-service implementation.
+- We fix the open firmware where this game needs it.
   General PS2 software compatibility and redistribution of Sony firmware are
   explicit non-goals.
 - Copyrighted game and BIOS assets remain user supplied and untracked.
