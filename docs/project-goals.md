@@ -146,6 +146,7 @@ strict sense, by its own README; nothing in our fork comes from Sony's code.
 - 2026-12-24: the port runs at 60 frames a second instead of 30, by the game itself if its logic allows, else by
   interpolation (plan 0038).
 - 2026-12-24: the port should run on more than Linux: Windows first, then the Mac (plan 0039).
+- 2026-12-24: on arm64 it runs natively, not under Rosetta, the Mac first (plan 0041).
 
 ## Constraints and non-goals
 

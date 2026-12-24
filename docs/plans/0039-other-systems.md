@@ -22,15 +22,9 @@ that build is open too: it is made for MIPS and does not depend on the system.
 
 ## Mac
 
-Read in the fork at the pinned revision, not built: `pcsx2/arm64/` holds the VIF recompiler and assembler helpers only
-(`RecStubs.cpp` stands in for the rest). The recompilers for the main CPU, the IOP and the vector units are in `pcsx2/x86/`.
-So an Apple silicon build would interpret them, far too slow to play, and a playable Mac build is x86-64 under Rosetta.
-RecompLauncher takes only Apple silicon or universal Mac builds, so that package could go to GitHub and Quiver only.
-
-The mac-rc session can try a build. Until one ships, the README names only what is released.
+Native on Apple silicon, no x86-64 package under Rosetta (the user, 2026-12-24). The core has no arm64 recompilers at our pinned
+revision (`pcsx2/arm64/` holds the VIF one and helpers), so they come first: plan 0041. The mac-rc session has the hardware.
 
 ## Android
 
-Not started. It needs arm64 recompilers for the main CPU, the IOP and both vector units, which the core does not have, then
-touch controls and an Android host in place of the Qt one. The recompilers are by far the largest part, and the same ones would
-give a native Mac build.
+Not started. It uses the recompilers of plan 0041, then needs touch controls and an Android host in place of the Qt one.
