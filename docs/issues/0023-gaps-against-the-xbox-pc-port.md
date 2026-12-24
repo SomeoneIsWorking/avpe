@@ -17,7 +17,7 @@ addresses are the Xbox program's and mean nothing here. Licences and what we may
 |---|---|---|---|
 | 1 | installs | a folder for the disc, one double click, a launcher with settings and updates | a source checkout, a hand-edited `.env`, a PS2 BIOS, and a first start that builds Qt and the emulator |
 | 2 | uses the front end with the mouse | point highlights, click chooses, right click goes back, wheel scrolls, the hints at the bottom are clickable | click works in every front-end menu, and Esc goes back (S010) |
-| 3 | looks for settings | pages of the game's own menu: PC settings, key bindings, a picture of the keys | the Controls page is a list of the keys; no other settings, no key bindings (S018, S019) |
+| 3 | looks for settings | pages of the game's own menu: PC settings, key bindings, a picture of the keys | the Controls page is a list of the keys; full screen is F11 and the drawing resolution fits the screen by itself; no page for either, no key bindings (S018, S019) |
 | 4 | plays on a wide screen | wider view, HUD at the window's edges, menus spread or centred | the same (issue 0025); the title's own black fills the sides |
 | 5 | sees it move | frame cap of choice, 60 by default; the game advances by measured time | the PS2's 30 frames a second |
 | 6 | reads text | the letters drawn again at 4x | the original letters |
