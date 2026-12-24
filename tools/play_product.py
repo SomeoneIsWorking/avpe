@@ -190,8 +190,10 @@ def wine_environment(home: Path, sound: Path | None) -> dict[str, str]:
     """A Wine that touches nothing outside `home` and has no sound device; what would be heard can go to a file."""
     silent = "mscoree,mshtml,winemenubuilder.exe,winepulse.drv,wineoss.drv" + ("" if sound else ",winealsa.drv")
     if sound is not None:
-        (home / "asound.conf").write_text(f"""pcm.!default {{ type plug slave.pcm {{ type file file "{sound}" format raw
-            slave {{ pcm {{ type null }} format FLOAT_LE rate 48000 channels 2 }} }} }}\nctl.!default {{ type hw card 0 }}\n""")
+        (home / "asound.conf").write_text(f"""pcm.avpe {{ type file slave.pcm {{ type null }} file "{sound}" format raw }}
+pcm.!default {{ type plug slave {{ pcm avpe format FLOAT_LE rate 48000 channels 2 }} }}
+ctl.!default {{ type hw card 0 }}
+""")
     environment = {"WINEPREFIX": str(home / "wine"), "WINEDEBUG": os.environ.get("WINEDEBUG", "-all"), "USER": "Łukasz", "LOGNAME": "Łukasz", "LC_ALL": "C.UTF-8",
                    # Nothing to install, no menu entries, no sound device.
                    "WINEDLLOVERRIDES": f"{silent}=;" + os.environ.get("WINEDLLOVERRIDES", "")}
