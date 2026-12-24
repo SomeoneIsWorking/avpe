@@ -8,6 +8,8 @@ created: 2026-12-24
 The user, 2026-12-24: "I don't think we should use emulated processor". Static recompilation stays ruled out, so the game's code goes on being
 translated while it runs (the dynarec). What goes is the model of a PS2 processor around it.
 
+Bugs that come from it are fixed, not answered by going back ("If PC processor causes bugs then we should simply fix them").
+
 ## Order
 
 1. **No PS2 clock for the game's code** (with plan 0038). A frame's work takes the time the PC needs. The game's clock, sound and
