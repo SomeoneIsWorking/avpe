@@ -23,7 +23,7 @@ from pathlib import Path
 
 from avpe.appimage import PackageError, source_commit, write_record
 from avpe.windows_dependencies import TOOLCHAIN, DependencyError, provision
-from avpe.windows_package import ARTIFACT, FOLDER, check, pack, stage
+from avpe.windows_package import ARTIFACT, FOLDER, TESTS, check, pack, stage
 
 ROOT = Path(__file__).resolve().parent.parent
 TOOLS = ("clang-cl", "lld-link", "llvm-lib", "llvm-ml64", "llvm-mt", "llvm-rc", "llvm-readobj", "cmake", "ninja", "nasm", "make", "patch")
@@ -54,7 +54,7 @@ def main() -> int:
     parser.add_argument("--work", type=Path, default=ROOT / "build" / "windows")
     parser.add_argument("--sdk", type=Path, default=Path(os.environ.get("AVPE_WINDOWS_SDK") or Path.home() / ".local/share/xwin"))
     parser.add_argument("--host-qt", type=Path, default=ROOT / "build" / "deps")
-    parser.add_argument("--tests", action="store_true", help="build core_test.exe too, to run under Wine")
+    parser.add_argument("--tests", action="store_true", help="build core_test.exe too, to run on Windows or under Wine")
     args = parser.parse_args()
     if missing := [tool for tool in TOOLS if shutil.which(tool) is None]:
         print(f"package_windows: missing {', '.join(missing)}", file=sys.stderr)
@@ -71,6 +71,8 @@ def main() -> int:
         check(folder)
         pack(folder, output)
         write_record(output, commit)
+        if args.tests:
+            shutil.copyfile(work / "tree" / "bin" / TESTS, work / TESTS)
     except (DependencyError, PackageError, OSError, subprocess.CalledProcessError) as error:
         print(f"package_windows: {error}", file=sys.stderr)
         return 1

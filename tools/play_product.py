@@ -20,7 +20,8 @@ A folder takes one run at a time.
 
 With --program FILE that program is started instead, a package for one, with nothing prepared: no files
 named, no settings, and an empty home for its data in `<run folder>/home` the first time. A Windows program (.exe)
-runs under Wine, whose own folders are in that home; its user has a Polish letter in the name, as some players have.
+runs under Wine, on a desktop as large as the screen; its own folders are in that home, and its user has a Polish letter in
+the name, as some players have.
 
 With --bios FILE the game runs on that console's BIOS instead of the port's own console ROM.
 
@@ -185,11 +186,15 @@ class Player:
         return True
 
 
-def wine_environment(home: Path) -> dict[str, str]:
-    """A Wine that touches nothing outside `home` and has no sound."""
-    environment = {"WINEPREFIX": str(home / "wine"), "WINEDEBUG": "-all", "USER": "Łukasz", "LOGNAME": "Łukasz", "LC_ALL": "C.UTF-8",
+def wine_environment(home: Path, sound: Path | None) -> dict[str, str]:
+    """A Wine that touches nothing outside `home` and has no sound device; what would be heard can go to a file."""
+    silent = "mscoree,mshtml,winemenubuilder.exe,winepulse.drv,wineoss.drv" + ("" if sound else ",winealsa.drv")
+    if sound is not None:
+        (home / "asound.conf").write_text(f"""pcm.!default {{ type plug slave.pcm {{ type file file "{sound}" format raw
+            slave {{ pcm {{ type null }} format FLOAT_LE rate 48000 channels 2 }} }} }}\nctl.!default {{ type hw card 0 }}\n""")
+    environment = {"WINEPREFIX": str(home / "wine"), "WINEDEBUG": os.environ.get("WINEDEBUG", "-all"), "USER": "Łukasz", "LOGNAME": "Łukasz", "LC_ALL": "C.UTF-8",
                    # Nothing to install, no menu entries, no sound device.
-                   "WINEDLLOVERRIDES": "mscoree,mshtml,winemenubuilder.exe,winepulse.drv,winealsa.drv,wineoss.drv="}
+                   "WINEDLLOVERRIDES": f"{silent}=;" + os.environ.get("WINEDLLOVERRIDES", "")}
     subprocess.run(["wineboot", "--init"], env={**os.environ, "HOME": str(home), **environment}, check=True)
     # Wine links a new user's folders to those of HOME.
     if links := [path for path in (home / "wine/drive_c/users").rglob("*") if path.is_symlink() and not path.resolve().is_relative_to(home)]:
@@ -197,7 +202,7 @@ def wine_environment(home: Path) -> dict[str, str]:
     return environment
 
 
-def prepare(folder: Path, program: Path | None, bios: Path | None, sound: bool) -> tuple[list[str], dict[str, str]]:
+def prepare(folder: Path, size: tuple[int, int], program: Path | None, bios: Path | None, sound: bool) -> tuple[list[str], dict[str, str]]:
     """What to start, and its environment."""
     if program is not None:
         home = folder / "home"
@@ -205,7 +210,8 @@ def prepare(folder: Path, program: Path | None, bios: Path | None, sound: bool) 
         environment = {**os.environ, "HOME": str(home), "XDG_DATA_HOME": str(home), "XDG_CONFIG_HOME": str(home / "config"),
                        "XDG_CACHE_HOME": str(home / "cache")}
         if program.suffix == ".exe":
-            return ["wine", str(program)], environment | wine_environment(home)
+            desktop = f"/desktop=avpe,{size[0]}x{size[1]}"
+            return ["wine", "explorer", desktop, str(program)], environment | wine_environment(home, folder / "sound.raw" if sound else None)
         return [str(program)], environment
     configured = load_env()
     disc = configured["AVPE_CHD"]
@@ -218,9 +224,11 @@ def prepare(folder: Path, program: Path | None, bios: Path | None, sound: bool) 
 
 def play(folder: Path, size: tuple[int, int], seconds: float, pad: bool, sound: bool, program: Path | None, bios: Path | None) -> int:
     """Runs inside Gamescope: start the product, then follow the FIFO."""
-    argv, environment = prepare(folder, program, bios, sound)
+    argv, environment = prepare(folder, size, program, bios, sound)
     environment |= {**SILENT, **ONLY_VIRTUAL_PAD, "QT_QPA_PLATFORM": "xcb"}
-    if sound:
+    if sound and "WINEPREFIX" in environment:
+        environment["ALSA_CONFIG_PATH"] = str(folder / "home" / "asound.conf")
+    elif sound:
         # SDL's "disk" driver writes a file where a device would play.
         environment |= {"SDL_AUDIO_DRIVER": "disk", "SDL_AUDIODRIVER": "disk",
                         "SDL_AUDIO_DISK_OUTPUT_FILE": str(folder / "sound.raw")}

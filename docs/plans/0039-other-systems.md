@@ -26,6 +26,14 @@ case and one macro; llvm-mingw, which the other ports use, would mean rewriting 
 libraries are PCSX2's own pins for Windows (`build-dependencies.bat`), static, and so is the C runtime: a player installs
 nothing. `shaderc_shared.dll` lies beside the program, which opens it by name.
 
+What Wine showed, all fixed (2026-12-25): a buffer of 1 MB on the stack, which is all the stack a Windows thread has; a disc from
+the file dialog refused for the direction of its slashes; a stop at the start with a controller connected; no picture when
+Direct3D 12 does not start (the program now takes Vulkan, then Direct3D 11, and remembers it); crash files in the folder the
+program was started from, which now go to the player's data.
+
+Real Windows is not at hand. `.github/workflows/windows-check.yml` starts the released package on a hosted Windows computer without
+the game, by hand. README and release notes say what was tried where.
+
 Updates: the port has no updater; the AppImage only carries the address AppImage tools ask. An update on Windows would need the
 shared `self-update` module: the signed list beside every release, the fixed name `AVPE-windows-x86_64.zip`, and a step that
 puts the new files in place after the program has ended, as Windows does not let a running one be replaced. Not under

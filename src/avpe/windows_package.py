@@ -12,7 +12,7 @@ from avpe.appimage import LAUNCHER_MANIFEST, PackageError, copy, stage_licences,
 from avpe.windows_dependencies import LICENCES as LIBRARY_LICENCES
 
 ARTIFACT = "AVPE-windows-x86_64.zip"
-RECORD = f"{ARTIFACT}.json"
+TESTS = "core_test.exe"  # for the check on a Windows computer; no player gets it
 FOLDER = "AVPE"
 PROGRAM = "AVPE.exe"
 SHADERC = "shaderc_shared.dll"
@@ -21,10 +21,10 @@ FIRMWARE_LICENCE = "resources/firmware/LICENSE"
 # What Windows 10 and later bring. Anything else a program asks for would be missing on a player's computer.
 SYSTEM_DLLS = frozenset(
     f"{name}.dll" for name in (
-        "advapi32", "avrt", "bcrypt", "cfgmgr32", "comctl32", "comdlg32", "crypt32", "d3d11", "d3d12", "d3d9", "d3dcompiler_47",
+        "advapi32", "authz", "avrt", "bcrypt", "cfgmgr32", "comctl32", "comdlg32", "crypt32", "d3d11", "d3d12", "d3d9", "d3dcompiler_47",
         "dbghelp", "dinput8", "dsound", "dwmapi", "dwrite", "dxgi", "gdi32", "hid", "imm32", "iphlpapi", "kernel32", "mpr",
-        "netapi32", "ntdll", "ole32", "oleaut32", "opengl32", "powrprof", "propsys", "psapi", "rpcrt4", "secur32", "setupapi",
-        "shcore", "shell32", "shlwapi", "user32", "userenv", "uxtheme", "version", "winhttp", "winmm", "ws2_32", "wtsapi32",
+        "netapi32", "netutils", "ntdll", "ole32", "oleaut32", "opengl32", "powrprof", "propsys", "psapi", "rpcrt4", "secur32", "setupapi",
+        "shcore", "shell32", "shlwapi", "srvcli", "uiautomationcore", "user32", "userenv", "uxtheme", "version", "winhttp", "winmm", "ws2_32", "wtsapi32",
     )
 )
 SYSTEM_SETS = re.compile(r"(?:api-ms-win|ext-ms-win)-[a-z0-9-]+\.dll")

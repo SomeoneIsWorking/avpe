@@ -34,7 +34,7 @@ string(APPEND avpe_flags " /clang:-ffile-prefix-map=\"${AVPE_WINDOWS_SDK}\"=sdk 
 set(CMAKE_C_FLAGS_INIT "${avpe_flags}")
 set(CMAKE_CXX_FLAGS_INIT "${avpe_flags} /EHsc")
 set(CMAKE_RC_FLAGS_INIT "${avpe_resource_flags}")
-set(avpe_link "")
+set(avpe_link " /pdbaltpath:%_PDB%")
 foreach(avpe_directory crt/lib sdk/lib/um sdk/lib/ucrt)
 	string(APPEND avpe_link " /libpath:\"${AVPE_WINDOWS_SDK}/${avpe_directory}/x86_64\"")
 endforeach()

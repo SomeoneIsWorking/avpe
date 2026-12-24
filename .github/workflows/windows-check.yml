@@ -1,0 +1,56 @@
+# The Windows package on a Windows computer, without the game: no file of the game and no BIOS ever comes here.
+# Started by hand for a release or its draft, which holds the package and core_test.exe of the same build:
+#   gh workflow run windows-check.yml -f release=v0.3.0
+name: Windows check
+
+on:
+  workflow_dispatch:
+    inputs:
+      release:
+        description: Tag of the release or draft that holds AVPE-windows-x86_64.zip and core_test.exe
+        required: true
+        type: string
+
+permissions: {}
+
+jobs:
+  fetch:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write # a draft's files are shown to nobody else; nothing is written
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE: ${{ inputs.release }}
+        run: gh release download "$RELEASE" --repo "$GITHUB_REPOSITORY" --dir package --pattern AVPE-windows-x86_64.zip --pattern core_test.exe
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: package
+          path: package
+          retention-days: 1
+          if-no-files-found: error
+
+  check:
+    needs: fetch
+    runs-on: windows-2025
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout: packaging/windows
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: package
+          path: package
+      - shell: pwsh
+        run: ./packaging/windows/check.ps1 -Package package -Results results
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: results
+          path: results
+          retention-days: 30

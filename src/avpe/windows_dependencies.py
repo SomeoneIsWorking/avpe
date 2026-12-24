@@ -57,6 +57,8 @@ class Builder:
             f"-DCMAKE_INSTALL_PREFIX={prefix}", "-DCMAKE_INSTALL_LIBDIR=lib", "-DCMAKE_BUILD_TYPE=Release",
             # Some name so old a CMake that the toolchain file's choice of the C runtime comes too late.
             "-DCMAKE_POLICY_DEFAULT_CMP0091=NEW",
+            # ccache hands out a precompiled header older than the file it was made from.
+            "-DCMAKE_DISABLE_PRECOMPILE_HEADERS=ON",
         ]
 
     def unpack(self, name: str, folder: Path) -> Path:
@@ -102,7 +104,7 @@ class Builder:
         ):
             subprocess.run(command, check=True)
         for licence in licences:
-            target = self.prefix / LICENCES / f"{name}-{Path(licence).stem}.txt"
+            target = self.prefix / LICENCES / f"{'-'.join([name, *Path(licence).with_suffix('').parts[-2:]])}.txt"
             target.parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(source / licence, target)
         shutil.rmtree(build)
@@ -120,14 +122,29 @@ def _zlib(builder: Builder) -> None:
     shutil.copyfile(builder.prefix / "lib" / "zs.lib", builder.prefix / "lib" / "zlib.lib")
 
 
-def _without_clang_runtime(qt: Path) -> None:
-    """Qt links Clang's own runtime library, which it needs on arm64 only and a Clang for Linux has not got for Windows."""
-    script = qt / "src" / "corelib" / "CMakeLists.txt"
-    text = script.read_text()
-    condition = "qt_internal_extend_target(Core CONDITION MSVC AND CLANG\n"
-    if text.count(condition) != 1:
-        raise DependencyError(f"{script} links Clang's runtime in another way than known")
-    script.write_text(text.replace(condition, condition.replace("MSVC AND CLANG", "FALSE")))
+def _webp(builder: Builder) -> None:
+    builder.library(
+        "libwebp", *(f"-DWEBP_BUILD_{part}=OFF" for part in (
+            "ANIM_UTILS", "CWEBP", "DWEBP", "GIF2WEBP", "IMG2WEBP", "VWEBP", "WEBPINFO", "WEBPMUX", "LIBWEBPMUX", "EXTRAS")),
+        licences=("COPYING",))
+    # FindWebP knows one library, which calls the other.
+    webp, sharpyuv, both = (builder.prefix / "lib" / name for name in ("libwebp.lib", "libsharpyuv.lib", "both.lib"))
+    subprocess.run(["llvm-lib", "/nologo", f"/out:{both}", str(webp), str(sharpyuv)], check=True)
+    both.replace(webp)
+
+
+def _qt_beside_pcsx2(qt: Path) -> None:
+    """What Qt needs changed to be linked into one program with PCSX2's core."""
+    for name, old, new in (
+        # Clang's own runtime library, needed on arm64 only; a Clang for Linux has not got the one for Windows.
+        ("src/corelib/CMakeLists.txt", "Core CONDITION MSVC AND CLANG\n", "Core CONDITION FALSE\n"),
+        # Both have a copy of this library, in different versions.
+        ("src/3rdparty/D3D12MemoryAllocator/D3D12MemAlloc.h", "#pragma once\n", "#pragma once\n#define D3D12MA QtD3D12MA\n"),
+    ):
+        text = (qt / name).read_text()
+        if text.count(old) != 1:
+            raise DependencyError(f"{qt / name} is not as known")
+        (qt / name).write_text(text.replace(old, new))
 
 
 # In the order they need each other.
@@ -144,10 +161,7 @@ STEPS: dict[str, Callable[[Builder], None]] = {
     "zstd": lambda builder: builder.library(
         "zstd", "-DZSTD_BUILD_SHARED=OFF", "-DZSTD_BUILD_STATIC=ON", "-DZSTD_BUILD_PROGRAMS=OFF", "-DZSTD_USE_STATIC_RUNTIME=ON",
         inside="build/cmake"),
-    "webp": lambda builder: builder.library(
-        "libwebp", *(f"-DWEBP_BUILD_{part}=OFF" for part in (
-            "ANIM_UTILS", "CWEBP", "DWEBP", "GIF2WEBP", "IMG2WEBP", "VWEBP", "WEBPINFO", "WEBPMUX", "LIBWEBPMUX", "EXTRAS")),
-        licences=("COPYING",)),
+    "webp": _webp,
     "freetype": lambda builder: builder.library(
         "freetype", "-DFT_REQUIRE_ZLIB=TRUE", "-DFT_REQUIRE_PNG=TRUE", "-DFT_DISABLE_BZIP2=TRUE", "-DFT_DISABLE_BROTLI=TRUE",
         "-DFT_DISABLE_HARFBUZZ=TRUE", licences=("docs/FTL.TXT",)),
@@ -157,18 +171,23 @@ STEPS: dict[str, Callable[[Builder], None]] = {
         "-DSDL_TEST_LIBRARY=OFF", licences=("LICENSE.txt",)),
     "plutovg": lambda builder: builder.library("plutovg", "-DPLUTOVG_BUILD_EXAMPLES=OFF"),
     "plutosvg": lambda builder: builder.library("plutosvg", "-DPLUTOSVG_ENABLE_FREETYPE=ON", "-DPLUTOSVG_BUILD_EXAMPLES=OFF"),
-    "ryml": lambda builder: builder.library("rapidyaml", licences=("LICENSE.txt",)),
+    "ryml": lambda builder: builder.library("rapidyaml", licences=("LICENSE.txt", "ext/c4core/LICENSE.txt")),
     "directx": lambda builder: builder.library("DirectX-Headers", "-DDXHEADERS_BUILD_TEST=OFF", "-DDXHEADERS_BUILD_GOOGLE_TEST=OFF"),
     "shaderc": lambda builder: builder.library(
         "shaderc", "-DSHADERC_SKIP_TESTS=ON", "-DSHADERC_SKIP_EXAMPLES=ON", "-DSHADERC_SKIP_COPYRIGHT_CHECK=ON",
-        prepare=builder.shaderc_parts),
+        prepare=builder.shaderc_parts,
+        licences=("LICENSE", *(f"third_party/{part}" for part in ("glslang/LICENSE.txt", "spirv-headers/LICENSE", "spirv-tools/LICENSE")))),
     "qt": lambda builder: builder.library(
         "qtbase-everywhere-src", f"-DQT_HOST_PATH={builder.host_qt}", "-DQT_QMAKE_TARGET_MKSPEC=win32-clang-msvc",
+        f"-DCMAKE_STAGING_PREFIX={builder.prefix}", "-DCMAKE_INSTALL_PREFIX=/qt", # it writes the latter into the program
         "-DFEATURE_static_runtime=ON", "-DQT_BUILD_EXAMPLES=OFF", "-DQT_BUILD_TESTS=OFF",
         "-DINPUT_opengl=no", "-DINPUT_openssl=no", "-DFEATURE_freetype=OFF", "-DFEATURE_vulkan=OFF",
         *(f"-DFEATURE_{feature}=OFF" for feature in ("sql", "network", "dbus", "testlib", "printsupport", "xml", "concurrent", "icu", "winsdkicu", "androiddeployqt")),
         "-DFEATURE_system_png=ON", "-DFEATURE_system_jpeg=ON", "-DFEATURE_system_zlib=ON",
-        licences=("LICENSES/LGPL-3.0-only.txt", "LICENSES/GPL-3.0-only.txt"), prepare=_without_clang_runtime),
+        licences=("LICENSES/LGPL-3.0-only.txt", "LICENSES/GPL-3.0-only.txt", *(f"src/3rdparty/{part}" for part in (
+            "blake2/COPYING", "double-conversion/LICENSE", "easing/LICENSE", "harfbuzz-ng/COPYING", "md4c/LICENSE.md", "pcre2/LICENCE.md",
+            "pcre2/LICENSE-SLJIT", "rfc6234/LICENSE", "sha3/BRG_ENDIAN_LICENSE", "sha3/CC0_LICENSE", "tinycbor/LICENSE",
+            "D3D12MemoryAllocator/LICENSE.txt"))), prepare=_qt_beside_pcsx2),
 }
 
 

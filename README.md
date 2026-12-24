@@ -18,6 +18,11 @@ The Linux package is one file, `AVPE-x86_64.AppImage`, on the
 [releases page](https://github.com/SomeoneIsWorking/avpe/releases). It needs glibc 2.35 (Ubuntu 22.04, Fedora 36 or
 newer) and a graphics card with Vulkan or OpenGL 3.3. Make it executable and start it.
 
+The Windows package is `AVPE-windows-x86_64.zip`, for 64-bit Windows 10 (1809) or newer. Unpack it where you like and start
+`AVPE.exe`; nothing is installed. The program is not signed, so Windows may first say that it protected your PC: choose
+"More info", then "Run anyway". The game was played under Wine, and the program was started on a Windows computer without the
+game. Nobody has yet played it on a Windows PC, so please report how it goes.
+
 The first time, a window asks for the game disc: an image of your own copy of the USA edition, as a `.chd`,
 `.iso`, `.bin`, `.cso` or `.zso` file, chosen or dropped on the window. It is checked by what it holds, and the window
 says what is wrong with a file it cannot use. The image stays where it is and is remembered, so from then on the game
@@ -34,7 +39,7 @@ The accepted disc:
 
 Any image format works as long as the game's program on the disc is unchanged.
 
-Saves and settings are in `~/.local/share/AVPE`. Only Linux is released so far; Windows is planned next, then macOS.
+Saves and settings are in `~/.local/share/AVPE`, on Windows in `%LOCALAPPDATA%\AVPE`. macOS is planned next.
 
 ## Current status
 
@@ -57,6 +62,7 @@ under `build/deps/`, which takes a while. `uv run --frozen avpe doctor` names wh
 
 ```sh
 uv run --frozen python tools/package_appimage.py   # the Linux package, in podman: build/ubuntu/AVPE-x86_64.AppImage
+uv run --frozen python tools/package_windows.py    # the Windows package, from Linux; the script says what it needs
 uv run --frozen avpe provision                     # initialize or repair the tracked submodules
 uv run --frozen avpe prepare                       # build without starting the game
 uv run --frozen avpe import-saves --memory-card /path/to/card.ps2  # copy its saves into the game's folder
