@@ -170,4 +170,4 @@ Gamescope with real key and mouse events, silent, with its own data folder. Neve
 use `tools/run_control_test.py`. They are null-muted
 and surfaceless, except that `--window` presents to a private Xvfb display
 (`src/avpe/virtual_display.py`) so a probe can capture the presented frame.
-Full verifier: `tools/verify.py`; hosted CI entry: `tools/ci.py`.
+Full verifier: `tools/verify.py`. Releases are built and checked on the maintainer's machines (`tools/release.py`).

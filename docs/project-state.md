@@ -8,7 +8,7 @@ ownership in [`codemap.md`](codemap.md).
 `verified` — observed working. `partial` — named subset works, gap named.
 `blocked` — named item prevents completion. `missing` — absent.
 
-**Current focus:** S025 to S028 — no BIOS file (the user, 2026-12-24), before a first release; then S031.
+**Current focus:** S031 — the missions after the first, tried on the released build; then the tutorials with a controller.
 
 | id | capability | state | evidence or gap |
 |---|---|---|---|
@@ -41,9 +41,9 @@ ownership in [`codemap.md`](codemap.md).
 | S027 | Supported target boots and runs without retail BIOS bytes | partial | from an empty data folder on the ROM in the program: films, profile, menus, first missions of all three campaigns, orders, pause, saves, loads, quit to the menu, sound, a pad and a restart, in the Linux package too (2026-12-24); longer play not seen |
 | S028 | Behaviour on the open ROM compared with a console's BIOS | partial | the same steps on both through all three first missions gave the same screens and sound at the same levels (2026-12-24); system calls and their results are the same to the title (issue #20) |
 | S029 | Product prompts name PC actions instead of PS2 buttons | partial | every `MASTER.TBD` glyph-mesh prompt is covered by a key cap keyed by its drawing item (Enter confirm, Esc back, label letter for other commands, as in a PC RTS) at the VU1-placed rect; live placement and keys verified in the M1 pause menu; key caps seen in the product's profile menus (Enter/Esc); orders and stances are in the bar (`MissionHud`, plan 0027), 1-4/Ctrl+1-4 recall/assign control groups and Space/Backspace jump to event/base and Q fires the unit special (group, base and Comm Tech special verified live); inline sentences name Enter with room for its cap, or START with a controller; with a controller the tutorials keep button pictures (issue #8) |
-| S030 | Hosted redistributable build and verification matrix | partial | `.github/workflows/verify.yml` covers Linux, Intel macOS, and Apple Silicon macOS; Windows not covered |
+| S030 | Released packages a player can download | partial | v0.1.0 for Linux x86-64, published 2026-12-24 from `51e8e91` ([release](https://github.com/SomeoneIsWorking/avpe/releases/tag/v0.1.0)): built and checked on the maintainer's machines by `tools/package_appimage.py` and `tools/release.py`, with no hosted CI; macOS builds from source, unpackaged; Windows not covered |
 | S031 | Every game screen behaves as a PC game, not the PS2 game | partial | issue 0023 lists the gaps in the player's order, issue 0022 each UI class: missions have a PC RTS bar with unit portraits and a theme for each faction, Marines and Predators order reinforcements and Aliens upgrades in it (plan 0027); the picture fills a wide window (issue 0025); missions after the first of the Alien and Predator campaigns, but for Alien 3's upgrades, and many screens are unseen under the port |
-| S032 | A player starts one program, chooses the disc in a window and plays | partial | from an empty data folder the setup screen takes the disc by its content and the game starts; the second start goes straight in; a wrong file is refused by name and a disc that moved is asked for again; no BIOS is asked for or needed (S027); the Linux package is made by `tools/package_appimage.py` and tried from the setup screen to all three campaigns, and unpacked as RecompLauncher starts it; not published; the desktop's own file picker, macOS and Windows not tried |
+| S032 | A player starts one program, chooses the disc in a window and plays | partial | from an empty data folder the setup screen takes the disc by its content and the game starts; the second start goes straight in; a wrong file is refused by name and a disc that moved is asked for again; no BIOS is asked for or needed (S027); the Linux package is made by `tools/package_appimage.py` and tried from the setup screen to all three campaigns, and unpacked as RecompLauncher starts it; published as v0.1.0 (S030); the desktop's own file picker, macOS and Windows not tried |
 
 ## Comparison baseline
 

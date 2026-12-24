@@ -33,7 +33,7 @@ static void SDLCALL update(void* userdata)
 static void attach(void)
 {
 	SDL_VirtualJoystickDesc desc;
-	if (s_pad || !SDL_WasInit(SDL_INIT_JOYSTICK))
+	if (!SDL_WasInit(SDL_INIT_JOYSTICK) || (s_pad && SDL_JoystickConnected(s_pad)))
 		return;
 	SDL_INIT_INTERFACE(&desc);
 	desc.type = SDL_JOYSTICK_TYPE_GAMEPAD;
