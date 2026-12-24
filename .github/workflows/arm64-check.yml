@@ -1,0 +1,43 @@
+# The console core and its tests on arm64 computers, without the game: no file of the game and no BIOS ever comes here.
+# Started by hand for a commit or branch of the console core:
+#   gh workflow run arm64-check.yml -f core=arm64
+name: arm64 check
+
+on:
+  workflow_dispatch:
+    inputs:
+      core:
+        description: Commit or branch of the console core (SomeoneIsWorking/pcsx2)
+        required: true
+        default: arm64
+        type: string
+
+permissions: {}
+
+jobs:
+  linux:
+    runs-on: ubuntu-24.04-arm
+    # The same distribution as the build computers, by its fixed name.
+    container: registry.fedoraproject.org/fedora@sha256:3f9ce5b2c29e769719407e95680912955fe05bc530b73c9d15708c702c14d8aa
+    timeout-minutes: 90
+    permissions:
+      contents: read
+    steps:
+      - run: >-
+          dnf -y --setopt=install_weak_deps=False install git cmake ninja-build clang lld patch perl
+          libpng-devel libjpeg-turbo-devel zlib-ng-compat-devel libzstd-devel lz4-devel libwebp-devel SDL3-devel
+          freetype-devel plutovg-devel plutosvg-devel rapidyaml-devel libshaderc-devel libcurl-devel libpcap-devel
+          fontconfig-devel systemd-devel libX11-devel libXrandr-devel libXi-devel libXext-devel wayland-devel
+          extra-cmake-modules dbus-devel alsa-lib-devel pulseaudio-libs-devel
+          pipewire-jack-audio-connection-kit-devel libaio-devel mesa-libEGL-devel mesa-libGL-devel libxkbcommon-devel
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: SomeoneIsWorking/pcsx2
+          ref: ${{ inputs.core }}
+          submodules: true
+          persist-credentials: false
+      - run: >-
+          cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_C_COMPILER=clang -DCMAKE_CXX_COMPILER=clang++
+          -DCMAKE_EXE_LINKER_FLAGS=-fuse-ld=lld -DENABLE_QT_UI=OFF -DUSE_BACKTRACE=OFF
+      - run: cmake --build build --target core_test
+      - run: build/bin/core_test --gtest_brief=1
