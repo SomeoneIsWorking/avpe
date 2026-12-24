@@ -92,7 +92,8 @@ in [`project-state.md`](project-state.md), and atomic work is in
 | Load pace | Lifts the speed limit while the game runs neither a frame nor a film; "Loading" until the first film | `thirdparty/pcsx2/pcsx2/AVPE/LoadPace.*`; polled in `VMManager`, enabled by `pcsx2-avpe` only | `AVPE::LoadPace::{Beat,Field,RenderSign}` | [issue 0034](issues/0034-the-window-is-black-for-eight-seconds-at-the-start.md) |
 | Controls page | The keys in place of the PS2 pad's picture and layouts in Options, Controls, and choosing others by mouse or arrows | `thirdparty/pcsx2/pcsx2/AVPE/ControlsPage.*`; hooks in `NativeEeExecutionHooks`, `NativeMenuInput`, `HostInputRouter` and `HostPointerInput` | `AVPE::ControlsPage::{Step,Replaces,Point,Press,Key,Render}` | [gaps](issues/0023-gaps-against-the-xbox-pc-port.md) |
 | Key bindings | Which key does what in a mission, its default, name and saved form; the bar, hints, tutorials and Controls page all name keys from here | `thirdparty/pcsx2/pcsx2/AVPE/KeyBindings.*`; saved by `pcsx2-avpe/Settings` in `[AVPE/Keys]` | `AVPE::KeyBindings::{ActionOf,KeyOf,LabelOf,Bind,Reset}` | [gaps](issues/0023-gaps-against-the-xbox-pc-port.md) |
-| Quick save | F5 and F9: the game's own save and load in a fifth slot of the profile, where they are allowed, their messages, and the briefing skipped after a load | `thirdparty/pcsx2/pcsx2/AVPE/QuickSave.*`; keys from `HostInputRouter`, ticked by `HostWindow` | `AVPE::QuickSave::{Save,Load,Tick,Render}` | [gaps](issues/0023-gaps-against-the-xbox-pc-port.md) |
+| Save slots | A profile's saves: the game's four, the quick save and three autosaves; which one a new save takes, their titles, and what the Load Game list shows | `thirdparty/pcsx2/pcsx2/AVPE/SaveSlots.*`, called by `NativeEeExecutionHooks` | `AVPE::SaveSlots::{In,ForAutosave,Count,NextRow}` | — |
+| Quick save | F5, F9 and autosaves: the game's own save and load, where and when they are allowed, their messages, and the briefing skipped after a load | `thirdparty/pcsx2/pcsx2/AVPE/QuickSave.*`; keys from `HostInputRouter`, ticked by `HostWindow` | `AVPE::QuickSave::{Save,Load,Tick,Render}` | [gaps](issues/0023-gaps-against-the-xbox-pc-port.md) |
 | Input layout | Whether the player uses keyboard and mouse or a controller now, by the last device touched | `thirdparty/pcsx2/pcsx2/AVPE/InputLayout.*` | `AVPE::InputLayout` | [plan 0027](plans/0027-a-pc-rts-hud.md) |
 | Mission intro | Whether a mission's opening camera flight runs, when no pointer, camera or order goes to the guest | `thirdparty/pcsx2/pcsx2/AVPE/MissionIntro.h` | `AVPE::MissionIntro::Runs` | [issue 0031](issues/0031-the-intro-shows-the-console-hud.md) |
 | Mission end | Which button the screen after a mission starts on | `thirdparty/pcsx2/pcsx2/AVPE/NativeMissionEnd.h` | `AVPE::NativeMissionEnd` | [issue 0032](issues/0032-enter-is-ignored-after-a-mission.md) |
@@ -234,7 +235,8 @@ thirdparty/pcsx2/pcsx2/AVPE/   fork-side AVPE integration owner
 ├── NativeMenuItems.*          bounded menu-item discovery and action eligibility
 ├── MissionHud*.*              the PC RTS bar of a mission
 ├── KeyBindings.*             which key does what in a mission
-├── QuickSave.*               quick save and quick load
+├── QuickSave.*               quick save, quick load and autosaves
+├── SaveSlots.*               the saves of a profile, and the load list
 ├── LoadPace.*                loads at the PC's speed, and the sign at the start
 ├── ControlsPage.*            the keys on the Controls page
 ├── MissionPortraits.*         pictures of units for it, from the game's own model display

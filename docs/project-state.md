@@ -28,7 +28,7 @@ the Alien and Predator campaigns and the unseen screens. S025 resumes after.
 | S013 | End-to-end windowed product playable with PC RTS controls | partial | the five tutorials played to their end by mouse and keyboard (issue 0033), the first mission of each campaign entered and played in part; no campaign mission won by play; open stumbles in issue 0023 |
 | S014 | AVP:E save/load boundary and on-card schema | partial | `CProfile` create/load/save/list boundary and record layout grounded; editable field semantics unproven |
 | S015 | Atomic PC-native save backend | verified | the game's own files in the folder `saves`, written whole and then renamed (`NativeSaveFolder`, `NativeSaveCalls`; plan 0029); profile creation, save, overwrite and load after a restart seen in the product (2026-12-23) |
-| S016 | Game save/load without a virtual PS2 memory card | verified | no card is plugged in; the game sees one that is always there, formatted and with room; create, save, overwrite, load and the save at a mission's end seen in the product (plan 0029); quick save and quick load on F5 and F9, seen in a mission, from pause and after a restart (2026-12-24); the game itself has no delete |
+| S016 | Game save/load without a virtual PS2 memory card | verified | no card is plugged in; the game sees one that is always there, formatted and with room; create, save, overwrite, load and the save at a mission's end seen in the product (plan 0029); quick save and quick load on F5 and F9, seen in a first mission of each campaign, in a fight, from pause and after a restart; an autosave after every five minutes of game time, listed with the others in the game's Load Game menu (2026-12-24); a save halts the picture for 0.13 s; the game itself has no delete |
 | S017 | Existing memory-card progress imports into native saves | verified | `NativeSaveImport`: the card of an earlier version once, by itself; any other card image with `avpe import-saves` |
 | S018 | Desktop options integrated into AVP:E's own menus | missing | AVP:E exposes no project-owned graphics/display/resolution entries |
 | S019 | Graphics, display, and resolution settings apply and persist | blocked | blocked by S018; needs mode enumeration and rejected-choice refusal |
@@ -62,6 +62,8 @@ PS2 behaviour; issue 0022 lists it.
 | control groups | d-pad recalls, L2 + d-pad assigns | 1-4 recalls, Ctrl+1-4 assigns |
 | jumps and special | Triangle event, Square base, R1 special, L1 + R1 its second special | Space, Backspace, Q, E |
 | quick save and load | none | F5 and F9 |
+| autosaves | none | every five minutes of game time, the last three kept |
+| Load Game list | four places, empty ones too | the saves there are, the newest first, with the quick save and autosaves |
 | camera | fixed heading and distance | wheel zooms, middle drag turns and tilts, middle click straightens |
 | pause | Start | Esc (when no order waits and the shop is closed) |
 | mouse selection | hold grows a selection disk around the press point | drag a box from the press point to the cursor; double-click or Ctrl+click selects the type; Shift+click adds or removes; the cursor at the edge scrolls |

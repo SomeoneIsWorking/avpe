@@ -27,7 +27,7 @@ addresses are the Xbox program's and mean nothing here. Licences and what we may
 | 10 | uses groups | Ctrl+number makes, Shift+Ctrl adds, number twice centres, Ctrl+A takes all on screen | makes and recalls; the original itself centres on a quick second recall |
 | 11 | builds an army | the HUD's Dropship button and every row of the Uplink are clickable | the same, but only with one Comm Tech selected (issue 0021) |
 | 12 | changes keys | every mission action can be rebound | done on the Controls page, for the camera, jumps, stances and orders; Esc, Enter, F11, the group numbers and the mouse are fixed, and keys that print no ASCII sign are refused |
-| 13 | saves | F5 and F9 in the game's own list, three autosaves by game time | the game's own menus over ordinary files (plan 0029); F5 and F9 in a fifth slot of the profile that its lists do not show (`QuickSave`); no autosaves |
+| 13 | saves | F5 and F9 in the game's own list, three autosaves by game time | the game's own menus over ordinary files (plan 0029); the same: F5 and F9, and three autosaves in turn after every five minutes of game time; the game's Load Game list shows them all, the newest first, and its Save Game list its own four places (`SaveSlots`, `QuickSave`) |
 | 14 | plugs in a pad | works beside the mouse, prompts follow the device used last | the same (plan 0027); not tried with a real pad |
 
 ## A first run, in the player's order
