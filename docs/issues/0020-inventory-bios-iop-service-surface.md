@@ -15,6 +15,12 @@ The game runs on OpenPS2BIOS, an open ROM that already has these services, and n
 inventory (plan 0035). What is below is now for comparing the two ROMs and for finding a service it lacks. The two
 "hard prerequisites" named at the end, the syscall table in the ROM's memory and the code the game copies there, work.
 
+Compared on 2026-12-24, from the start to the title's films with `--probe-bios-trace` on each: the game's program asks both
+ROMs for the same services, 35 kinds of EE system call, with the same results but for the numbers of semaphores and
+threads and the addresses of buffers. Two calls belong to starting the program (`LoadExecPS2` on the open ROM, `ExecPS2`
+and `ResumeIntrDispatch` on the console's). The IOP's side differs by design: the open ROM's modules call each other
+directly. A whole mission was compared by its pictures and sound only.
+
 ## Root cause
 
 The project began with only selected asset-import/debug hooks and no bounded

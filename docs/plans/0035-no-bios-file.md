@@ -28,7 +28,8 @@ need bios to play". The first public release waits for this.
 ## Why not our own from nothing
 
 The guest asks for the whole kernel: threads, semaphores, interrupts, SIF, and it patches the syscall table in the ROM's
-memory (issue 0020). OpenPS2BIOS already does all of it, for this game without a change so far. Its
+memory (issue 0020). OpenPS2BIOS already does all of it, for this game with one change of ours: files of the disc are asked of the
+emulator first (issue 0036). Its
 limit is that the modules a game brings for the IOP are replaced by its own; that has done no harm here so far.
 
 ## Done when
@@ -39,4 +40,4 @@ From an empty data folder, with no BIOS on the machine that the product could fi
 - [x] sound comes out as on a console's BIOS (recorded and measured, not listened to)
 - [x] a pad works
 - [ ] the package does the same
-- [ ] the services the game used under a console's BIOS and under ours are compared (issue 0020)
+- [x] the services the game used under a console's BIOS and under ours are compared (issue 0020)

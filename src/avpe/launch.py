@@ -1,6 +1,5 @@
 """Launch the user-facing AVPE product."""
 
-from collections.abc import Mapping
 import os
 import signal
 import subprocess
@@ -8,17 +7,12 @@ import sys
 from pathlib import Path
 
 from avpe.log import log
-from avpe.native_assets import (
-    MANIFEST_SHA256_ENVIRONMENT,
-    NativeAssetError,
-    manifest_sha256,
-    provision_native_assets,
-)
 
 ROOT = Path(__file__).resolve().parent.parent.parent
 
 AVPE_BIN = ROOT / "build" / "bin" / "avpe"
 LOG_PATH = ROOT / "scratch" / "logs" / "emulog.txt"
+# The disc unpacked, for the control tests and the tools; the product reads the disc image itself.
 NATIVE_ASSET_DIR = ROOT / "scratch" / "native-assets"
 
 
@@ -35,32 +29,13 @@ def build_argv(disc: str, bios: Path | None = None, data_dir: Path | None = None
     return argv
 
 
-def build_environment(
-    base: Mapping[str, str],
-    native_asset_root: Path,
-    native_asset_manifest_sha256: str,
-) -> dict[str, str]:
-    env = dict(base)
-    env.pop("AVPE_CONTROL_NONCE", None)
-    env["AVPE_NATIVE_ASSET_ROOT"] = str(native_asset_root.resolve())
-    env[MANIFEST_SHA256_ENVIRONMENT] = native_asset_manifest_sha256
-    return env
-
-
 def launch(disc: str) -> int:
     if not AVPE_BIN.exists():
         log("error", "launch", f"{AVPE_BIN} missing — run uv run --frozen avpe doctor for the exact blocker")
         return 1
 
     env = dict(os.environ)
-    if disc:
-        try:
-            native_asset_root = provision_native_assets(Path(disc), NATIVE_ASSET_DIR)
-            env = build_environment(env, native_asset_root, manifest_sha256(native_asset_root))
-        except (NativeAssetError, OSError) as error:
-            log("error", "launch", f"native asset provisioning failed: {error}")
-            return 1
-
+    env.pop("AVPE_CONTROL_NONCE", None)
     argv = build_argv(disc)
 
     log("info", "launch", "exec: " + " ".join(argv))

@@ -5,7 +5,8 @@
 
 The product starts as `run.sh` starts it, inside a headless Gamescope, with its own data folder
 `<run folder>/data` (kept between runs unless --fresh) and no sound device. It reads steps from the
-FIFO `<run folder>/steps`, one a line, and answers each in `<run folder>/steps.log`:
+FIFO `<run folder>/steps`, one a line, and answers each in `<run folder>/steps.log` with the seconds since
+the start, as in `<run folder>/emulog.txt`, which says when a load begins and ends:
 
     wait <seconds>          key <name>...            hold <name> <seconds>     type <text>
     move <x> <y>            click <x> <y> [1-5]      double <x> <y>
@@ -45,8 +46,7 @@ from pathlib import Path
 from typing import TextIO
 
 from avpe.cli import load_env
-from avpe.launch import AVPE_BIN, NATIVE_ASSET_DIR, build_argv, build_environment
-from avpe.native_assets import manifest_sha256, provision_native_assets
+from avpe.launch import AVPE_BIN, build_argv
 from avpe.pcsx2_config import ini_path, load_ini, save_ini
 
 
@@ -66,6 +66,9 @@ def silence(data_dir: Path, record: bool) -> None:
     sections = load_ini(path)
     sections.setdefault("SPU2/Output", {}).update(
         {"Backend": "SDL", "OutputMuted": "False"} if record else {"Backend": "Null", "OutputMuted": "True"})
+    # When a load begins and ends, and each read that still goes through the emulated drive.
+    sections.setdefault("Logging", {})["EnableTimestamps"] = "true"
+    sections.setdefault("EmuCore", {})["CdvdVerboseReads"] = "true"
     save_ini(path, sections)
 
 
@@ -193,10 +196,9 @@ def prepare(folder: Path, program: Path | None, bios: Path | None, sound: bool) 
     disc = configured["AVPE_CHD"]
     data_dir = folder / "data"
     silence(data_dir, sound)
-    assets = provision_native_assets(Path(disc), NATIVE_ASSET_DIR)
     argv = build_argv(disc, bios, data_dir)
     argv[argv.index("-logfile") + 1] = str(folder / "emulog.txt")
-    return argv, build_environment(os.environ, assets, manifest_sha256(assets))
+    return argv, dict(os.environ)
 
 
 def play(folder: Path, size: tuple[int, int], seconds: float, pad: bool, sound: bool, program: Path | None, bios: Path | None) -> int:
@@ -215,6 +217,7 @@ def play(folder: Path, size: tuple[int, int], seconds: float, pad: bool, sound: 
     fifo = os.open(folder / "steps", os.O_RDWR | os.O_NONBLOCK)
     with (folder / "product.log").open("w") as output, (folder / "steps.log").open("w", buffering=1) as answers:
         product = subprocess.Popen(argv, env=environment, stdout=output, stderr=subprocess.STDOUT)
+        started = time.monotonic()
         answers.write("started\n")
         pending = b""
         going = True
@@ -227,8 +230,9 @@ def play(folder: Path, size: tuple[int, int], seconds: float, pad: bool, sound: 
                 if not text:
                     continue
                 try:
+                    begun = time.monotonic() - started
                     going = player.step(text)
-                    answers.write(f"ok {text}\n")
+                    answers.write(f"ok {text} @{begun:.2f}\n")
                 except (RuntimeError, OSError, ValueError, IndexError, subprocess.CalledProcessError) as error:
                     answers.write(f"FAILED {text}: {error}\n")
         if product.poll() is None:
