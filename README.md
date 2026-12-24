@@ -6,9 +6,11 @@ AVPE-owned host frontend and native PC input and asset-I/O work.
 
 ## Playing
 
-There is no release yet. The Linux package is one file, `AVPE-x86_64.AppImage`; for now it has to be built (below).
+The Linux package is one file, `AVPE-x86_64.AppImage`, on the
+[releases page](https://github.com/SomeoneIsWorking/avpe/releases). It needs glibc 2.35 (Ubuntu 22.04, Fedora 36 or
+newer) and a graphics card with Vulkan or OpenGL 3.3. Make it executable and start it.
 
-Start it. The first time, a window asks for the game disc: an image of your own copy of the USA edition, as a `.chd`,
+The first time, a window asks for the game disc: an image of your own copy of the USA edition, as a `.chd`,
 `.iso`, `.bin`, `.cso` or `.zso` file, chosen or dropped on the window. It is checked by what it holds, and the window
 says what is wrong with a file it cannot use. The image stays where it is and is remembered, so from then on the game
 starts by itself. If the image is moved, the window asks for it again.

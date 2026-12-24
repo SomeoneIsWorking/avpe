@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import hashlib
+import json
 import os
 import re
 import shutil
@@ -13,7 +14,13 @@ from dataclasses import dataclass
 from pathlib import Path
 
 APP_ID = "io.github.SomeoneIsWorking.avpe"
+REPOSITORY = "SomeoneIsWorking/avpe"
 ARTIFACT = "AVPE-x86_64.AppImage"
+# Tells AppImage updaters which blocks of a newer package differ; published beside it.
+ZSYNC = f"{ARTIFACT}.zsync"
+UPDATE_INFORMATION = f"gh-releases-zsync|{REPOSITORY.replace('/', '|')}|latest|{ZSYNC}"
+# Which commit a package was built from; stays on the maintainer's computer.
+RECORD = f"{ARTIFACT}.json"
 LAUNCHER_MANIFEST = "recomplauncher.json"
 # Ubuntu 22.04, the oldest system the AppImage catalog tests on.
 GLIBC_FLOOR = (2, 35)
@@ -145,11 +152,20 @@ def bundle(appdir: Path, prefix: Path, tools: Path, output: Path) -> None:
     command += [f"--deploy-deps-only={appdir / 'usr/plugins' / folder}" for folder in QT_PLUGINS]
     subprocess.run(command, env=environment, cwd=output.parent, check=True)
     check(appdir)
-    output.unlink(missing_ok=True)
+    zsync = output.with_name(ZSYNC)
+    for file in (output, zsync, output.with_name(RECORD)):
+        file.unlink(missing_ok=True)
     subprocess.run(
-        [str(fetch(APPIMAGETOOL, tools)), "--runtime-file", str(fetch(RUNTIME, tools)), str(appdir), str(output)],
+        [str(fetch(APPIMAGETOOL, tools)), "--runtime-file", str(fetch(RUNTIME, tools)),
+         "--updateinformation", UPDATE_INFORMATION, str(appdir), str(output)],
         env=environment, cwd=output.parent, check=True,
     )
+    if not zsync.is_file():
+        raise PackageError(f"no {ZSYNC} was made; zsyncmake is missing")
+
+
+def write_record(package: Path, commit: str) -> None:
+    package.with_name(RECORD).write_text(json.dumps({"commit": commit, "sha256": _sha256(package)}) + "\n", encoding="utf-8")
 
 
 def check(appdir: Path) -> None:
