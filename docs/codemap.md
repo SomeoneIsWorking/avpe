@@ -92,6 +92,8 @@ in [`project-state.md`](project-state.md), and atomic work is in
 | Load pace | Lifts the speed limit while the game runs neither a frame nor a film; "Loading" until the first film | `thirdparty/pcsx2/pcsx2/AVPE/LoadPace.*`; polled in `VMManager`, enabled by `pcsx2-avpe` only | `AVPE::LoadPace::{Beat,Field,RenderSign}` | [issue 0034](issues/0034-the-window-is-black-for-eight-seconds-at-the-start.md) |
 | Controls page | The keys in place of the PS2 pad's picture and layouts in Options, Controls, and choosing others by mouse or arrows | `thirdparty/pcsx2/pcsx2/AVPE/ControlsPage.*`; hooks in `NativeEeExecutionHooks`, `NativeMenuInput`, `HostInputRouter` and `HostPointerInput` | `AVPE::ControlsPage::{Step,Replaces,Point,Press,Key,Render}` | [gaps](issues/0023-gaps-against-the-xbox-pc-port.md) |
 | Key bindings | Which key does what in a mission, its default, name and saved form; the bar, hints, tutorials and Controls page all name keys from here | `thirdparty/pcsx2/pcsx2/AVPE/KeyBindings.*`; saved by `pcsx2-avpe/Settings` in `[AVPE/Keys]` | `AVPE::KeyBindings::{ActionOf,KeyOf,LabelOf,Bind,Reset}` | [gaps](issues/0023-gaps-against-the-xbox-pc-port.md) |
+| Settings page | The PC Settings item in both of the game's options menus, and the page it opens: full screen, resolution, filtering, smoothing, vertical sync, autosaves | `thirdparty/pcsx2/pcsx2/AVPE/SettingsPage.*`; hooks in `NativeEeExecutionHooks`, `HostPointerInput`; drawn by `GSRenderer`; what it shares with the Controls page in `MenuPage.*` | `AVPE::SettingsPage::{Step,Input,Press,Render}` | — |
+| Player settings | The choices on that page, their names and defaults; applied and saved by `pcsx2-avpe/Settings` | `thirdparty/pcsx2/pcsx2/AVPE/PlayerSettings.*` | `AVPE::PlayerSettings::{ValueOf,Choose,OnChange}` | — |
 | Save slots | A profile's saves: the game's four, the quick save and three autosaves; which one a new save takes, their titles, and what the Load Game list shows | `thirdparty/pcsx2/pcsx2/AVPE/SaveSlots.*`, called by `NativeEeExecutionHooks` | `AVPE::SaveSlots::{In,ForAutosave,Count,NextRow}` | — |
 | Quick save | F5, F9 and autosaves: the game's own save and load, where and when they are allowed, their messages, and the briefing skipped after a load | `thirdparty/pcsx2/pcsx2/AVPE/QuickSave.*`; keys from `HostInputRouter`, ticked by `HostWindow` | `AVPE::QuickSave::{Save,Load,Tick,Render}` | [gaps](issues/0023-gaps-against-the-xbox-pc-port.md) |
 | Input layout | Whether the player uses keyboard and mouse or a controller now, by the last device touched | `thirdparty/pcsx2/pcsx2/AVPE/InputLayout.*` | `AVPE::InputLayout` | [plan 0027](plans/0027-a-pc-rts-hud.md) |
@@ -145,7 +147,6 @@ in [`project-state.md`](project-state.md), and atomic work is in
 | BIOS/IOP census event store | Bounded sequence-ordered event admission, identity/result-summary coalescing, JSON serialization, and exact EE BIOS and IOP oracle entry/return pairing under the trace owner's lock | `thirdparty/pcsx2/pcsx2/AVPE/NativeBiosEventStore.*` | `AVPE::NativeBiosEventStore::Store` | — |
 | CPU exception observation | CPU-thread scoped before/after register snapshots across actual EE/IOP exception routines, including early returns; no CPU semantics or handler execution inference | `thirdparty/pcsx2/pcsx2/AVPE/NativeExceptionObservation.*` | `AVPE::NativeExceptionObservation` | — |
 | AVP:E-specific HLE BIOS | Required firmware-service inventory, clean-room EE kernel/BIOS behavior, IOP/module services, and BIOS-free boot policy | target: a dedicated `HLE` submodule under `thirdparty/pcsx2/pcsx2/AVPE/`; narrow hooks at existing BIOS/IOP service owners | target: `AVPE::HLE` | target: HLE-BIOS RE contract |
-| Native options integration | AVP:E menu extension and game-facing bindings to host display/graphics settings | target: `thirdparty/pcsx2/pcsx2/AVPE/NativeOptions.*`; narrow settings interface in `thirdparty/pcsx2/pcsx2-avpe/` | target: `AVPE::NativeOptions` | target: native-options contract |
 | Diagnostic UI | RmlUi developer-only diagnostics and inspection surfaces | target: a `DebugUI` module under `thirdparty/pcsx2/pcsx2-avpe/` | target: `AVPE::DebugUI` | target: debug-UI contract |
 | Diagnostic pad injection | Bootstrap-only active-low DS2 injection | `thirdparty/pcsx2/pcsx2/SIO/Pad/PadDualshock2.cpp` | `GetButtons()` integration | [control-channel contract](re/control-channel.md) |
 | RE helpers | Ghidra extraction, caller discovery, static-data inspection, singleton inventory | `tools/ghidra_scripts/`, `tools/pthe_syms.txt` | individual tools | [decomp: input](../thirdparty/avpe-decomp/docs/notes/input.md) |
@@ -239,6 +240,9 @@ thirdparty/pcsx2/pcsx2/AVPE/   fork-side AVPE integration owner
 ├── SaveSlots.*               the saves of a profile, and the load list
 ├── LoadPace.*                loads at the PC's speed, and the sign at the start
 ├── ControlsPage.*            the keys on the Controls page
+├── SettingsPage.*            the PC Settings item and page
+├── PlayerSettings.*          what is chosen there
+├── MenuPage.*                what the two pages share
 ├── MissionPortraits.*         pictures of units for it, from the game's own model display
 ├── NativeWideView.*          the picture in a window wider than 4:3
 ├── InputLayout.*              keyboard and mouse, or controller
@@ -302,8 +306,8 @@ docs/issues/                   atomic work and investigation points
   standalone `thirdparty/pcsx2/pcsx2-avpe/` frontend. PCSX2's Qt application
   is a diagnostic/oracle frontend only and is absent from the product target.
 - Desktop options are presented by AVP:E's existing menu system through a
-  dedicated `NativeOptions` owner. It calls a narrow frontend interface whose
-  standalone implementation delegates to the existing PCSX2 graphics/display
+  dedicated owner, `SettingsPage`. It changes `PlayerSettings`, which the
+  standalone frontend's `Settings` listens to; that delegates to the existing PCSX2 graphics/display
   setting owners; the guest menu does not own host persistence policy.
 - Optional RmlUi diagnostics belong in a dedicated `DebugUI/` frontend module.
   They may inspect the same narrow interfaces but do not become the shipping

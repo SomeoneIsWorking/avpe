@@ -30,8 +30,8 @@ the Alien and Predator campaigns and the unseen screens. S025 resumes after.
 | S015 | Atomic PC-native save backend | verified | the game's own files in the folder `saves`, written whole and then renamed (`NativeSaveFolder`, `NativeSaveCalls`; plan 0029); profile creation, save, overwrite and load after a restart seen in the product (2026-12-23) |
 | S016 | Game save/load without a virtual PS2 memory card | verified | no card is plugged in; the game sees one that is always there, formatted and with room; create, save, overwrite, load and the save at a mission's end seen in the product (plan 0029); quick save and quick load on F5 and F9, seen in a first mission of each campaign, in a fight, from pause and after a restart; an autosave after every five minutes of game time, listed with the others in the game's Load Game menu (2026-12-24); a save halts the picture for 0.13 s; the game itself has no delete |
 | S017 | Existing memory-card progress imports into native saves | verified | `NativeSaveImport`: the card of an earlier version once, by itself; any other card image with `avpe import-saves` |
-| S018 | Desktop options integrated into AVP:E's own menus | missing | AVP:E exposes no project-owned graphics/display/resolution entries |
-| S019 | Graphics, display, and resolution settings apply and persist | blocked | blocked by S018; needs mode enumeration and rejected-choice refusal |
+| S018 | Desktop options integrated into AVP:E's own menus | verified | the game makes a PC Settings item in both of its options menus, the main menu's and the pause's, and opens its page; used by mouse, keyboard, pad buttons and stick (2026-12-24) |
+| S019 | Graphics, display, and resolution settings apply and persist | partial | full screen or window, drawing resolution, texture filtering, edge smoothing, vertical sync and autosaves apply at once; all but vertical sync, which was not changed, seen kept in the settings file, and over a restart; a saved choice that does not exist gives the default; the change of the window's size was not seen, for the hidden screen has no window manager; no choice of screen or display mode |
 | S020 | AVPE-owned host shell owns window and presentation | partial | standalone `avpe` links the core with no PCSX2 main window; surface lifecycle not fully verified (issue #3) |
 | S021 | AVP:E disc/file access boundary and asset namespace mapped | verified | `CZFile`/`CZRiffFile`/`CTbdFile` path grounded in `docs/codemap.md` |
 | S022 | User disc provisions a validated native asset store | verified | `avpe assets`; exact `SYSTEM.CNF`, `SLUS_201.47`, `TBD/TBF.TBF` anchors |
@@ -63,6 +63,7 @@ PS2 behaviour; issue 0022 lists it.
 | jumps and special | Triangle event, Square base, R1 special, L1 + R1 its second special | Space, Backspace, Q, E |
 | quick save and load | none | F5 and F9 |
 | autosaves | none | every five minutes of game time, the last three kept |
+| PC settings | none | an item in both options menus: full screen, drawing resolution, texture filtering, edge smoothing, vertical sync, autosaves |
 | Load Game list | four places, empty ones too | the saves there are, the newest first, with the quick save and autosaves |
 | camera | fixed heading and distance | wheel zooms, middle drag turns and tilts, middle click straightens |
 | pause | Start | Esc (when no order waits and the shop is closed) |
