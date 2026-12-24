@@ -46,6 +46,7 @@ ownership in [`codemap.md`](codemap.md).
 | S032 | A player starts one program, chooses the disc in a window and plays | partial | from an empty data folder the setup screen takes the disc by its content and the game starts; the second start goes straight in; a wrong file is refused by name and a disc that moved is asked for again; no BIOS is asked for or needed (S027); the Linux package is made by `tools/package_appimage.py` and tried from the setup screen to all three campaigns, and unpacked as RecompLauncher starts it; published as v0.1.0 (S030); the desktop's own file picker, macOS and Windows not tried |
 | S033 | The port on Windows and the Mac | partial | the Windows package is made with clang-cl from Linux (`tools/package_windows.py`); under Wine, from an empty data folder and as a user with a Polish letter in the name: setup window, films, new profile, the first mission of each campaign and a saved battle of Marine 2 at 60 with mouse and keyboard, sound, F5, F9, save, load, PC Settings, window sizes, quit, with Vulkan, Direct3D 12 and Direct3D 11; no controller tried; on a hosted Windows computer without the game: core tests, setup window, the console ROM with Direct3D 11 (`windows-check.yml`); not yet played on a Windows PC; only Linux x86-64 is released; plan 0039: Windows first, tried under Wine, then the Mac, native: the core lacks arm64 recompilers for its CPUs, plan 0041 takes over an open one |
 | S034 | 60 frames a second at the speed of the device's processor, the rules as before | verified | on by default, 30 in PC Settings; plans 0038, 0042: fights, walking, healing and landings as at 30, a fight of 130 units at 60, true speed on a PC too slow for it, films and their sound |
+| S035 | The 3D world looks better than on the PS2, and as on the PS2 for who wants that | partial | finer textures made from the disc's own, soft shade, shadows, glow, relief, mist without hard lines, filtering and edge smoothing, each a row in PC Settings and one row for the PS2's look; seen in ten missions of all three factions; the big fight at 60 on the Ally with all on (plan 0044); light and mist need Vulkan |
 
 ## Comparison baseline
 
@@ -66,7 +67,8 @@ PS2 behaviour; issue 0022 lists it.
 | jumps and special | Triangle event, Square base, R1 special, L1 + R1 its second special | Space, Backspace, Q, E |
 | quick save and load | none | F5 and F9 |
 | autosaves | none | every five minutes of game time, the last three kept |
-| PC settings | none | an item in both options menus: full screen, drawing resolution, texture filtering, edge smoothing, vertical sync, autosaves |
+| PC settings | none | an item in both options menus: full screen, drawing resolution, look of the world, finer textures, light and shade, soft mist, texture filtering, edge smoothing, vertical sync, frames a second, autosaves |
+| look of the 3D world | textures of 256 pixels at most, one light a corner, round shadows, mist in flat sheets | four times finer textures, soft shade and shadows, glow around lava and shots, relief, mist that fades where it meets the ground; "As on the PS2" in PC Settings (plan 0044) |
 | Load Game list | four places, empty ones too | the saves there are, the newest first, with the quick save and autosaves |
 | camera | fixed heading and distance | wheel zooms, middle drag turns and tilts, middle click straightens |
 | pause | Start | Esc (when no order waits and the shop is closed) |

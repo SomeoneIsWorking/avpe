@@ -18,6 +18,9 @@ PROGRAM = "AVPE.exe"
 SHADERC = "shaderc_shared.dll"
 FIRMWARE = "resources/firmware/OpenPS2BIOS.bin"
 FIRMWARE_LICENCE = "resources/firmware/LICENSE"
+# What makes the finer textures; its licence goes with it.
+PICTURE_NETWORK = "resources/avpe/picture-network.dat"
+PICTURE_NETWORK_LICENCE = "resources/avpe/picture-network.LICENSE"
 # What Windows 10 and later bring. Anything else a program asks for would be missing on a player's computer.
 SYSTEM_DLLS = frozenset(
     f"{name}.dll" for name in (
@@ -57,7 +60,8 @@ def check(folder: Path) -> None:
     problems = [
         f"missing {name}"
         for name in (PROGRAM, SHADERC, LAUNCHER_MANIFEST, "resources/GameIndex.yaml", "resources/fonts/Roboto-Regular.ttf",
-                     "resources/shaders/dx11/tfx.fx", "licences/PCSX2-GPLv3.txt", FIRMWARE_LICENCE)
+                     "resources/shaders/dx11/tfx.fx", "licences/PCSX2-GPLv3.txt", FIRMWARE_LICENCE,
+                     PICTURE_NETWORK, PICTURE_NETWORK_LICENCE)
         if not (folder / name).is_file()
     ]
     problems += unwanted_files(folder, FIRMWARE)

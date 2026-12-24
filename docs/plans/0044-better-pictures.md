@@ -41,5 +41,32 @@ glow, then everything flat.
   held to the original's colours, so a texture never changes its tone: all coarse differences and half of the fine ones are put back. Tiles are
   made with what lies across their edge, colour is spread under clear parts, the smaller levels keep a leaf's cover. Kept as BC7 beside the
   settings, so a texture is made once. Until it is ready the game's own is shown.
-- **Light and mist** read the depth picture inside the core's Vulkan drawing, and are one pass each, not one per draw.
+- **Light and mist** read the depth picture inside the core's Vulkan drawing. Shade, shadows and glow are passes over the whole picture;
+  relief and the mist's fade are worked out in the draws themselves.
 - **The PS2's look** is one row in PC Settings that sets all the others aside and keeps what they were.
+
+## Built
+
+- **Textures.** Four times the size each way. The network draws what has lines and edges. On ground and rock, known by a roughness that is even
+  all over the texture, it made brush strokes, so there the texture is enlarged smoothly and gets specks of the finer sizes. A pixel stays
+  within the range of the game's texels beside it, else thin lines shine. The rule must read the texture alone: the game draws the same one
+  whole and as a blended layer.
+- **The network walks down the picture row by row through all its layers at once.** Layer after layer it streamed 21 MB each from memory: on
+  the Ally one thread took 13 s a texture and the game fell to 45 to 50 frames. Now it takes about 3.5 s and 60 holds. One thread, two from 24
+  processor threads up; it begins when no new texture was asked for in three seconds.
+- **Light.** The shade is put on once, after the last solid thing and before the first mist. Shadows fall one way in all missions.
+  Glow falls only on what lies around the bright thing. Relief is weak on purpose: at twice the strength leaves and gravel got shiny threads.
+- **Cloaked units** cast no shade or shadow: they are drawn after it. While a unit cloaks, its round shadow fades; any strength up to 50
+  counts as one, else the shade came before the units and was gone for all of them.
+- **Mist** fades over 0.7 m in front of what it meets, thick sheets such as lava over less. It floats 0.8 m and more above flat ground, so
+  it is as dense there as before.
+- **PC Settings** has a row for each and "Look of the world", which sets them all aside.
+
+## Measured
+
+Being measured alone on the Ally; replays of the big fight at 1080p so far: 2.5 to 3.4 ms of graphics card before, 7 to 9 ms with all on.
+
+## Left
+
+- Light and mist work with Vulkan, which is what the program uses; elsewhere the choices do nothing.
+- Cutscenes and the menus' backdrops get only the filtering and smoothing, and finer textures where the backdrop is in perspective.

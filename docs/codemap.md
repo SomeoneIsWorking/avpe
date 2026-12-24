@@ -110,8 +110,11 @@ in [`project-state.md`](project-state.md), and atomic work is in
 | Controls page | The keys in place of the PS2 pad's picture and layouts in Options, Controls, and choosing others by mouse or arrows | `thirdparty/pcsx2/pcsx2/AVPE/ControlsPage.*`; hooks in `NativeEeExecutionHooks`, `NativeMenuInput`, `HostInputRouter` and `HostPointerInput` | `AVPE::ControlsPage::{Step,Replaces,Point,Press,Key,Render}` | [gaps](issues/0023-gaps-against-the-xbox-pc-port.md) |
 | Controls page for a controller | What each button of the controller in use does in the layout with the focus, in place of the PS2 pad's picture; read from the menu's own text | `thirdparty/pcsx2/pcsx2/AVPE/PadControlsPage.*`; hooks in `NativeEeExecutionHooks` | `AVPE::PadControlsPage::{Read,Step,Replaces,Render}` | [plan 0043](plans/0043-sharp-menus-and-faction-frames.md), [decomp: menus](../thirdparty/avpe-decomp/docs/notes/menus.md) |
 | Key bindings | Which key does what in a mission, its default, name and saved form; the bar, hints, tutorials and Controls page all name keys from here | `thirdparty/pcsx2/pcsx2/AVPE/KeyBindings.*`; saved by `pcsx2-avpe/Settings` in `[AVPE/Keys]` | `AVPE::KeyBindings::{ActionOf,KeyOf,LabelOf,Bind,Reset}` | [gaps](issues/0023-gaps-against-the-xbox-pc-port.md) |
-| Settings page | The PC Settings item in both of the game's options menus, and the page it opens: full screen, resolution, filtering, smoothing, vertical sync, autosaves | `thirdparty/pcsx2/pcsx2/AVPE/SettingsPage.*`; hooks in `NativeEeExecutionHooks`, `HostPointerInput`; drawn by `GSRenderer`; what it shares with the Controls page in `MenuPage.*` | `AVPE::SettingsPage::{Step,Input,Press,Render}` | — |
+| Settings page | The PC Settings item in both of the game's options menus, and the page it opens: full screen, resolution, the look of the world and its parts, vertical sync, frames a second, autosaves | `thirdparty/pcsx2/pcsx2/AVPE/SettingsPage.*`; hooks in `NativeEeExecutionHooks`, `HostPointerInput`; drawn by `GSRenderer`; what it shares with the Controls page in `MenuPage.*` | `AVPE::SettingsPage::{Step,Input,Press,Render}` | — |
 | Player settings | The choices on that page, their names and defaults; applied and saved by `pcsx2-avpe/Settings` | `thirdparty/pcsx2/pcsx2/AVPE/PlayerSettings.*` | `AVPE::PlayerSettings::{ValueOf,Choose,OnChange}` | — |
+| Finer textures | Which of the game's textures get a finer one, the threads that make them, the files they are kept in, and putting them in the core's texture cache | `thirdparty/pcsx2/pcsx2/AVPE/WorldTextures.*`, `WorldTextureCache.*`; asked by `GSTextureCache` | `AVPE::WorldTextures::{Ask,Find,TakeFinished}` | [plan 0044](plans/0044-better-pictures.md) |
+| Making a texture | From the game's pixels to four times the size with all levels in BC7: the network where there are lines, smooth with specks on ground and rock, leaves with their cover | `thirdparty/pcsx2/pcsx2/AVPE/TextureMaker.*`, `PictureNetwork.*` (the small network on the processor), `BlockCompression.*`; the network's file by `tools/export_picture_network.py` | `AVPE::TextureMaker::Make` | [plan 0044](plans/0044-better-pictures.md) |
+| Light and mist | Soft shade, shadows, glow, relief and mist that fades: where in a frame each comes, and how strong; the camera from the game's memory | `thirdparty/pcsx2/pcsx2/AVPE/WorldLight.*`, `WorldLightDraws.*` (what the core draws), `WorldCamera.*`, `WorldPasses.h`; `GSDeviceVKWorld.cpp`, `world.glsl`, `tfx.glsl` (Vulkan) | `AVPE::WorldLight::Before` | [plan 0044](plans/0044-better-pictures.md) |
 | Save slots | A profile's saves: the game's four, the quick save and three autosaves; which one a new save takes, their titles, and what the Load Game list shows | `thirdparty/pcsx2/pcsx2/AVPE/SaveSlots.*`, called by `NativeEeExecutionHooks` | `AVPE::SaveSlots::{In,ForAutosave,Count,NextRow}` | — |
 | Quick save | F5, F9 and autosaves: the game's own save and load, where and when they are allowed, their messages, and the briefing skipped after a load | `thirdparty/pcsx2/pcsx2/AVPE/QuickSave.*`; keys from `HostInputRouter`, ticked by `HostWindow` | `AVPE::QuickSave::{Save,Load,Tick,Render}` | [gaps](issues/0023-gaps-against-the-xbox-pc-port.md) |
 | Input layout | Whether the player uses keyboard and mouse or a controller now, by the last device touched | `thirdparty/pcsx2/pcsx2/AVPE/InputLayout.*` | `AVPE::InputLayout` | [plan 0027](plans/0027-a-pc-rts-hud.md) |
@@ -270,6 +273,14 @@ thirdparty/pcsx2/pcsx2/AVPE/   fork-side AVPE integration owner
 ├── PadControlsPage.*         the controller's buttons there
 ├── SettingsPage.*            the PC Settings item and page
 ├── PlayerSettings.*          what is chosen there
+├── WorldTextures.*           finer textures of the 3D world, made once and kept
+├── WorldTextureCache.*       puts them in the core's texture cache
+├── TextureMaker.*            makes one from the game's
+├── PictureNetwork.*          the small network it uses
+├── BlockCompression.*        BC7
+├── WorldLight.*              shade, shadows, glow and mist of a frame
+├── WorldLightDraws.*         tells it what the core draws
+├── WorldCamera.*             the mission's camera
 ├── MenuPage.*                what the two pages share
 ├── SvgArt.*                  the port's own SVG drawings as textures
 ├── MenuPanels.*              the game's menu panels, drawn sharp
