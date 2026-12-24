@@ -84,5 +84,6 @@ The big fight, 18 marines against a hive, 130 units, drawn:
 | Ally, all threads on one core, 60 | 16.7, 16.7 ms | 47 to 55 % | |
 | the same with about half of that core taken away | 50.0 ms, 20 frames and turns, at the game's true speed | | |
 
-The sound of the films at the start is the same at 30 and 60, without gaps. Predator 5 to 7 and all Alien missions were
-started, saved, loaded and ended at 60, before the PS2's clock went (issue 0040); so was the run with all threads on one core.
+The sound of the films at the start is the same at 30 and 60, without gaps. All 21 missions were
+started, played for 20 seconds, saved, loaded and ended at 60 and the processor's speed, each campaign in one session, with e988194's
+package, without a wrong picture (issue 0040); so was the run with all threads on one core.
