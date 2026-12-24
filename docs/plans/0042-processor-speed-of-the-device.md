@@ -29,5 +29,13 @@ What else needed the old clock:
 - [x] The start took 18 seconds: `GForceDelay` holds the console's first picture for five seconds in such a loop. It is not waited for
   any more, and the start went from 2.4 to 1.6 seconds.
 - [x] Finish polls of the DMA, the GS and the second processor need nothing: the core skips such loops itself.
+- [x] Missions drew coloured triangles or nothing at all, in most runs from Marine 4's start or quick load on, and in every mission
+  after it. Not the clock: with the PS2's own it is the same. The ground's batches are unpacked with gaps (`STCYCL` 9, 7) and end
+  that in their last words, which `EndLayer` writes `GateTexture` over when the next batch needs a picture that is not in the GS. A
+  model that followed was unpacked with gaps too, over what the VU was sending, and points went to the GS as settings. The gate now
+  ends the gaps itself (`AVPE::TextureGate`). A log line tells of it: "GS packet size exceeded VU memory size".
+- [x] `EndFrame` starts the transfer of a frame's drawing list and returns. On the PS2 it was done long before the game wrote or
+  freed what the list refers to; now the game was there at once. `EndFrame` now ends in the game's own `sceGsSyncPath`. A frame
+  takes no longer for it: the game waited for the same transfer before the next one.
 
 The control tests keep the PS2's time.

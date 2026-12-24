@@ -1,6 +1,6 @@
 [project]
 name = "avpe"
-version = "0.1.0"
+version = "0.2.0"
 description = "Aliens Versus Predator: Extinction (PS2) -> PC via a RE-driven PCSX2 C++ mod"
 requires-python = ">=3.11"
 dependencies = []

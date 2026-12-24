@@ -46,7 +46,7 @@ in [`project-state.md`](project-state.md), and atomic work is in
 | Saves folder | The game's save files in a folder of the user's data: read whole, written beside and renamed on close; refuses names that lead out | `thirdparty/pcsx2/pcsx2/AVPE/NativeSaveFolder.*` | `AVPE::NativeSaveFolder` | — |
 | Memory card library | Answers the game's eleven `sceMc*` calls from the saves folder, each done at once; takes the three-second wait out of the messages | `thirdparty/pcsx2/pcsx2/AVPE/NativeSaveCalls.*`, called by `NativeEeExecutionHooks.*` | `AVPE::NativeSaveCalls::{Use,Install,Answer}` | — |
 | Profile name | Types a new profile's name on the game's "Create Profile" screen: edits the guest's name buffer and has the menu redraw its text | `thirdparty/pcsx2/pcsx2/AVPE/NativeProfileName.*` | `AVPE::NativeProfileName::{Type,Step,Tick}` | [issue 0026](issues/0026-the-profile-name-cannot-be-typed.md) |
-| Save searches | The compressor's search for repeats and the search for object identities, with the game's own results | `thirdparty/pcsx2/pcsx2/AVPE/NativeSaveSearch.*` | `AVPE::NativeSaveSearch::{Answer,FindRun}` | — |
+| Save searches | The compressor's search for repeats, the search for object identities and the search for an object, with the game's own results | `thirdparty/pcsx2/pcsx2/AVPE/NativeSaveSearch.*` | `AVPE::NativeSaveSearch::{Answer,FindRun,IsInTree}` | — |
 | Clock | The PC's local time for the date on a save | `thirdparty/pcsx2/pcsx2/AVPE/NativeClock.*` | `AVPE::NativeClock::Answer` | — |
 | Native profile contract | Validated live `CProfile` object/payload capture | `thirdparty/pcsx2/pcsx2/AVPE/NativeProfileContract.*` | `AVPE::NativeProfileContract::CaptureCurrent` | — |
 | User data folder | Where saves, settings and the kept choices live on each system and under RecompLauncher | `thirdparty/pcsx2/pcsx2/AVPE/PlayerDataFolder.*` | `AVPE::PlayerDataFolder::Find` | — |
@@ -99,6 +99,8 @@ in [`project-state.md`](project-state.md), and atomic work is in
 | Frame pace | 60 frames a second with the rules at 30 turns: which objects have their turn, the clock they see, and fewer frames on a slow PC | `thirdparty/pcsx2/pcsx2/AVPE/FramePace.*`, called by `NativeEeExecutionHooks.*` | `AVPE::FramePace::{BeginFrame,IsTurn,TimeToReach}` | [plan 0038](plans/0038-sixty-frames.md) |
 | Drawn places | Draws what the rules moved on its way between two turns, and gives them their own places back | `thirdparty/pcsx2/pcsx2/AVPE/DrawnPlaces.*`, called by `NativeEeExecutionHooks.*` | `AVPE::DrawnPlaces::{Move,Draw,Forget}` | [plan 0038](plans/0038-sixty-frames.md) |
 | Guest clock | What the game's code costs on the PS2's clock: next to nothing in the player's program | `thirdparty/pcsx2/pcsx2/AVPE/GuestClock.h`, read by the EE recompiler | `AVPE::GuestClock` | [plan 0042](plans/0042-processor-speed-of-the-device.md) |
+| Texture gate | The wait for a picture between two batches ends the ground's unpacking with gaps, which it is written over | `thirdparty/pcsx2/pcsx2/AVPE/TextureGate.*`, called by `NativeEeExecutionHooks.*` | `AVPE::TextureGate::Install` | [plan 0042](plans/0042-processor-speed-of-the-device.md) |
+| Draw list wait | `EndFrame` ends in the game's own wait for its transfers, so that the drawing never reads memory the game has gone on to change or free | `thirdparty/pcsx2/pcsx2/AVPE/DrawListWait.*`, called by `NativeEeExecutionHooks.*` | `AVPE::DrawListWait::{Install,IsWaitLoop}` | [plan 0042](plans/0042-processor-speed-of-the-device.md) |
 | Controls page | The keys in place of the PS2 pad's picture and layouts in Options, Controls, and choosing others by mouse or arrows | `thirdparty/pcsx2/pcsx2/AVPE/ControlsPage.*`; hooks in `NativeEeExecutionHooks`, `NativeMenuInput`, `HostInputRouter` and `HostPointerInput` | `AVPE::ControlsPage::{Step,Replaces,Point,Press,Key,Render}` | [gaps](issues/0023-gaps-against-the-xbox-pc-port.md) |
 | Key bindings | Which key does what in a mission, its default, name and saved form; the bar, hints, tutorials and Controls page all name keys from here | `thirdparty/pcsx2/pcsx2/AVPE/KeyBindings.*`; saved by `pcsx2-avpe/Settings` in `[AVPE/Keys]` | `AVPE::KeyBindings::{ActionOf,KeyOf,LabelOf,Bind,Reset}` | [gaps](issues/0023-gaps-against-the-xbox-pc-port.md) |
 | Settings page | The PC Settings item in both of the game's options menus, and the page it opens: full screen, resolution, filtering, smoothing, vertical sync, autosaves | `thirdparty/pcsx2/pcsx2/AVPE/SettingsPage.*`; hooks in `NativeEeExecutionHooks`, `HostPointerInput`; drawn by `GSRenderer`; what it shares with the Controls page in `MenuPage.*` | `AVPE::SettingsPage::{Step,Input,Press,Render}` | — |
@@ -254,6 +256,8 @@ thirdparty/pcsx2/pcsx2/AVPE/   fork-side AVPE integration owner
 ├── FramePace.*               60 frames a second, the rules at 30 turns
 ├── DrawnPlaces.*             what moved, drawn between two turns
 ├── GuestClock.h              the game's code at the device's speed
+├── DrawListWait.*            a frame's drawing is taken to its end before the game goes on
+├── TextureGate.*             a picture's wait no longer leaves the unpacking with gaps on
 ├── ControlsPage.*            the keys on the Controls page
 ├── SettingsPage.*            the PC Settings item and page
 ├── PlayerSettings.*          what is chosen there
