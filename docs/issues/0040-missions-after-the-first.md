@@ -22,7 +22,9 @@ The game's own means, no change of the program: in the profile's record (`BASLUS
 
 - **Marine 1 to 7:** all good; every unit and good has a portrait, a name and a price; the special orders that a unit has are shown.
   After the seventh, Next Level is grey and Replay has the focus.
-- **Predator 1 to 3:** all good; each leads to the next. Predator 4: the mission, the shop, the save and the load are good.
+- **Predator 1 to 7:** the mission, the shop, a landing, the save and the load are good; each leads to the next.
+- **Alien 1 to 7:** the mission, the bar, the save and the load are good, the upgrades where there are any; each leads to the next. The
+  black ground around the start of Alien 1 is only unexplored; the yellow box in the map's corner marks a place, not the camera.
 
 ## Found
 
@@ -31,7 +33,11 @@ The game's own means, no change of the program: in the profile's record (`BASLUS
 
 ## Left
 
-- [ ] Predator 5 to 7, Alien 1 to 7, and each Predator and Alien unit alone with its special orders used.
-- [ ] Alien 1: older pictures were black with a pinkish wedge at the lower edge while the camera's box on the minimap stood in the map's
-  corner. Is that only unexplored ground?
+- [ ] Each Predator and Alien unit alone with its special orders used.
+- [ ] The picture behind the Aliens' result screen leaves the sides of a wide window black; the other two factions' fill it.
+- [ ] The Aliens' eggs are hard to make out in the bar's tiles.
+- [ ] What players of another port of the game (`github.com/Adolini1715/AVP-Extinction-Port`, issues 3 and 5) ran into, to try in ours:
+  ordering for more than the money allows; units sent by a right click on the minimap; the Aliens' gather order with a second place
+  to bring hosts to; hatching eggs without making Praetorian ones; the Alien ambush south of the start in Predator 1 every time; slow
+  scrolling at the window's edge.
 - [ ] Whether a film plays when a campaign is finished without the cheats.

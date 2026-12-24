@@ -8,7 +8,7 @@ ownership in [`codemap.md`](codemap.md).
 `verified` — observed working. `partial` — named subset works, gap named.
 `blocked` — named item prevents completion. `missing` — absent.
 
-**Current focus:** the game at 60 frames a second (plan 0038); then S033, Windows; then S031, the later missions and the tutorials with a controller.
+**Current focus:** S033, Windows (plan 0039); then S031, the later missions and the tutorials with a controller.
 
 | id | capability | state | evidence or gap |
 |---|---|---|---|
@@ -45,6 +45,7 @@ ownership in [`codemap.md`](codemap.md).
 | S031 | Every game screen behaves as a PC game, not the PS2 game | partial | issue 0023 lists the gaps in the player's order, issue 0022 each UI class: missions have a PC RTS bar with unit portraits and a theme for each faction, Marines and Predators order reinforcements and Aliens upgrades in it (plan 0027); the picture fills a wide window (issue 0025); missions after the first of the Alien and Predator campaigns, but for Alien 3's upgrades, and many screens are unseen under the port |
 | S032 | A player starts one program, chooses the disc in a window and plays | partial | from an empty data folder the setup screen takes the disc by its content and the game starts; the second start goes straight in; a wrong file is refused by name and a disc that moved is asked for again; no BIOS is asked for or needed (S027); the Linux package is made by `tools/package_appimage.py` and tried from the setup screen to all three campaigns, and unpacked as RecompLauncher starts it; published as v0.1.0 (S030); the desktop's own file picker, macOS and Windows not tried |
 | S033 | The port on Windows and the Mac | missing | only Linux x86-64 is packaged; plan 0039: Windows first, tried under Wine, then the Mac, native: the core lacks arm64 recompilers for its CPUs, plan 0041 takes over an open one |
+| S034 | 60 frames a second at the speed of the device's processor, the rules as before | verified | on by default, 30 in PC Settings; plans 0038, 0042: fights, walking, healing and landings as at 30, a fight of 130 units at 60, true speed on a PC too slow for it, films and their sound |
 
 ## Comparison baseline
 
@@ -74,5 +75,6 @@ PS2 behaviour; issue 0022 lists it.
 | mission intro | ✕ skips | Enter, Esc or a click skips |
 | right click | moves the selection (Circle runs the context action) | the context action, as Circle: attack an enemy, move on ground; with Shift held, a route |
 | unit status panel | the unit under the pointer only | the unit under the pointer, else the first selected unit |
+| frames | 30 a second, 20 and 15 when busy | 60, with the rules' 30 turns between them; the PS2's processor sets no limit (plans 0038, 0042) |
 | loading | optical reads | the files of the disc image read directly (S024), and no speed limit while loading (issue 0034, 0036) |
 
