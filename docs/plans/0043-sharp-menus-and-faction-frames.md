@@ -24,14 +24,23 @@ clears a layer to no colour part over 0x7F, so the portraits' ground is no light
 
 ## 2. Menu panels
 
-The game's menu boxes keep their place, size and shape and are drawn from SVG in the faction's colour (blue at the main menu), chosen,
-plain and barred. Lists, the load and profile windows, sliders and question boxes too. The game's own box is hidden only where ours is drawn.
+The game's menu panels keep their place, size, shape and colour: its own meshes say all of it, so each faction's menu, the chosen and
+the barred item come by themselves. Lists, the load and profile windows, the Bestiary and question boxes too.
+
+Built: `MenuPanels` knows the panels by their materials. The ground stays the game's, darker and less clear, so the icons on it are
+still seen; the frame's line is hidden and drawn anew from the outline of its triangles (`PanelShape`), with light on the ground.
+Corners made of a few straight parts become round again. A mesh with animation frames is
+blended as the game does it: a volume slider's mark is one. The Controls and PC Settings pages use the same boxes.
 
 ## 3. Sharp text
 
-The game's letters are small pictures. Their outlines are traced once from the player's own disc and drawn at the window's resolution, so
+The game's letters are small pictures. Their outlines are traced from the player's own disc and drawn at the window's resolution, so
 the look stays and no font is shipped. All fonts: menus, briefings, in-mission messages, the Bestiary. Colour, fade and place stay the
-game's. A letter that cannot be traced well keeps the game's picture. The logos are pictures and stay.
+game's. The logos are pictures and stay.
+
+Built: `SharpText` takes the letters out of the game's packets, `GlyphTrace` draws each once for a window's size. A letter's edge is
+the line where its coverage, enlarged as a smooth surface, passes 0.54; the ink's colour is a line fitted from top to foot, the shadow
+is enlarged softly. The coloured signs among the letters are only enlarged smoothly.
 
 ## Shown by
 
