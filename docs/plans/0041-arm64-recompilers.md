@@ -190,7 +190,11 @@ The fight, by Metal at three times the PS2's resolution, without light and mist 
 
 - **By the PS2's clock the Mac gives the same memory as x86**, 60 of 60 marks, where x86 is built with the same rule for blocks (see below).
 - **At the game's speed it holds 60 frames a second through the fight.** Late frames: 42 at the start, 5 at a load (1260), single ones at 480, 540,
-  600, 1080 and 3060, and 13 by frame 2160, the longest 232 ms, **not explained**; the two runs of `renderers` by Metal have none there. The processor's threads together are busy for 0.7 to 1.4 s a second.
+  600, 1080 and 3060, and 13 by frame 2160, the longest 232 ms. The processor's threads together are busy for 0.7 to 1.4 s a second.
+- The 13 late frames: in that second the program did its usual work (5.05 thousand million instructions, 0.6 s busy; the seconds beside it 4.7),
+  but 1.7 s went by and an instruction took 40 % more cycles. The two unthrottled runs by Metal have no late frame there. So something outside
+  held it up; **what, that log does not say**. Since then each late frame in the log says how long the program worked, waited for a processor
+  and read from the disk; what is left it slept.
 - As fast as it goes: 3900 frames in 29.9 s, 100 to 150 a second in the fight, the longest of most stretches 12 to 24 ms.
 - Memory at most: 768 MB at the game's speed, 775 MB as fast as it goes, 677 MB by the PS2's clock in software. Before each frame's work was handed
   over it was 1.2, 1.9 and 2.9 GB. Heat 0 throughout.

@@ -56,9 +56,18 @@ Native on Apple silicon, no x86-64 package under Rosetta (the user, 2026-12-24).
 revision (`pcsx2/arm64/` holds the VIF one and helpers), so they come first: plan 0041. The mac-rc session has the hardware.
 
 The package: `tools/package_macos.py`, on a Mac. PCSX2's own library pins and bundle, macOS 11 as the oldest system, Metal, the
-player's data in `~/Library/Application Support/AVPE`. It is signed without a developer's name, so a player opens it the first time
-by System Settings > Privacy & Security > Open Anyway. A hosted Mac makes it and starts it without the game:
-`gh workflow run arm64-check.yml --ref arm64 -f part=app` (`packaging/macos/check.sh`).
+player's data in `~/Library/Application Support/AVPE`. A hosted Mac makes it and starts it without the game, from an empty home,
+through MoltenVK and by Metal with MoltenVK taken out: `gh workflow run arm64-check.yml --ref arm64 -f part=app` (`packaging/macos/check.sh`).
+It is always `AVPE-macos-arm64.zip`, with `AVPE.app` in it; the release takes it by `--mac` (`tools/release.py`), and RecompLauncher's file then has to
+name `AVPE.app`. The licences lie in the app, MoltenVK's among them. It does not update itself: a player puts the new app over the old one,
+and the data is elsewhere.
+
+**The first start.** The app is signed without a developer's name and not checked by Apple, so Gatekeeper refuses it when it comes from the web:
+`spctl` says "rejected" on hosted Macs with macOS 15.8.3 and 26.7.3 (part `first-start`, `packaging/macos/first_start.sh`). What a player does, by
+[Apple's page](https://support.apple.com/en-us/102445): open the app once and dismiss the message; System Settings > Privacy & Security, down to
+Security, "Open Anyway"; then "Open" when it asks again. From then on it opens as any app. Opening it by Control-click
+[does not help since macOS 15](https://developer.apple.com/news/?id=saqachfa). Only a paid developer's account, with which Apple checks each package,
+takes this away.
 
 The game on a Mac: `packaging/macos/job.sh`, for the queue that the Mac's own session keeps (one job at a time, shut off from the rest of
 the machine). It runs the core's `GameRun` test out of the same app, so there is no window and no sound: `marine`, `fight`, `save` or `renderers`, by the steps
