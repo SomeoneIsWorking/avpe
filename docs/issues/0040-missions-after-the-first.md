@@ -52,6 +52,8 @@ The game's own means, no change of the program: in the profile's record (`BASLUS
 - [x] Missions 4 to 7 of each faction with the units sent across the map, seen up to the fights and the failed screen.
   - Eggs, sentry guns and machines that are set up showed Move, Patrol, Follow and Waypoints. The bar now leaves out what none of the
     selected units can follow, by the unit's own mover and weapon (`MissionHudLayout::Offers`).
+  - Eggs keep Attack and the stances: told not to attack they stay shut, and Attack on an enemy in reach makes them hatch and take it.
+    A sentry gun keeps Attack, the stances and Stop. Hive nodes and set-up Processors cannot be selected in the game at all.
   - The see-through shell with a picture of a boat in Alien 7 is a radio dish on its tower, a `GDecor`, while the game fades it in
     out of the fog of war. It looks the same with "Look of the world" as on the PS2.
 - [x] F9 at "Press Enter to Continue" of a lost mission did nothing; it loads there now (`QuickSave::LoadsFrom`). The game unlocks the
