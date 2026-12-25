@@ -128,18 +128,18 @@ case $job in
     fight)
         play exact-fight exact-fight 120 || failed=1
         play fight fight 120 "${program_as_played[@]}" AVPE_TEST_SPEED=1 || failed=1
-        play fight-metal fight 120 "${program_as_played[@]}" AVPE_TEST_SPEED=1 AVPE_TEST_LOOK=0 AVPE_TEST_RENDERER=metal || failed=1
+        play fight-metal fight 120 "${program_as_played[@]}" AVPE_TEST_SPEED=1 AVPE_TEST_LOOK= AVPE_TEST_RENDERER=metal || failed=1
         ;;
     finished)
         play finished finished 120 "${program_as_played[@]}" AVPE_TEST_SPEED=1 AVPE_TEST_PLAYER=1 || failed=1
-        play finished-metal finished 120 "${program_as_played[@]}" AVPE_TEST_SPEED=1 AVPE_TEST_PLAYER=1 AVPE_TEST_LOOK=0 AVPE_TEST_RENDERER=metal || failed=1
+        play finished-metal finished 120 "${program_as_played[@]}" AVPE_TEST_SPEED=1 AVPE_TEST_PLAYER=1 AVPE_TEST_LOOK= AVPE_TEST_RENDERER=metal || failed=1
         ;;
     # The same fight as fast as it goes, by Metal, by MoltenVK, and by MoltenVK with light and soft mist, in turns, so that a warm Mac
     # tells on all.
     renderers)
         for turn in 1 2; do
-            play "metal-$turn" fight 120 "${program_as_played[@]}" AVPE_TEST_LOOK=0 AVPE_TEST_RENDERER=metal || failed=1
-            play "vulkan-$turn" fight 120 "${program_as_played[@]}" AVPE_TEST_LOOK=0 AVPE_TEST_RENDERER=vulkan || failed=1
+            play "metal-$turn" fight 120 "${program_as_played[@]}" AVPE_TEST_LOOK= AVPE_TEST_RENDERER=metal || failed=1
+            play "vulkan-$turn" fight 120 "${program_as_played[@]}" AVPE_TEST_LOOK= AVPE_TEST_RENDERER=vulkan || failed=1
             play "look-$turn" fight 120 "${program_as_played[@]}" AVPE_TEST_RENDERER=vulkan || failed=1
         done
         ;;

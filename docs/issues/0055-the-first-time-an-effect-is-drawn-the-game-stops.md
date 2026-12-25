@@ -50,7 +50,7 @@ for 2 more, Predators for 11, Aliens for 6; 12 of them differ, and 11 of the 21 
 nothing new. They are on the list now, 161 in all, which makes 252 programs. The 228
 of before took 1.9 to 3.3 s of one thread of low priority at the start; the 252 took 20 s in the one run they had, with three other games at work
 on the Ally, and Marine 1 then waited for none. The program took 0.80 to 0.85 GB in these sessions. Most of each map was still dark, so later parts of a mission can
-ask for a few more; each is waited for once, as before.
+ask for a few more; each is waited for once, as before. Two more tours of all 21, with walks and fights, found 3: 164.
 
 **Other filters:** changed from 16x to 8x in the menu, the list was built anew, and Marine 1 then asked for the same 2 as with 16x; so it did with the filter
 off from the start, for which 440 programs are built in 3.5 s. In the menu itself, right after the change, 6 were waited for.

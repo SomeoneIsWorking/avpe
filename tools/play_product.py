@@ -31,6 +31,10 @@ float stereo, 48 kHz.
 With --pad the product also has a controller that nothing else on the machine sees (virtual_pad.c).
 Its buttons are south, east, west, north, back, start, l3, r3, lb, rb, up, down, left and right; joined
 with + they are pressed together. The left stick runs from -1 to 1.
+
+The system's file window never opens: the product draws its own, and has no bus to ask by. With --portal ANSWER it asks a
+stand-in instead, on a bus of its own (stand_in_portal.py: a file, dismiss, refuse or none); what it was asked is in
+`<run folder>/portal.log`.
 """
 
 from __future__ import annotations
@@ -54,8 +58,8 @@ from avpe.pcsx2_config import ini_path, load_ini, save_ini
 
 SILENT = {"SDL_AUDIODRIVER": "dummy", "PULSE_SERVER": "/nonexistent", "PIPEWIRE_REMOTE": "/nonexistent",
           "ALSA_CONFIG_PATH": "/dev/null"}
-# The desktop's file picker, asked over the session's bus, would open on the user's own screen.
-HIDDEN = {"DBUS_SESSION_BUS_ADDRESS": "disabled:"}
+# The desktop's file window, asked for over the session's bus, would open on the user's own screen.
+HIDDEN = {"DBUS_SESSION_BUS_ADDRESS": "disabled:", "AVPE_OWN_FILE_WINDOW": "1"}
 # The user's own controllers must not play along; the id is virtual_pad.c's.
 VIRTUAL_PAD_ID = "0x1209/0x4156"
 ONLY_VIRTUAL_PAD = {"SDL_GAMECONTROLLER_IGNORE_DEVICES_EXCEPT": VIRTUAL_PAD_ID}
@@ -226,7 +230,8 @@ def prepare(folder: Path, size: tuple[int, int], program: Path | None, bios: Pat
     return argv, dict(os.environ)
 
 
-def play(folder: Path, size: tuple[int, int], seconds: float, pad: str | None, sound: bool, program: Path | None, bios: Path | None) -> int:
+def play(folder: Path, size: tuple[int, int], seconds: float, pad: str | None, sound: bool, program: Path | None, bios: Path | None,
+         portal: str | None = None) -> int:
     """Runs inside Gamescope: start the product, then follow the FIFO."""
     argv, environment = prepare(folder, size, program, bios, sound)
     environment |= {**SILENT, **ONLY_VIRTUAL_PAD, "QT_QPA_PLATFORM": "xcb"}
@@ -236,6 +241,9 @@ def play(folder: Path, size: tuple[int, int], seconds: float, pad: str | None, s
         # SDL's "disk" driver writes a file where a device would play.
         environment |= {"SDL_AUDIO_DRIVER": "disk", "SDL_AUDIODRIVER": "disk",
                         "SDL_AUDIO_DISK_OUTPUT_FILE": str(folder / "sound.raw")}
+    if portal:
+        del environment["AVPE_OWN_FILE_WINDOW"]
+        argv = ["/usr/bin/python3", str(Path(__file__).with_name("stand_in_portal.py")), portal, str(folder / "portal.log"), "--", *argv]
     deadline = time.monotonic() + seconds
     player = Player(folder, size)
     if pad:
@@ -300,12 +308,13 @@ def main() -> int:
     parser.add_argument("--record-sound", action="store_true", help="write what would be heard to a file")
     parser.add_argument("--program", type=Path, help="start this instead of the build of this checkout")
     parser.add_argument("--bios", type=Path, help="run on this console's BIOS, to compare with")
+    parser.add_argument("--portal", metavar="ANSWER", help="a stand-in for the desktop's file window, which answers this")
     parser.add_argument("--inside", action="store_true", help=argparse.SUPPRESS)
     args = parser.parse_args()
     folder = args.folder.resolve()
     width, height = (int(part) for part in args.size.split("x"))
     if args.inside:
-        return play(folder, (width, height), args.seconds, args.pad, args.record_sound, args.program, args.bios)
+        return play(folder, (width, height), args.seconds, args.pad, args.record_sound, args.program, args.bios, args.portal)
 
     missing = [tool for tool in ("gamescope", "gamescopectl", "xdotool") if shutil.which(tool) is None]
     if missing:
@@ -330,6 +339,7 @@ def main() -> int:
         *(["--pad", args.pad] if args.pad else []), *(["--record-sound"] if args.record_sound else []),
         *(["--program", str(args.program.resolve())] if args.program else []),
         *(["--bios", str(args.bios.resolve())] if args.bios else []),
+        *(["--portal", args.portal] if args.portal else []),
     ]
     with (folder / "gamescope.log").open("w") as output:
         gamescope = subprocess.Popen(
