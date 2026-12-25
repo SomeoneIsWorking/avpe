@@ -47,5 +47,11 @@ The game's own means, no change of the program: in the profile's record (`BASLUS
   - an egg hatches with Q alone, and E makes the Praetorian one;
   - the Aliens' gather order takes a second place;
   - scrolling at the window's edge: too slow in ours as well, by chance (issue 0050).
-- [ ] The Alien ambush south of the start in Predator 1: the game's own code runs it, not tried.
+- [x] The Alien ambush south of the start in Predator 1: units sent south met two fights on the way, were hurt and earned credits.
 - [x] Whether a film plays when a campaign is finished without the cheats: none can, the disc has only the three logos and the intro.
+- [x] Missions 4 to 7 of each faction with the units sent across the map, seen up to the fights and the failed screen.
+  - F9 did nothing at "Press Enter to Continue" of a lost mission; it loads there now (`QuickSave::LoadsFrom`).
+  - Eggs, sentry guns and machines that are set up showed Move, Patrol, Follow and Waypoints. The bar now leaves out what none of the
+    selected units can follow, by the unit's own mover and weapon (`MissionHudLayout::Offers`).
+  - The see-through shell with a picture of a boat in Alien 7 is a radio dish on its tower, a `GDecor`, while the game fades it in
+    out of the fog of war. It looks the same with "Look of the world" as on the PS2.
