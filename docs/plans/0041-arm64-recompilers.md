@@ -191,8 +191,9 @@ None is waiting. Results also lie in `~/agents/queue/<job>/results` for a week.
 - By the PS2's clock the Mac gives the same memory as the arm64 program under qemu **with pages of 16 KB**: 30 of 30 marks in Marine 1, 60 of 60
   in the fight. With pages of 4 KB the arm64 program gives the same as x86. The two page sizes differ from each other: see the question below.
 - The fight as fast as it goes, by Metal at three times the PS2's resolution, without light and mist: from frame 2400 on most stretches of 60
-  frames take 0.5 to 0.65 s, 92 to 120 frames a second. The longest frame of such a stretch is 14 to 18 ms. Longer ones, up to 0.84 s, are in 6 of the 25
-  stretches from there; four hold a picture that the test takes or stand next to one, the others are not explained.
+  frames take 0.5 to 0.65 s, 92 to 120 frames a second. The longest frame of such a stretch is 14 to 18 ms. Seven of the 26
+  stretches have a longer one: three hold a picture that the test takes (2820, 3360, 3840: 0.46 to 0.84 s), four are not explained (3000: 0.27 s,
+  3720: 0.16 s, 3660 and 3900: some 25 ms).
 - Whether it holds 60 at the game's own speed is **not measured**: 60 frames take 1.4 to 1.8 s there with the processor busy for 0.4 to 0.9 s.
   A sleep of 12 ms took 108. The Mac wakes a program without a window late. `TASK_BASE_QOS_POLICY` did not help.
 - The Electronic Arts film runs at 38 frames a second with one processor full, at either speed. It looks like a loop that waits, by the
