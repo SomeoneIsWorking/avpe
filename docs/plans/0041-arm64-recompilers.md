@@ -247,6 +247,13 @@ Main's core (`a3450c39d`) and this branch's play the same steps, by the console'
 The films are cheaper for the wait that `FilmWaitPc` passes over. A comparison that sends keys by the clock is worth nothing here: the two programs ended up in
 different campaigns, looking at black map.
 
+### The plants' light on arm64
+
+`DecorFog` (issue 0056) has a hook in the main processor's code and its mark comes from spare rows of VU1's table, so both recompilers take part. Port
+`8c3915f`, 2026-12-25: with it on, Marine 1's start by the PS2's clock is the same in memory and cycle on arm64 (Linux, 4 KB pages, under qemu) and on x86
+built with the same rule, 30 marks of 30 to frame 1800; with it off, x86 has the marks from before it, 30 of 30. The pictures with and without differ
+in the bushes. Through MoltenVK on a real Mac it is not yet seen (jobs `marine` and `fight` of that build).
+
 ### To go on
 
 1. Whether the threads' class ends the late frames on a real Mac at work (plan 0039). `save` and `fight` ran there silently on 2026-12-25 (`20261225-153758-avpe-7e40`,
