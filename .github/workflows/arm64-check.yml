@@ -206,7 +206,9 @@ jobs:
           unzip -q build/macos/tests.zip -d build/macos/unpacked
           app="$PWD/build/macos/unpacked/AVPE.app/Contents"
           "$app/MacOS/core_test" --gtest_filter='EeProgram.*:*VuProgram*' --gtest_brief=1
-          AVPE_TEST_RESOURCES="$app/Resources" "$app/MacOS/core_test" --gtest_filter='ConsoleRom.*'
+          for renderer in metal vulkan; do
+            AVPE_TEST_RENDERER=$renderer AVPE_TEST_RESOURCES="$app/Resources" "$app/MacOS/core_test" --gtest_filter='ConsoleRom.*'
+          done
       - if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
