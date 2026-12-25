@@ -9,10 +9,19 @@ on:
 permissions: {}
 
 jobs:
+  # The same tests on both: what the vector units give is held against the x86 recompiler.
   linux:
-    runs-on: ubuntu-24.04-arm
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: ubuntu-24.04-arm
+            image: 3f9ce5b2c29e769719407e95680912955fe05bc530b73c9d15708c702c14d8aa
+          - runner: ubuntu-24.04
+            image: 836290ceb325c2ae577b5c0a7535c42c15bbcbb4b9719d49100ce48cfebb3109
+    runs-on: ${{ matrix.runner }}
     # The same distribution as the build computers, by its fixed name.
-    container: registry.fedoraproject.org/fedora@sha256:3f9ce5b2c29e769719407e95680912955fe05bc530b73c9d15708c702c14d8aa
+    container: registry.fedoraproject.org/fedora@sha256:${{ matrix.image }}
     timeout-minutes: 90
     permissions:
       contents: read
@@ -33,3 +42,12 @@ jobs:
           -DCMAKE_EXE_LINKER_FLAGS=-fuse-ld=lld -DENABLE_QT_UI=OFF -DUSE_BACKTRACE=OFF
       - run: cmake --build build --target core_test
       - run: build/bin/core_test --gtest_brief=1
+      - if: always()
+        run: build/bin/core_test --gtest_brief=1 --gtest_also_run_disabled_tests --gtest_filter='VuOutcomes.*'
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: vu-outcomes-${{ runner.arch }}
+          path: |
+            vu-outcomes.txt
+            vu_expected.inl
