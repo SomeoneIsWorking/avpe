@@ -13,6 +13,7 @@ The game's camera forgets the speed it was given after each frame, speeds up in 
 The program sent its moves from a timer of 16 ms. A frame at 60 takes 16.7 ms, and a call waits for the game, so on a busy or slower PC only
 every second or third frame had one: the camera slowed down as fast as it had gathered speed. At 30 frames a second it was hardly seen.
 
-`NativeCameraInput::HeldMove` now keeps the last speed for up to four frames, until the next move comes.
+`NativeCameraInput::HeldMove` keeps the last speed until the key is up or the pointer leaves the edge, and for twelve frames at most.
 
-Seen on 2026-12-25 in the same save on the same PC: a second of the left arrow moved the view 5 pixels before and a third of the screen after.
+The controller's stick, the middle button's turn and the wheel do not have this fault: the game reads the stick itself in every frame, and
+the other two are worked off in the game's own frames (`NativeCameraOrbit`). Menu keys and the pointer act once and hold no speed.
