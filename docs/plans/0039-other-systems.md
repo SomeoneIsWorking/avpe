@@ -66,6 +66,38 @@ in `packaging/macos/job/`, each two minutes at most. Pictures, frame times, inst
 It ends by itself (exit code 75, the reason in `stopped.txt`) when the Mac gets hot, when its load is above its number of cores, or when the
 queue had paused it.
 
+### Light and mist on a Mac
+
+They are Vulkan shaders (plan 0044, on main), and the Mac version draws by Metal. **They come through MoltenVK**, which runs Vulkan on
+Metal, unless the job `renderers` on a real Mac finds the game clearly slower with it. Found 2026-12-25:
+
+| | MoltenVK | written for Metal |
+|---|---|---|
+| licence | Apache 2.0, in it cereal, BSD; both fit the GPL and lie in the package | ours |
+| size | in the package already, for PCSX2's own Vulkan choice: 1.5 MB packed, and 2 MB for shaderc | nothing |
+| shaders | the ones of the other systems, unchanged | world.glsl (334 lines, ten passes) and the parts in tfx.glsl a second time, and again with every change |
+| picture | the same as on Linux: no pixel more than 6 of 255 away, 0.19 on average; without the looks the same as Metal's to the pixel | to be made the same |
+
+A hosted Mac can run it: `gh workflow run arm64-check.yml --ref arm64 -f part=looks` draws a made-up piece of world
+(`world_look_tests.cpp`, 1920 x 1344) with no file of the game. A frame of it, on that virtual M1:
+
+| | a frame | the first 60 frames, with the making of the shaders |
+|---|---|---|
+| Metal, without the looks | 0.33 ms | 0.16 s |
+| MoltenVK, without | 0.27 ms | 0.45 s |
+| MoltenVK, with light and mist | 4.7 ms | 1.7 s |
+
+It has few draws; the game has hundreds a frame, and what those cost the processor through MoltenVK is what `renderers` measures.
+
+What the build has to do, once this branch stands on main:
+
+- Vulkan as the Mac's first choice (`GSUtil::GetPreferredRenderer`), Metal where MoltenVK does not start; there the two looks are shown as not possible.
+- The looks give way to frames by the graphics card's load. On the hosted Mac Vulkan's clock for the card stands at 0, so nothing would
+  ever give way. If a real Mac is the same, lateness alone has to decide there.
+- main's `GSMTLSharedHeader.h` has the last three floats of `GSMTLMainPSUniform` twice: no Mac compiles it. The three after `world_frame` go.
+- MoltenVK writes a line for each kind of draw, that Metal cannot turn primitive restart off. We use no such index; the line may be left out.
+- Known to PCSX2: flashes with MoltenVK in one other game (their issue 12876, open). The pictures of `renderers` are to be looked at for that.
+
 ## Android
 
 Not started. It uses the recompilers of plan 0041, then needs touch controls and an Android host in place of the Qt one.
