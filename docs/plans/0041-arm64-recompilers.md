@@ -174,3 +174,51 @@ The 60 frames, `TextureGate`, `DrawListWait` and the game's screens act through 
 - Speed is unknown. Until the register cache is written, every guest register lives in memory.
 - A Mac has pages of 16 KB, not 4: more code shares a page with data, and more blocks check themselves each time they run.
 - arm and x86 differ in NaNs; the tests will show how much of that a game could see.
+
+## On a real Mac (2026-12-25)
+
+The jobs of `packaging/macos/job.sh`, four of them, one at a time. `$M` is `/mnt/Boy/avpe-arm64` on the PC they are sent from.
+
+| job | state | result |
+|---|---|---|
+| `marine` | done, `20261225-100107-avpe-0c3f`, exit 0; two before it ended by themselves on a busy Mac | `$M/mac-results/marine` |
+| `fight` | done, `20261225-103131-avpe-5d5f`, exit 0 | `$M/mac-results/fight` |
+| `renderers` | not sent: the two changes below come first | |
+| `save` | not sent | |
+
+None is waiting. Results also lie in `~/agents/queue/<job>/results` for a week.
+
+- By the PS2's clock the Mac gives the same memory as the arm64 program under qemu **with pages of 16 KB**: 30 of 30 marks in Marine 1, 60 of 60
+  in the fight. With pages of 4 KB the arm64 program gives the same as x86. The two page sizes differ from each other: see the question below.
+- The fight as fast as it goes, by Metal at three times the PS2's resolution, without light and mist: from frame 2400 on most stretches of 60
+  frames take 0.5 to 0.65 s, 92 to 120 frames a second. The longest frame of such a stretch is 14 to 18 ms. Longer ones, up to 0.84 s, are in 6 of the 25
+  stretches from there; four hold a picture that the test takes or stand next to one, the others are not explained.
+- Whether it holds 60 at the game's own speed is **not measured**: 60 frames take 1.4 to 1.8 s there with the processor busy for 0.4 to 0.9 s.
+  A sleep of 12 ms took 108. The Mac wakes a program without a window late. `TASK_BASE_QOS_POLICY` did not help.
+- The Electronic Arts film runs at 38 frames a second with one processor full, at either speed. It looks like a loop that waits, by the
+  device's clock; not looked into. x86 needs some 14 ms a frame there. Fastmem would not help a loop that waits.
+- Memory: 1.2 GB at the game's speed, 1.9 GB as fast as it goes, 2.9 GB by the PS2's clock in software. Heat: 0 throughout.
+- The graphics card's time by Metal reads 0 but for the marks after a picture: without a window Metal hands its work over only then
+  (`BeginPresent`), all at once. It says nothing yet, and by MoltenVK nothing is measured on a real Mac.
+
+### Open question: why does the page size of the host move the game's clock?
+
+It has to be explained, not only matched by a reference with 16 KB. Seen with the arm64 program under qemu, 16 KB against 4 KB, Marine 1 from
+power-on: the memory is the same at frame 90, at 95 a time the game has read (0x367378) is 0x1b704b, not 0x1b7057, 12 ticks less, and seven words in all
+follow from it; at 105 it is one tick, and twelve words. The number of cycles at each mark is the same. So one path through the code costs a
+few cycles less or more. **Suspected, not shown**: `dyna_page_reset` and the write protection work by the host's page, so with 16 KB other blocks are
+thrown away and translated anew, and blocks that begin in another place round their cycles otherwise. If that is it, the game's time depends on when a
+block was translated, and it must not. To find it: log each translated block's start, length and cycles in both builds up to frame 95, and
+take the first that differs. The player's program counts one cycle a block, so there the number of blocks matters.
+
+### To go on
+
+1. The question above. Both builds are there: `$M/build4096` and `$M/build16384`; `sh $M/play.sh arm <name> <steps>` and `sh $M/play16.sh arm <name>
+   <steps>`, `SAVES=big` for the fight. References, all finished: `$M/mac-job/expected/{exact,exact-fight}` (x86) and `$M/mac-job/expected16/` (16 KB).
+2. `Threading::Sleep` in `common/Darwin/DarwinMisc.cpp` by a kqueue timer with `NOTE_CRITICAL`, which macOS is to wake for on time; the test prints
+   what a sleep of 12 ms took. `GSDeviceMTL::BeginPresent` without a window hands its work over each frame (`EndRenderPass`, `FlushEncoders`), as
+   Vulkan does there.
+3. `gh workflow run arm64-check.yml --ref arm64 -f part=app`, its `tests.zip` to `$M/mac-job/tests.zip`, the pushed commit into `$M/mac-job/submit.sh`,
+   then `sh $M/mac-job/submit.sh fight`, `renderers`, `save`, each when the last one is read with `sh $M/judge.sh <job>`.
+4. The film's loop: which it is, on x86 first.
+5. The rebase after 0.3.0, with light and mist (plan 0039). Then fastmem, if the numbers ask for it.
