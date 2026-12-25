@@ -1,12 +1,12 @@
 ---
 id: 60
 title: Single pixels of the ground are wrong on a Mac
-status: in-progress
+status: investigating
 symptom: on Apple's graphics chips the ground shows faint single pixels, darker or lighter than those around them, in dotted lines when enlarged
 state_items: S033, S035
 tags: graphics,mac
 created: 2026-12-25
-updated: 2026-12-25
+updated: 2026-12-26
 ---
 
 Seen in the pictures of the runs on the maintainer's M2, by Metal and through MoltenVK nearly the same pixels: in a picture of 1920 x 1344 some 900 to 6000 in
@@ -42,7 +42,8 @@ Ruled out:
 - The depth that is written: the same in all 96 x 96 pixels with and without the promise.
 
 Open:
-- The M2's runs had the mend behind a switch of a test build. The mend as it is on the branch has run on Linux only, not on any Mac.
+- The M2's runs had the mend behind a switch of a test build. As it is in 0.4.1 it has drawn the two sheets on a hosted Mac, by MoltenVK and Metal, with no
+  pixel missing, but not yet the game.
 - What it costs an M2's graphics is not measured; the run for it was called off. Without the promise the card can reject hidden pixels of such draws
   only after their shader.
 - Pictures of Marine 1 with it.
