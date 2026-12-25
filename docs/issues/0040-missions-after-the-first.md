@@ -52,3 +52,6 @@ The game's own means, no change of the program: in the profile's record (`BASLUS
 - [x] F9 at "Press Enter to Continue" of a lost mission did nothing; it loads there now (`QuickSave::LoadsFrom`). After a win it waits for
   the screen with Next Level: the game unlocks the next mission and writes the profile only after the prompt
   (`GEndGameSaveProfileMenu::Process`), so a load before that lost the win.
+- [x] After F9 the first click with the mouse not moved since went to the middle of the picture: the load makes a new pointer in the
+  game. A press now tells it the place first (`HostPointerInput::Press`).
+- [x] A dark square beside the Processor of Marine 7: issue 0053.
