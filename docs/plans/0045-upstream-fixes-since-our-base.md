@@ -69,4 +69,4 @@ in thousand millions:
 - **Neither is taken:** each moves the clock at nearly every mark, for a gain no player can see, and the game was played and measured as it is. If
   x86 and arm64 are to run alike to the cycle one day, it has to be both, never the rule alone, with the long run compared anew.
 
-To compare x86 with arm64, build x86 with both (plan 0041 names the rule alone, which gives the same but takes far longer).
+To compare x86 with arm64, build x86 with both (plan 0041).

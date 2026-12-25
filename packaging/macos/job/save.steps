@@ -1,0 +1,19 @@
+200-1160/60 tap start
+1510 pad lup lleft
+1550 pad
+1400 pad cross
+1490 pad
+1560 tap circle
+1750 picture before-the-save
+1800 save
+2000 pad lup
+2030 pad
+2040 tap circle
+2280 picture before-the-load
+2300 load
+2340-2700/60 picture
+2900 pad ldown
+2940 pad
+2950 tap circle
+3200 picture
+3300 end
