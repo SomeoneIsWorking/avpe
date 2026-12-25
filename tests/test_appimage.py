@@ -33,6 +33,7 @@ class PackageTests(unittest.TestCase):
         self.appdir = Path(folder.name)
         for name in ("AppRun", "recomplauncher.json", "usr/bin/avpe", "usr/bin/qt.conf",
                      "usr/bin/resources/GameIndex.yaml", "usr/bin/resources/fonts/Roboto-Regular.ttf",
+                     "usr/bin/resources/avpe/setup/setup.rml", "usr/bin/resources/fonts/ChakraPetch-SemiBold.ttf", "usr/bin/resources/fonts/ChakraPetch-license",
                      "usr/lib/libshaderc_shared.so.1", "usr/plugins/platforms/libqxcb.so", FIRMWARE_LICENCE,
                      PICTURE_NETWORK, PICTURE_NETWORK_LICENCE):
             (self.appdir / name).parent.mkdir(parents=True, exist_ok=True)

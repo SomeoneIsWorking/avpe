@@ -60,6 +60,7 @@ def check(folder: Path) -> None:
     problems = [
         f"missing {name}"
         for name in (PROGRAM, SHADERC, LAUNCHER_MANIFEST, "resources/GameIndex.yaml", "resources/fonts/Roboto-Regular.ttf",
+                     "resources/avpe/setup/setup.rml", "resources/fonts/ChakraPetch-SemiBold.ttf", "resources/fonts/ChakraPetch-license",
                      "resources/shaders/dx11/tfx.fx", "licences/PCSX2-GPLv3.txt", FIRMWARE_LICENCE,
                      PICTURE_NETWORK, PICTURE_NETWORK_LICENCE)
         if not (folder / name).is_file()
