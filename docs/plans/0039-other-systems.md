@@ -42,6 +42,11 @@ the game, by hand. README and release notes say what was tried where. First pass
 test draft since deleted ([run](https://github.com/SomeoneIsWorking/avpe/actions/runs/51685878966)): the core tests, the setup
 window, and the console ROM drawing its message for an unreadable disc through Direct3D 11.
 
+0.4.0's package went through the same check on 2026-12-25. The first run ([run](https://github.com/SomeoneIsWorking/avpe/actions/runs/51826366711)) failed: the core
+tests lay in a folder with a Polish letter, and GoogleTest starts a second process for one of them (`EeProgram.OneCycleABlockAtDeviceSpeed`) and hands the folder over in the
+system's code page, which has no such letter. That is the test's fault, not the program's. `packaging/windows/check.ps1` now runs that one test from a plain folder and the
+others from the folder with the letter; the second run ([run](https://github.com/SomeoneIsWorking/avpe/actions/runs/51826626227)) passed with the same files.
+
 0.3.0 is the first release with the Windows package: `recomplauncher.json` names `"AVPE.exe"` after `"AppRun"` in `start.program`
 (`tools/release.py cut` refuses without it), and the README has the download and `%LOCALAPPDATA%\AVPE`.
 
