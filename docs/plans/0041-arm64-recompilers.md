@@ -252,7 +252,8 @@ different campaigns, looking at black map.
 `DecorFog` (issue 0056) has a hook in the main processor's code and its mark comes from spare rows of VU1's table, so both recompilers take part. Port
 `8c3915f`, 2026-12-25: with it on, Marine 1's start by the PS2's clock is the same in memory and cycle on arm64 (Linux, 4 KB pages, under qemu) and on x86
 built with the same rule, 30 marks of 30 to frame 1800; with it off, x86 has the marks from before it, 30 of 30. The pictures with and without differ
-in the bushes. Through MoltenVK on a real Mac it is not yet seen (jobs `marine` and `fight` of that build).
+in the bushes. On the M2 with the release build of 0.4.0 (`5bed1b1`): `marine` 30 of 30 marks (`20261225-191302-avpe-9103`), `fight` 60 of 60 (`20261225-191911-avpe-2438`),
+`save` (`20261225-192553-avpe-f406`), and the bushes are brown through MoltenVK as on Linux. The save files' dates lie in the game's memory: a reference needs them in UTC, as the job has.
 
 ### To go on
 

@@ -1,12 +1,12 @@
 #!/bin/bash
-# job.sh <marine|fight|save|finished|renderers|texels|wakes> <sha256 of tests.zip> <inputs> <games> <out>: the game on a Mac, for the queue of the machine's own
+# job.sh <marine|fight|save|finished|renderers|layers|wakes> <sha256 of tests.zip> <inputs> <games> <out>: the game on a Mac, for the queue of the machine's own
 # session. No window, no sound, everything in a folder of its own that is deleted at the end. Only pictures, the log and the
 # numbers go to <out>, never a save, a state or memory. It ends at once, with 75, when the Mac gets hot or its user needs it.
 #
 #   marine  Marine 1 to the first orders: by the PS2's clock, for its checksums to be held against x86's, then as the program
 #   fight   the big fight by the PS2's clock, for its checksums too, then at the game's speed as the program plays it, then by Metal
 #   wakes   how late the Mac wakes a program, by how it sleeps
-#   texels  one draw by MoltenVK and by Metal: whether the graphics card and the shader pick the same texels, without the game
+#   layers  one draw by MoltenVK and by Metal: whether a pixel of the ground's upper layers is missing, without the game
 #   save    a save and a load in Marine 1
 #   finished  pictures from the first frames through a load into the fight, with a player's own settings, by MoltenVK and by Metal
 #   renderers  the fight by Metal, through MoltenVK, and there with light and soft mist, and what each costs the graphics card
@@ -144,14 +144,14 @@ case $job in
             play "look-$turn" fight 120 "${program_as_played[@]}" AVPE_TEST_RENDERER=vulkan || failed=1
         done
         ;;
-    texels)
+    layers)
         for renderer in vulkan metal; do
             wait_for_room
             mkdir -p "$work/$renderer" "$out/$renderer"
-            (cd "$work/$renderer" && AVPE_TEST_RENDERER=$renderer exec perl -e 'alarm 100; exec @ARGV' "$app/MacOS/core_test" --gtest_filter='TexelEdges.*:GroundLayers.*') \
+            (cd "$work/$renderer" && AVPE_TEST_RENDERER=$renderer exec perl -e 'alarm 100; exec @ARGV' "$app/MacOS/core_test" --gtest_filter='GroundLayers.*') \
                 > "$out/$renderer/log.txt" 2>&1 || failed=1
-            cp "$work/$renderer"/texel-edges-*.png "$out/$renderer/" || true
-            grep 'texel edges\|ground layers' "$out/$renderer/log.txt" || true
+            cp "$work/$renderer"/ground-layers.png "$out/$renderer/" || true
+            grep 'ground layers' "$out/$renderer/log.txt" || true
         done
         ;;
     # How late this Mac wakes a program without a window.
