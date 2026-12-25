@@ -1,6 +1,6 @@
 # The console core and its tests on arm64 computers, without the game: no file of the game and no BIOS ever comes here.
 # Started by hand for a branch of the port, with the console core that branch names:
-#   gh workflow run arm64-check.yml --ref arm64 [-f part=app|looks|wakes|compiles|first-start|window|overlay]
+#   gh workflow run arm64-check.yml --ref arm64 [-f part=app|looks|wakes|compiles|first-start|window|overlay|busy]
 name: arm64 check
 
 on:
@@ -9,10 +9,10 @@ on:
       part:
         description: The tests of the console core, the Mac app, light and mist on a Mac, how late a Mac wakes a program, how long it makes shaders (compiles), what it asks at the first start, the window test without the game, or what lies over the picture
         type: choice
-        options: [tests, app, looks, wakes, compiles, first-start, window, overlay]
+        options: [tests, app, looks, wakes, compiles, first-start, window, overlay, busy]
         default: tests
       app:
-        description: For compiles, first-start, window and overlay, the number of the run that made the app
+        description: For compiles, first-start, window, overlay and busy, the number of the run that made the app
         type: string
         default: ''
 
@@ -247,7 +247,7 @@ jobs:
           mkdir "$HOME/window/saves"
           mkfile 4m "$HOME/window/empty.iso"
           touch "$HOME/window/before"
-          (sleep 25; screencapture -x "$HOME/window/app.png"; sleep 75; screencapture -x "$HOME/window/fight.png") &
+          (for i in 1 2 3 4 5; do sleep 3; screencapture -x "$HOME/window/start-$i.png"; done; sleep 10; screencapture -x "$HOME/window/app.png"; sleep 75; screencapture -x "$HOME/window/fight.png") &
           packaging/macos/window_test.sh "$HOME/window/made/AVPE-macos-arm64.zip" "$HOME/window/made/tests.zip" "$HOME/window/empty.iso" \
             "$HOME/window/saves" "$HOME/window/results" || echo "ended with $?"
           find "$HOME/Library" "$(getconf DARWIN_USER_DIR)/.." -newer "$HOME/window/before" -type f 2> /dev/null > "$HOME/window/written.txt" || true
@@ -296,6 +296,31 @@ jobs:
         with:
           name: overlay-${{ matrix.runner }}
           path: overlay
+          if-no-files-found: ignore
+
+  # Late frames while other programs want every processor.
+  busy:
+    if: inputs.part == 'busy'
+    runs-on: macos-15
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          APP: ${{ inputs.app }}
+        run: |
+          gh run download "$APP" -n mac-app -D made
+          packaging/macos/busy.sh made/tests.zip busy
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: busy
+          path: busy
           if-no-files-found: ignore
 
   app:
