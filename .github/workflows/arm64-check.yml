@@ -1,18 +1,18 @@
 # The console core and its tests on arm64 computers, without the game: no file of the game and no BIOS ever comes here.
 # Started by hand for a branch of the port, with the console core that branch names:
-#   gh workflow run arm64-check.yml --ref arm64 [-f part=app|looks|wakes|compiles|first-start]
+#   gh workflow run arm64-check.yml --ref arm64 [-f part=app|looks|wakes|compiles|first-start|window]
 name: arm64 check
 
 on:
   workflow_dispatch:
     inputs:
       part:
-        description: The tests of the console core, the Mac app, light and mist on a Mac, how late a Mac wakes a program, how long it makes shaders (compiles), or what it asks at the first start
+        description: The tests of the console core, the Mac app, light and mist on a Mac, how late a Mac wakes a program, how long it makes shaders (compiles), what it asks at the first start, or the window test without the game
         type: choice
-        options: [tests, app, looks, wakes, compiles, first-start]
+        options: [tests, app, looks, wakes, compiles, first-start, window]
         default: tests
       app:
-        description: For compiles and first-start, the number of the run that made the app
+        description: For compiles, first-start and window, the number of the run that made the app
         type: string
         default: ''
 
@@ -221,6 +221,43 @@ jobs:
           path: |
             first
             results
+          if-no-files-found: ignore
+
+  # window_test.sh with an empty disc, and every file that a start leaves outside its own folder.
+  window:
+    if: inputs.part == 'window'
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [macos-15, macos-26]
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          APP: ${{ inputs.app }}
+        run: |
+          gh run download "$APP" -n mac-app -D "$HOME/window/made"
+          mkdir "$HOME/window/saves"
+          mkfile 4m "$HOME/window/empty.iso"
+          touch "$HOME/window/before"
+          (sleep 25; screencapture -x "$HOME/window/app.png"; sleep 75; screencapture -x "$HOME/window/fight.png") &
+          packaging/macos/window_test.sh "$HOME/window/made/AVPE-macos-arm64.zip" "$HOME/window/made/tests.zip" "$HOME/window/empty.iso" \
+            "$HOME/window/saves" "$HOME/window/results" || echo "ended with $?"
+          find "$HOME/Library" "$(getconf DARWIN_USER_DIR)/.." -newer "$HOME/window/before" -type f 2> /dev/null > "$HOME/window/written.txt" || true
+          cp -R "$HOME/window" window
+          rm -r window/made
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: window-${{ matrix.runner }}
+          path: window
           if-no-files-found: ignore
 
   app:
