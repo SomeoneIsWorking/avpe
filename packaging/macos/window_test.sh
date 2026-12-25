@@ -273,7 +273,7 @@ judge() {
             printf "%s: graphics card %.2f ms a frame, at most %.2f; memory at most %d MB\n", name, card * 60 / frames, dearest, memory
             if (out) print name ": LIGHT OR MIST WAS LEFT OUT" out
             if (covered) print name ": the window was covered " covered " times, so its times do not count"
-            good = rate >= 59 && !out && !covered
+            good = rate >= 59 && 60 / slowest >= 50 && !out && !covered
             print name ": " (good ? "pass" : "NO PASS")
             exit !good
         }' "$out/$1/log.txt" > "$out/$1/judged.txt" || failed=1
