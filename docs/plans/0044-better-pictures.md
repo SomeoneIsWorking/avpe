@@ -94,5 +94,6 @@ The Windows program under Wine: with Vulkan all of it is drawn, lava's light too
 
 ## Left
 
-- Light and mist work with Vulkan, which is what the program takes first; elsewhere the choices do nothing.
+- Light and mist work with Vulkan, which is what the program takes first. With Direct3D their rows are dim and say "Needs Vulkan"; the
+  player's choice is kept for a start with Vulkan.
 - Cutscenes and the menus' backdrops get only the filtering and smoothing, and finer textures where the backdrop is in perspective.
