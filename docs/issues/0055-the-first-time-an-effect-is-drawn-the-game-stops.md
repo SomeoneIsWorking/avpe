@@ -52,6 +52,11 @@ of before took 1.9 to 3.3 s of one thread of low priority at the start; the 252 
 on the Ally, and Marine 1 then waited for none. The program took 0.80 to 0.85 GB in these sessions. Most of each map was still dark, so later parts of a mission can
 ask for a few more; each is waited for once, as before. Two more tours of all 21, with walks and fights, found 3: 164.
 
+**0.4.0's packages**, all 21 missions again from an empty cache, alone on the Ally at 1080p: Marines waited for none, Predators and Aliens for one each. With neither
+did a frame take more than 60 ms. They are on the list now: 166.
+In the big fight, three rounds in turn with 0.3.0, about 30 s each with the camera on the battle: later than 25 ms came 0, 1 and 1 pictures against 4, 2 and 6, the
+longest 26 ms against 124 ms. In the round before, with empty caches, 6 against 23.
+
 **Other filters:** changed from 16x to 8x in the menu, the list was built anew, and Marine 1 then asked for the same 2 as with 16x; so it did with the filter
 off from the start, for which 440 programs are built in 3.5 s. In the menu itself, right after the change, 6 were waited for.
 

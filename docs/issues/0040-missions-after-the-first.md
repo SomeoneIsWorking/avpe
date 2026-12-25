@@ -6,7 +6,7 @@ symptom: nobody has seen Marine, Predator or Alien missions 2 to 7 on the port b
 state_items: S031
 tags: missions,campaign,hud
 created: 2026-12-24
-updated: 2026-12-24
+updated: 2026-12-25
 ---
 
 Each mission is looked at on the Ally with `tools/play_product.py`: briefing, intro, bar, the selection's tiles, the shop with
@@ -62,3 +62,13 @@ The game's own means, no change of the program: in the profile's record (`BASLUS
 - [x] After F9 the first click with the mouse not moved since went to the middle of the picture: the load makes a new pointer in the
   game. A press now tells it the place first (`HostPointerInput::Press`).
 - [x] A dark square beside the Processor of Marine 7: issue 0053.
+
+## 0.4.0's packages, 2026-12-25
+
+The Linux package on the Ally at 1080p, alone, from an empty cache: all 21 missions from the start through orders, camera, a walk over the map, save, load and the prompt at the
+end, no step failed. 59.9 to 60.2 frames a second in each, 0 to 10 frames of about 3,650 later than 25 ms, none than 60; 871 MB at most. The pictures against 0.3.0's
+show no fault. The first F5 in Alien 1 held the picture up (issue 0045).
+
+The rest of the check: from an empty data folder; saves and settings of 0.3.0 taken over; the PS2's look as in 0.3.0; menus, briefing, camera and pause menu
+with a virtual pad only, no order given with it; the Windows package under Wine from an empty data folder with Vulkan (the first mission of each faction, F5, F9) and with
+Direct3D 11 (Alien 1). Core tests: 1318 on Linux and under Wine.

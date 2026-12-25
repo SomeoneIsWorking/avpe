@@ -33,3 +33,18 @@ session held the alarms.
 - Eight quick saves in the big fight: the copy takes 9 ms and no frame is lost. The first took 32 ms, because the memory for the copy was
   new to the program; it is now taken when the game starts.
 - Saves written this way load, by F9 and from the Load Game list.
+
+## A busy disk held it up again
+
+In the tour of 0.4.0's packages the first F5 of Alien 1 took 192 ms, where the others of 21 missions took 17 to 33 ms. The long frame began with the key.
+`SaveGame` writes the profile's record before the mission, and that small file was still written and put in its place on the game's own thread; only the
+mission went beside it. What the disk did then was not recorded, so that it was busy is the likely reason, not a seen one: the same small write
+took 0.6 ms at most in 3,447 tries on the resting Ally, whose btrfs needs 226 ms on average to commit, and a rename can wait for that.
+
+Now every file the game closes in a quick save or autosave is written beside it, one after the other, and the message "Quick save done" waits for all. A save from
+the menu still waits, under the game's own "Saving".
+
+- Alien 1 with each rename of a save made to take 200 ms: two F5 with two files each, longest frame 21 ms; F9 loads what was saved.
+- `NativeSavesTest.GameGoesOnWhileItsFilesAreWritten` holds the disk still; the code of 0.4.0 stops in it.
+
+In 0.4.0 the fault is still there.

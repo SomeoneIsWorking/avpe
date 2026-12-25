@@ -53,5 +53,8 @@ does for the ground. All renderers get it. The fog, the colours in the game's me
   fights are alike.
 - The Windows build's core tests pass under Wine, and Marine 1's start is right there with Vulkan and with Direct3D 11. Not on a Windows PC.
 
+- Pieces of walls are such models too. In Alien 4 the top of the wall over the unlit floor right of the start is dark since 0.4.0, as its floor is; 0.3.0
+  drew it fully lit.
+
 Left as the game has it: a model that is fading, so for the 0.6 s in which large scenery appears it has one colour; large scenery whose own place
 was never seen is not drawn at all; units and buildings.
