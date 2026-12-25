@@ -10,26 +10,39 @@ updated: 2026-12-25
 ---
 
 Seen in the pictures of the runs on the maintainer's M2, by Metal and through MoltenVK nearly the same pixels: in a picture of 1920 x 1344 some 900 to 6000 in
-Marine 1 and up to 16,000 in the big fight; on Linux with an AMD card mostly under 100 by the same count. Not visible at normal size in the still
-pictures. In 0.4.0.
+Marine 1 and up to 16,000 in the big fight; on Linux with an AMD card mostly under 100 by the same count. Hard to see at normal size, as a faint
+pattern on dark rock. In 0.4.0.
 
-**Cause, shown with one draw** (`ground_layer_tests.cpp`, a sheet of triangles and the same sheet on it in another colour). The ground is drawn in layers. The shader rounds the lowest
-one's depth down to a whole number, as the GS has it; the upper ones only test it, and the graphics card takes its own depth for that. On Apple's
-chips the depth that the shader is given can be a rounding step above the one that is tested. Where the depth passes a whole number, the upper
-layer's pixel then counts as behind the lowest, and is missing.
+**Cause, shown in the game's own draws** (every draw's colour and depth of a square of 96 x 96 pixels, after frame 1300 of the fight, on the M2 and on Linux). The ground is
+drawn in layers with the same corners and the same depth. The first is opaque, the next are mixed with it (source alpha), test GEQUAL and write
+the depth again; the shader rounds each layer's depth down to a whole number. The shader promises the card that it only lowers the depth
+(`depth_less`). On Apple's chips the depth that the shader is given can be a rounding step above the one the card tests. The first layer writes that; for a mixed
+draw the card seems to rely on the promise and to reject the pixel by its own, lower depth, and the layer is missing there. (Measured: only mixed layers
+lose pixels, and only with the promise. How the card does it inside is concluded from that.)
 
-| depth in the GS's numbers | missing of 2,580,480, hosted Mac (M1), Metal and MoltenVK | with the upper one's depth rounded too | AMD, Linux |
-|---|---|---|---|
-| 20,000 to 25,000 | 180 | 0 | 0 |
-| 300,000 to 375,000 | 2,373 | 0 | 0 |
-| 3 to 3.75 million | 16,949 | 0 | 0 |
-| 12 to 15 million | 52,920 | 0 | 0 |
-| 1 to 1.25 billion | 103,605 | 0 | 0 |
+One such pixel: after the first layer colour 59 64 100, depth 8741032. After the mixed layer still 59 64 100; without the promise 16 17 29, as around it, with the same depth.
+Around that depth (over 2^23) a step of the card's number is a whole step of the GS's, so rounding down cannot hide it. The pattern repeats every
+32 pixels both ways.
 
-**Mended** in the fork (`shader_depth_apart` in `GSDevice.h`): on Apple's chips the draws that only test the depth round theirs in the shader too. Elsewhere nothing
-changes. Their programs are prepared at the start beside those of the recorded list (`KeysToPrepare`).
+| fight, picture at frame 1300, M2 | wrong pixels |
+|---|---|
+| as in 0.4.0, MoltenVK | 16,396 |
+| shader without the promise, MoltenVK | 90 |
+| the same by Metal | 111 |
+| Linux, AMD | 88 |
 
-Suspected first and wrong: that the card picks another texel than the shader at a texel's edge. The game never has the shader mix texels in Marine 1
-(451,000 draws counted), and one draw with the card's filter and with the shader's mixing gave the same picture on a hosted Mac.
+**Mended on branch `arm64`**: on Apple's chips the shader no longer promises it (`rounded_depth_above` in `GSDevice.h`). Elsewhere the shader is the same; nine of nine pictures of the fight on Linux are byte for byte the
+same. `ground_layer_tests.cpp` holds it with two sheets: with the promise 180 to 103,605 of 2,580,480 pixels are missing on a hosted Mac by Metal and MoltenVK, but only
+where the upper sheet is mixed; without it none.
 
-Open: the game's pictures from the M2 with the change, and what it costs there.
+Ruled out:
+- The card picking another texel than the shader at a texel's edge: the same picture with the card's filter and the shader's mixing.
+- Rounding the depth of draws that only test it (the first mend, 1e84c4e): the fight's pictures on the M2 stayed byte for byte the same. Taken out again.
+- Other corners or another order of corners in the upper layers: they are the same.
+- The depth that is written: the same in all 96 x 96 pixels with and without the promise.
+
+Open:
+- The M2's runs had the mend behind a switch of a test build. The mend as it is on the branch has run on Linux only, not on any Mac.
+- What it costs an M2's graphics is not measured; the run for it was called off. Without the promise the card can reject hidden pixels of such draws
+  only after their shader.
+- Pictures of Marine 1 with it.
