@@ -69,6 +69,14 @@ Security, "Open Anyway"; then "Open" when it asks again. From then on it opens a
 [does not help since macOS 15](https://developer.apple.com/news/?id=saqachfa). Only a paid developer's account, with which Apple checks each package,
 takes this away.
 
+In the player's window macOS 15 and 26 say: "“AVPE” Not Opened", "Apple could not verify “AVPE” is free of malware that may harm your Mac or compromise
+your privacy.", with the buttons "Move to Trash" and "Done". The right one is "Done"; the release notes have to say so.
+
+**In a window on the Mac** (`packaging/macos/window_test.sh`, at most five minutes, by hand in the logged-in session): the player's program twice, then a
+battle of the test build twice, in a window of the same size. The job queue has no window and closes the folder where macOS keeps
+prepared graphics code, `$(getconf DARWIN_USER_CACHE_DIR)io.github.someoneisworking.avpe`. That folder is all that a start with a data folder of
+its own leaves elsewhere, but for macOS's own lists. Tried on hosted Macs without the game (part `window`); **not yet on a real one**.
+
 The game on a Mac: `packaging/macos/job.sh`, for the queue that the Mac's own session keeps (one job at a time, shut off from the rest of
 the machine). It runs the core's `GameRun` test out of the same app, so there is no window and no sound: `marine`, `fight`, `save` or `renderers`, by the steps
 in `packaging/macos/job/`, each two minutes at most. Pictures, frame times, instructions and memory come back; nothing of the game does.
@@ -117,8 +125,18 @@ three times the PS2's resolution, frames 2280 to 3900; it was stopped for a busy
 Therefore Vulkan is the Mac's first choice (`GSUtil::GetPreferredRenderer`), and Metal draws where MoltenVK does not start; the package's check asks
 that it draws through MoltenVK.
 
+- **The word over the picture** ("Loading") was missing or cut through MoltenVK on hosted Macs. All that was sent to the card was right, and
+  Metal's own checks were silent. A program of Metal calls alone showed one cause: the card of a virtual Mac ("Apple Paravirtual device", macOS
+  15.8.3 and 26.7.3) loses every indexed draw whose first corner is given by the draw and is 65536 or later. On macOS 26 the word was also missing in
+  the first 650 frames; that came only in the program, not in the small one, and why is not known. Without indices it is whole in every frame
+  looked at, on both systems, so on a Mac the overlay is drawn so. `loading_sign_tests.cpp` looks at the window (part `overlay`); it fails with the
+  indexed draw on both. The world is drawn with such indices too, so **a hosted Mac's picture of a big scene proves nothing**. The real Mac's
+  pictures of the world were like Linux's; its word was never looked at.
+- **The programs prepared at the start** (issue 0055) work through MoltenVK with the same list: 228, on hosted Macs in 26 to 32 s beside the first start and
+  0.3 to 7 s beside a later one, on a thread that steps back. What that does to the stops in a battle on a real Mac is not measured.
 - MoltenVK writes a line for each kind of draw, that Metal cannot turn primitive restart off. We use no such index.
 - Known to PCSX2: flashes with MoltenVK in one other game (their issue 12876, open). None in the nine pictures of the fight.
+- Metal's counter over the picture (`MTL_HUD_ENABLED`) ended the program in three of three starts on a hosted macOS 26; without it none.
 
 ## Android
 

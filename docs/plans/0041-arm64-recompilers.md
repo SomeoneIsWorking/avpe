@@ -200,6 +200,9 @@ The fight, by Metal at three times the PS2's resolution, without light and mist 
   over it was 1.2, 1.9 and 2.9 GB. Heat 0 throughout.
 - The film of Electronic Arts, frames 180 to 360: 60 frames a second, 38 before.
 
+**These jobs were not silent**: the tests' setting for no sound had a name the core no longer reads, so they opened the Mac's sound output. Mended;
+the old `tests.zip` is out of use, and a run's log must not say "Creating Cubeb audio stream".
+
 ### What was changed for it
 
 - **A sleep ends on time.** A sleep of 12 ms took 55 ms on this Mac, 99 at the longest: macOS puts timers off for a program that is started without
@@ -233,6 +236,7 @@ computer does the same.
 
 ### To go on
 
-1. A run of the program with its window, light and mist on a real Mac: how long its first start takes while the shaders are made (plan 0039),
-   and whether single frames are late there at the game's speed.
+1. The window test on a real Mac (plan 0039): how long its first start takes, whether single frames are late at the game's speed, and whether the
+   word over the picture is whole.
+   Then `save` and `fight` once more with the silent tests.
 2. Fastmem, if the numbers ask for it.
