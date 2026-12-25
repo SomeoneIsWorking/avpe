@@ -9,8 +9,16 @@ AVPE, as this port is called for short, is not a recompilation. The original gam
 
 | | |
 |---|---|
-| ![Marines fighting Aliens](docs/screenshots/marine.png) | ![Predators hunting](docs/screenshots/predator.png) |
-| ![An Alien hive with its eggs](docs/screenshots/alien.png) | ![The PC Settings page](docs/screenshots/pc-settings.png) |
+| ![Marines burning a rush of Aliens](docs/screenshots/marine.png) | ![Predators beside a pool of lava](docs/screenshots/predator.png) |
+| ![An Alien Queen and her brood](docs/screenshots/alien.png) | ![The PC Settings page](docs/screenshots/pc-settings.png) |
+
+The pictures show 0.3.0, which is not released yet. New in it:
+
+- a command bar with a frame of its own for Marines, Predators and Aliens, and menus and text drawn at your screen's resolution;
+- finer textures, made on your computer from your disc; shadows, soft shade, and light from fire and lava; mist without hard
+  edges. Each can be switched off in PC Settings, and one choice there brings back the look of the PS2. Light and mist need Vulkan;
+- the buttons of your controller, or the keys you chose, in the menus' hints, the tutorials and the Controls page;
+- a Windows version.
 
 ## Playing
 

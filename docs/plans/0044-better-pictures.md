@@ -39,7 +39,7 @@ glow, then everything flat.
 - **Textures:** Real-ESRGAN's small network ("general x4v3", BSD-3, 2.4 MB, shipped with the program) in the program's own code on the
   processor, on one to three threads of lowest priority. No graphics card has to be able to do it and no frame waits for it. The result is
   held to the original's colours, so a texture never changes its tone: all coarse differences and half of the fine ones are put back. Tiles are
-  made with what lies across their edge, colour is spread under clear parts, the smaller levels keep a leaf's cover. Kept as BC7 beside the
+  made with what lies across their edge, colour is spread under the clear parts of leaves, the smaller levels keep a leaf's cover. Kept as BC7 beside the
   settings, so a texture is made once. Until it is ready the game's own is shown.
 - **Light and mist** read the depth picture inside the core's Vulkan drawing. Shade, shadows and glow are passes over the whole picture;
   relief and the mist's fade are worked out in the draws themselves.
@@ -49,8 +49,9 @@ glow, then everything flat.
 
 - **Textures.** Four times the size each way. The network draws what has lines and edges. On ground and rock, known by a roughness that is even
   all over the texture, it made brush strokes, so there the texture is enlarged smoothly and gets specks of the finer sizes. A pixel stays
-  within the range of the game's texels beside it, else thin lines shine. The rule must read the texture alone: the game draws the same one
-  whole and as a blended layer.
+  within the range of the game's texels beside it, else thin lines shine. That rule must read the texture alone: the game draws the same one
+  whole and as a blended layer. How it is drawn decides two things, and each use has a file of its own: whether it repeats, and whether it is
+  leaves, for only there may the colour under clear parts change ([issue 0051](../issues/0051-finer-textures-smear-the-ground.md)).
 - **The network walks down the picture row by row through all its layers at once.** Layer after layer it streamed 21 MB each from memory: on
   the Ally one thread took 13 s a texture and the game fell to 45 to 50 frames. Now it takes about 3.5 s and 60 holds. One thread, two from 24
   processor threads up; it begins when no new texture was asked for in three seconds.
@@ -67,6 +68,9 @@ glow, then everything flat.
 - **Cloaked units** cast no shade or shadow: they are drawn after it.
 - **Mist** fades over 0.7 m in front of what it meets, thick sheets such as lava over less. It floats 0.8 m and more above flat ground, so
   it is as dense there as before.
+- **Leaves have edges one pixel wide.** The game tests a leaf's opacity against half and lets everything above it stand in the way of what
+  is drawn behind it later. In between lies a whole texel, mixed with the sky: a white outline at 8 times the PS2's resolution. The shader
+  narrows it to a pixel about the same half, so a leaf keeps its shape. Raising the game's test instead made flowers smaller and grass ragged.
 - **Frames go first.** When most of the turns of one second are late and the graphics card works over 80 % of the time, the light goes; if
   the next second is late too, the mist; only then does the game draw fewer frames. When the card has time the processor is what is slow,
   and the frames step down at once as before. Frames come back first, after 20, 80, then 320 s; a look comes back after the same rests and
@@ -94,5 +98,6 @@ The Windows program under Wine: with Vulkan all of it is drawn, lava's light too
 
 ## Left
 
-- Light and mist work with Vulkan, which is what the program takes first; elsewhere the choices do nothing.
+- Light and mist work with Vulkan, which is what the program takes first. With Direct3D their rows are dim and say "Needs Vulkan"; the
+  player's choice is kept for a start with Vulkan.
 - Cutscenes and the menus' backdrops get only the filtering and smoothing, and finer textures where the backdrop is in perspective.
