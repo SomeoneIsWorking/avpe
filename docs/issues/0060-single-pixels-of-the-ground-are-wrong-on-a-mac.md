@@ -1,7 +1,7 @@
 ---
 id: 60
 title: Single pixels of the ground are wrong on a Mac
-status: investigating
+status: resolved
 symptom: on Apple's graphics chips the ground shows faint single pixels, darker or lighter than those around them, in dotted lines when enlarged
 state_items: S033, S035
 tags: graphics,mac
@@ -41,9 +41,9 @@ Ruled out:
 - Other corners or another order of corners in the upper layers: they are the same.
 - The depth that is written: the same in all 96 x 96 pixels with and without the promise.
 
-Open:
-- The M2's runs had the mend behind a switch of a test build. As it is in 0.4.1 it has drawn the two sheets on a hosted Mac, by MoltenVK and Metal, with no
-  pixel missing, but not yet the game.
-- What it costs an M2's graphics is not measured; the run for it was called off. Without the promise the card can reject hidden pixels of such draws
-  only after their shader.
-- Pictures of Marine 1 with it.
+**0.4.1 itself on the M2**, one run of the fight: 89 wrong pixels at frame 1300, at the other frames 300 at most in play. The graphics card took 11.2 ms a frame
+on average; three runs without the mend took 10.2 to 11.0, so a cost of the mend is not to be told from the runs' own spread. That run had 371 late
+frames of 2400 (the others 6 to 15) and 58.8 frames a second: the processor ran at 1.9 to 2.2 GHz and not at 2.7 to 3.2, for the same instructions a
+frame. Why it ran slower is not known, and it was not run again.
+
+Not looked at: Marine 1 with it on an M2.
