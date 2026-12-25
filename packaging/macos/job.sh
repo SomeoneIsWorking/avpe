@@ -1,13 +1,14 @@
 #!/bin/bash
-# job.sh <marine|fight|save> <sha256 of tests.zip> <inputs> <games> <out>: the game on a Mac, for the queue of the machine's own
+# job.sh <marine|fight|save|renderers> <sha256 of tests.zip> <inputs> <games> <out>: the game on a Mac, for the queue of the machine's own
 # session. No window, no sound, everything in a folder of its own that is deleted at the end. Only pictures, the log and the
 # numbers go to <out>, never a save, a state or memory. It ends at once, with 75, when the Mac gets hot or its user needs it.
 #
 #   marine  Marine 1 to the first orders: by the PS2's clock, for its checksums to be held against x86's, then as the program
 #   fight   the big fight by the PS2's clock, for its checksums too, then at the game's speed, then as fast as the Mac can
 #   save    a save and a load in Marine 1
+#   renderers  the fight by Metal and through MoltenVK, and what each costs the graphics card
 #
-# <inputs> holds tests.zip of tools/package_macos.py --tests and, for the fight, the folder `saves`; <games> the disc.
+# <inputs> holds tests.zip of tools/package_macos.py --tests and, for the fights, the folder `saves`; <games> the disc.
 set -euo pipefail
 job=$1 sum=$2 inputs=$3 games=$4 out=$5
 steps=$(realpath "$(dirname "$0")")/job
@@ -51,7 +52,7 @@ play() {
     shift 3
     local folder="$work/$name"
     mkdir -p "$folder/console" "$out/$name"
-    if [ "$job" = fight ]; then
+    if [ "$job" = fight ] || [ "$job" = renderers ]; then
         cp -R "$inputs/saves" "$folder/console/saves"
         # The game shows their dates, so they lie in its memory.
         find "$folder/console/saves" -exec touch -t 202612241200 {} +
@@ -105,6 +106,14 @@ case $job in
         play exact-fight exact-fight 120 || failed=1
         play fight fight 120 "${program_as_played[@]}" AVPE_TEST_SPEED=1 || failed=1
         play fight-fast fight 120 "${program_as_played[@]}" || failed=1
+        ;;
+    # The same fight as fast as it goes, by Metal and by MoltenVK, in turns, so that a warm Mac tells on both.
+    renderers)
+        for turn in 1 2; do
+            for renderer in metal vulkan; do
+                play "$renderer-$turn" fight 120 "${program_as_played[@]}" AVPE_TEST_RENDERER=$renderer || failed=1
+            done
+        done
         ;;
     save) play save save 120 "${program_as_played[@]}" AVPE_TEST_SPEED=1 || failed=1 ;;
     *) echo "no such job: $job" >&2; exit 2 ;;

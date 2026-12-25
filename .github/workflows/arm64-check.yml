@@ -1,15 +1,15 @@
 # The console core and its tests on arm64 computers, without the game: no file of the game and no BIOS ever comes here.
 # Started by hand for a branch of the port, with the console core that branch names:
-#   gh workflow run arm64-check.yml --ref arm64 [-f part=app]
+#   gh workflow run arm64-check.yml --ref arm64 [-f part=app|looks]
 name: arm64 check
 
 on:
   workflow_dispatch:
     inputs:
       part:
-        description: The tests of the console core, or the Mac app
+        description: The tests of the console core, the Mac app, or light and mist on a Mac
         type: choice
-        options: [tests, app]
+        options: [tests, app, looks]
         default: tests
 
 permissions: {}
@@ -114,6 +114,59 @@ jobs:
         with:
           name: picture-mac
           path: build/avpe-test-data/console-rom/boot-screen.png
+
+  # Light and mist over the 3D world are Vulkan shaders: here through MoltenVK, beside the same world by Metal without them.
+  looks:
+    if: inputs.part == 'looks'
+    runs-on: macos-15
+    timeout-minutes: 60
+    permissions:
+      contents: read
+    steps:
+      - run: >-
+          brew install --quiet ninja sdl3 webp lz4 zstd jpeg-turbo libpng freetype plutovg plutosvg rapidyaml shaderc llvm lld
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          submodules: recursive
+          persist-credentials: false
+      # MoltenVK as the app has it.
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: build/deps
+          key: mac-libraries-${{ hashFiles('thirdparty/pcsx2/.github/workflows/scripts/macos/**') }}
+          fail-on-cache-miss: true
+      # Light and mist are on main only, until this branch stands on it.
+      - run: |
+          git fetch -q --depth 1 origin main
+          git checkout -q FETCH_HEAD -- thirdparty/avpe-decomp thirdparty/symbol-constants
+          git submodule update -q --init thirdparty/avpe-decomp thirdparty/symbol-constants
+          git config --global user.name check
+          git config --global user.email check@localhost
+          git -C thirdparty/pcsx2 fetch -q --unshallow --filter=blob:none origin HEAD
+          git -C thirdparty/pcsx2 fetch -q --filter=blob:none origin main
+          git -C thirdparty/pcsx2 merge -q -X ours -m "for this check" FETCH_HEAD
+          git -C thirdparty/pcsx2 submodule update -q --init --recursive
+      - run: >-
+          cmake -S thirdparty/pcsx2 -B build/looks -G Ninja -DCMAKE_BUILD_TYPE=Release -DENABLE_QT_UI=OFF -DUSE_BACKTRACE=OFF
+          -DCMAKE_PREFIX_PATH="$(brew --prefix);$(brew --prefix jpeg-turbo);$(brew --prefix curl)"
+      - run: cmake --build build/looks --target core_test
+      - timeout-minutes: 10
+        run: |
+          cp -r thirdparty/pcsx2/bin/resources rom-test
+          make -s -C thirdparty/pcsx2/3rdparty/openps2bios BUILD="$PWD/rom-build" CC="$(brew --prefix llvm)/bin/clang" LD="$(brew --prefix lld)/bin/ld.lld" OBJCOPY="$(brew --prefix llvm)/bin/llvm-objcopy" PYTHON=python3
+          mkdir -p rom-test/firmware && cp rom-build/OpenPS2BIOS.bin rom-test/firmware/
+          for shader in thirdparty/pcsx2/pcsx2/GS/Renderers/Metal/*.metal; do
+            xcrun metal -ffast-math -std=macos-metal2.3 -target air64-apple-macos11.0 -o "rom-build/$(basename "$shader").air" -c "$shader"
+          done
+          xcrun metallib -o rom-test/Metal23.metallib rom-build/*.air
+          packaging/macos/looks.sh "$(find build/looks -name core_test -type f -perm +111 | head -1)" rom-test build/deps/lib looks
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: looks-mac
+          path: |
+            looks/*/log
+            looks/*/world-look.png
 
   app:
     if: inputs.part == 'app'
