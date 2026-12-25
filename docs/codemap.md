@@ -222,6 +222,7 @@ tools/                         project automation and control clients
 ├── run_control_test.py        surfaceless and silent test process owner
 ├── play_product.py            the product in a headless Gamescope, a Windows one under Wine: keys, mouse, pictures
 ├── virtual_pad.c              a pad only the product sees (`play_product.py --pad`)
+├── stand_in_portal.py         a desktop's file window on a bus of its own (`play_product.py --portal`)
 ├── verify.py                  local verification gates
 ├── raw2352.py                 disc-sector conversion
 └── ghidra_scripts/            maintainer-only RE extraction
