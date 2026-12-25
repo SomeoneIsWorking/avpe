@@ -98,6 +98,18 @@ The game itself on the Ally at 1080p, alone, all on, from the first seconds of t
 runs, 59.4 to 60.1 frames a second, one or two of about 660 frames later than 25 ms, no look left out; with the textures kept, 59.8 and
 60.0. Before, making textures during the load used up the chip's power, and some fights then began at 20 to 30.
 
+At 4K on the Ally, alone, scenes replayed at six times the PS2's resolution, two rounds, in ms of the graphics card for a frame, finer textures in all:
+
+| | Smooth only | and mist | and light | All |
+|---|---|---|---|---|
+| Mist all over the ground (Alien 7) | 14.9 | 16.0 | 32.9 | 33.6 |
+| Flames (Alien 2) | 16.0 | 18.7 | 39.1 | 40.3 |
+| The big fight, flames | 15.4 | 17.8 | 30.7 | 32.3 |
+| Thin mist (Predator 3) | 11.4 | 12.2 | 28.8 | 29.2 |
+
+So mist costs 1 to 3 ms at most and light 15 to 23. A frame has 16.7: light has no place at 4K on such a chip, and the game leaves it out there
+by itself; in a fight with flames mist too. The card stayed at 800 MHz in all of these. A desktop card at 4K is not measured.
+
 The Windows program under Wine: with Vulkan all of it is drawn, lava's light too; with Direct3D 11 the finer textures, and no light or mist.
 
 ## Left
