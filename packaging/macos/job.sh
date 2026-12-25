@@ -31,7 +31,7 @@ play() {
     shift 3
     local folder="$work/$name"
     mkdir -p "$folder/console" "$out/$name"
-    if [ -d "$inputs/saves" ]; then
+    if [ "$job" = fight ]; then
         cp -R "$inputs/saves" "$folder/console/saves"
         # The game shows their dates, so they lie in its memory.
         find "$folder/console/saves" -exec touch -t 202612241200 {} +
