@@ -51,6 +51,10 @@ is given the right one in place of a copy with the other device's words. A tutor
 original's; its button pictures are drawn by `PadButtons` for the controller used last, by SDL's kind of it. A short text that stood
 in the middle of something keeps its middle.
 
+A key in such a text, the player's own or one that is always the same, is drawn as the cap the menus have; for a controller the button
+that starts is. In a wording it stands in braces; `TextKeys` finds its letters among those `CzFont::Render` laid out and moves the rest
+of the line aside.
+
 In Options, Controls, the picture of a PS2 pad gives way to a list of the buttons of the controller in use (`PadControlsPage`), for the
 layout with the focus; the three layouts stay the game's to choose from.
 
