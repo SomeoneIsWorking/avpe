@@ -6,10 +6,12 @@
 960 tap cross
 1010 picture saves
 1020 tap cross
-1060 picture chosen
+1024-1064/4 picture
 1080 tap cross
-1090-1390/20 picture
+1190 picture briefing
 1200 tap start
+1204-1264/6 picture
+1350 picture
 1400-2600/150 tap triangle
 1500-2500/250 picture
 2600 end
