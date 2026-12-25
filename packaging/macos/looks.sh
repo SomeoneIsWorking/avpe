@@ -17,11 +17,11 @@ for how in vulkan-1 vulkan-0 metal-0; do
     echo "== $how"
     grep -a 'world look\|VK:\|MoltenVK version\|GPU requested\|mvk-error\|OK \]\|FAILED' "$out/$how/log" | head -60 || true
 done
-for how in vulkan-0 metal-0 vulkan-1 metal-1; do
+for how in vulkan metal; do
     mkdir -p "$out/layers-$how"
     (
         cd "$out/layers-$how"
-        export DYLD_FALLBACK_LIBRARY_PATH=$libraries AVPE_TEST_RESOURCES=$resources AVPE_TEST_RENDERER=${how%-*} AVPE_PROBE_ANY=${how#*-}
+        export DYLD_FALLBACK_LIBRARY_PATH=$libraries AVPE_TEST_RESOURCES=$resources AVPE_TEST_RENDERER=$how
         exec perl -e 'alarm 120; exec @ARGV' "$program" --gtest_filter='GroundLayers.*'
     ) > "$out/layers-$how/log" 2>&1 || failed=1
     grep -a 'ground layers\|OK \]\|FAILED' "$out/layers-$how/log" || true
