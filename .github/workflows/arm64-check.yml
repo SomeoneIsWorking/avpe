@@ -21,7 +21,9 @@ jobs:
             image: 836290ceb325c2ae577b5c0a7535c42c15bbcbb4b9719d49100ce48cfebb3109
     runs-on: ${{ matrix.runner }}
     # The same distribution as the build computers, by its fixed name.
-    container: registry.fedoraproject.org/fedora@sha256:${{ matrix.image }}
+    container:
+      image: registry.fedoraproject.org/fedora@sha256:${{ matrix.image }}
+      options: --shm-size=2g # the console's memory lies there
     timeout-minutes: 90
     permissions:
       contents: read
