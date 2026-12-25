@@ -62,7 +62,11 @@ jobs:
           path: |
             vu-outcomes.txt
             vu_expected.inl
-            build/avpe-test-data/console-rom/boot-screen.png
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: picture-${{ runner.arch }}
+          path: build/avpe-test-data/console-rom/boot-screen.png
 
   # Pages of 16 KB, and code that may be written or run, never both at once.
   mac:
@@ -100,5 +104,5 @@ jobs:
       - if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: mac
+          name: picture-mac
           path: build/avpe-test-data/console-rom/boot-screen.png
