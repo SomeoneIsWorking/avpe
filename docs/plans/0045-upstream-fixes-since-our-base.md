@@ -1,54 +1,72 @@
 ---
 id: 45
 title: PCSX2's fixes since our base
-status: planned
+status: done
 created: 2026-12-25
 ---
 
-PCSX2 has fixed its recompilers, interpreters and devices since our base (`e1dd0a085`, 2026-08-24). The new arm64 code has the
-matching fixes where it had the same fault (plan 0041). The x86 recompilers and the interpreters stay as they are until this plan is
-done, because the game was played and measured with them.
+PCSX2 has fixed its recompilers, interpreters and devices since our base (`e1dd0a085`, 2026-08-24). The arm64 code has the matching fixes where
+it had the same fault (plan 0041). This is about x86, which most players have and with which the game was played and measured.
 
-Read from the messages and changes only; none was seen to go wrong in this game.
+## How it was judged
 
-## Wanted
+- **By the game's program:** a search of its code for the instructions each fix is about.
+- **By the game itself:** the 19 commits marked "tried", all in one build, against the same tree without them. Marine 1 for 1800 frames and the
+  fight of Marine 2 from a save for 3600, by the PS2's clock and drawn in software, where a build repeats itself exactly (`game_run_tests.cpp`, on branch
+  `arm64`). **Memory and cycle are the same at all 32 and 62 marks, the 18 pictures the same files, the instructions within 0.3 %.** So none of
+  them mends anything in these runs, and none costs anything. All 1,270 core tests pass with them, the VU programs with x86's outcomes among them.
+- **By a small test** where a fault can be shown without the game.
 
-| commit | what it repairs | why here |
+## Taken
+
+Each fails its test without the fix and passes with it (`upstream_fix_tests.cpp`).
+
+| commit | what it repairs | why |
 |---|---|---|
-| `08745a627`, `bf334ae6f` | VU1's own thread: a deadlock where its ring buffer starts over, a partial packet | the thread is on where the device has cores for it |
-| `62a79afff`, `222285122`, `854604401` | widths and counts of VU cycles | after long play the upper half matters |
-| `4102a0bd2`, `2fb06a920`, `ebaf0a9a5`, `ec637ff97` | VU recompiler: blocks reused with other flags, clamped registers kept as unchanged, MFIR | every model goes through VU1 |
-| `d20a95c38` | order of a reset through FBRST | |
-| `efa18efcb`, `469f33db7`, `73cbc95f7`, `86f456a74` | FPU: a source register changed by clamping, MADD's operands, flags changed by a swapped delay slot | the game's own arithmetic |
-| `6916b1add`, `29ea20f06`, `0ffbb17d4`, `c834987ad`, `9f3b18f32`, `a731fc16c` | EE: DIV, LWR, PMADDUW, JALR with a swapped delay slot, MTPS | LWR's fault is in our tests as known on x86 |
-| `2cfd8d3b1`, `e35bdddab`, `f0c84e938` | IOP recompiler: constants, code loaded by a device | |
-| `cddc48935`, `a886f8efd`, `e1bbcfc41` | VIF: masks, reads and writes past the end | models and films pass through it |
-| `3ca4302bc`, `52d8dc7eb`, `5f168815d` | IPU: picture modes, length of DATA, damaged slices | the films |
-| `cf68d5193` | SPU2: a voice switched on and off at once | |
-| `1e4f91a1c`, `68cca1216` | CDVD: speed over the disc, read ahead | only where the port does not answer the read itself |
+| `08745a627` | VU1's own thread: a ring filled to the last word looked like an empty one, and all in it was lost, or both sides waited for each other | the thread is on for nearly every player; it takes 16 MB waiting to happen, so it is rare, but it would be a freeze |
+| `cf68d5193` | sound: of two writes that switch voices on between two samples only the last counted | sounds that start together; heard only by who misses one |
+| `29ea20f06` | LWR cleared the register's upper word where it loads a part of the lower | the game uses it in 27 places, all of them pairs that load the whole word, so it changes nothing here; it takes a known fault off the list |
 
-Beside upstream's: x86's `recRAMCopy` is a byte array indexed by the address divided by four (`iR5900.cpp`), so neighbouring blocks overwrite each other's
-copy and are translated again without need. Indexed by the address, for which the array is long enough, it saves those translations; seen while
-arm64 was compared (plan 0041). It moves events by a few cycles, so it wants the five-minute run too.
+## Not taken
 
-Also our own: a block of the main processor ends where another begins that exists, so the PS2's clock depends on what was thrown away before. On
-arm64 a block's length follows from its code alone (plan 0041). The same rule on x86 is one line, and makes both the same to the cycle.
+| commit | why not |
+|---|---|
+| `4102a0bd2`, `2fb06a920`, `ebaf0a9a5`, `ec637ff97`: VU recompiler (tried) | none changes an outcome that can be shown: all VU programs of the tests give the same as before, and so does the game. They reach into how every model is drawn, and nothing here asks for them |
+| `d20a95c38`: order of a reset through FBRST (tried) | one place, at the start, resets VU1 alone |
+| `efa18efcb`, `469f33db7`, `73cbc95f7`, `86f456a74`: FPU (tried) | the same results in the game; `469f33db7` is for a mode that is off |
+| `6916b1add`, `0ffbb17d4`, `c834987ad`, `9f3b18f32`, `a731fc16c`: DIV, PMADDUW, JALR, MTPS (tried) | PMADDUW and the JALR forms do not occur; MTPS in three places of the library |
+| `2cfd8d3b1`, `f0c84e938`: second processor (tried) | the same in the game |
+| `e35bdddab` | code loaded by the network adapter, which is not there |
+| `62a79afff` | only with a hack that is off |
+| `222285122`, `d69c14fde` | raise the version of save states, and with it refuse saves of players |
+| `854604401`, `cddc48935` | the interpreter and an older VIF, neither runs in the product |
+| `a886f8efd`, `e1bbcfc41` | VIF reads and writes past the end; nothing of it was seen |
+| `bf334ae6f` | needs single packets of 7 MB for the graphics |
+| `3ca4302bc`, `52d8dc7eb`, `5f168815d` | IPU: the films play right, and the change moves their time |
+| `1e4f91a1c`, `68cca1216` | the disc's speed; the port answers the reads itself |
+| `d9dcb0abd`, `969c3b54b` | how copies of translated words are compared, on which our own blocks depend (`EECallShuttle`) |
+| the interpreters' fixes | they run in tests only |
 
-## Only for the tests
+Nothing of the GS, Qt, the debugger and memory cards was looked at. All of this comes by itself with the next change of our base; until then a fix is worth
+taking alone only when something in the game asks for it.
 
-The interpreters do not run in the product. `1dff55d64`, `6d05c7ef1`, `d015b27b9`, `be8d00ac3`, `d2bb32f5c`, `23d8b859c`, `3f682f675`,
-`ecd94f0d5`, `d9a3f2b48`, `b4d6e2aa7`, `e149fdeca` would take cases out of the tests' `Corrected()`.
+## A block's length by its code alone: not on x86 for now
 
-## Not wanted
+On x86 a block of the main processor ends where another begins that exists already, so the PS2's clock depends a little on what was
+translated before. On arm64 its length follows from its code alone (plan 0041). The same rule on x86 is one line. The other candidate is
+`recRAMCopy`, x86's copy of the words a block was made from: a byte array indexed by the address divided by four (`iR5900.cpp`), so neighbouring blocks
+overwrite each other's copy and are translated again without need. Measured in the two runs above, instructions of the main processor's thread
+in thousand millions:
 
-`d69c14fde` raises the version of save states and with it refuses the players' own F5 saves. `d9dcb0abd` and `969c3b54b` change how the
-copies of translated words are compared, which our own blocks depend on (`EECallShuttle`): only with a look of its own. Nothing of the
-GS, Qt, the debugger and memory cards.
+| | as it is | the rule | `recRAMCopy` by the address | both |
+|---|---|---|---|---|
+| Marine 1, 1800 frames | 50.5 | 569 | 50.0 | 49.9 |
+| the fight, 3600 frames | 94.4 | 2,238 | 93.0 | 92.7 |
+| marks that differ from now | | 30 of 32, 60 of 62 | the same | the same |
 
-## Steps
+- **The rule alone makes the main processor 11 and 24 times dearer**, as blocks then lie over each other and `recRAMCopy` never matches.
+- **Both together cost nothing and save 1 to 2 % of that one thread**, and give the memory and cycle of the rule alone.
+- **Neither is taken:** each moves the clock at nearly every mark, for a gain no player can see, and the game was played and measured as it is. If
+  x86 and arm64 are to run alike to the cycle one day, it has to be both, never the rule alone, with the long run compared anew.
 
-1. One group a commit, authorship kept (`git cherry-pick -x`), in the order of the table.
-2. After each: core tests on Linux and Windows, and on arm64. The tests' list of what is known wrong on x86 gets shorter with the EE and FPU
-   groups; the expectations of the VU tests are written anew only where the commit says why.
-3. The five-minute run of Marine 2 with the same orders, before and after the VU and the IPU group: pictures, instructions retired.
-4. A film each, a save made before and loaded after.
+To compare x86 with arm64, build x86 with both (plan 0041).

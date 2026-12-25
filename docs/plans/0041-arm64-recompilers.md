@@ -139,9 +139,8 @@ Each is fixed on the way in, with a test that fails without the fix.
     jump goes astray. `ArmConstantPool` checks for 8 free bytes and writes 16. Both are upstream's own code.
 
 Upstream has since fixed faults that the arm64 code copied: `4102a0bd2` (mask of the flag hack in the state compare), `62a79afff` (width of
-`xgkicklastcycle`), `d20a95c38` (order of the FBRST reset). Not in the arm64 code, by reading: `29ea20f06` (LWR). The
-other upstream fixes to x86 and the interpreter since our base, `d9dcb0abd` to `e149fdeca`, about 40, change the x86 builds. They are
-not part of this work until that is decided; the interpreter's (`1dff55d64`, `6d05c7ef1`, `d015b27b9`, `be8d00ac3`, `d2bb32f5c`) matter
+`xgkicklastcycle`), `d20a95c38` (order of the FBRST reset). Not in the arm64 code, by reading: `29ea20f06` (LWR). Which
+of the others x86 took is in plan 0045, and `upstream_fix_tests.cpp` runs on arm64 too; the interpreter's (`1dff55d64`, `6d05c7ef1`, `d015b27b9`, `be8d00ac3`, `d2bb32f5c`) matter
 to step 3, for the tests compare with it.
 
 ### Our own changes that reach into the x86 recompilers
@@ -228,8 +227,8 @@ qemu, up to frame 96:
 
 So the PS2's clock depended on which blocks had been thrown away before. Now a block's length follows from its code alone, on arm64
 (`FindEnd` in `aR5900.cpp`, test `OtherBlocksDoNotMoveTheClock`). x86 keeps its rule, with which the game was played and measured (plan 0045). **To
-compare, x86 is built with the same rule** (`$M/x86shape.patch`, one line); the patch of `recRAMCopy` is not needed any more, since
-translating a block again changes nothing now. Marine 1, 30 marks up to frame 1800: arm64 with 16 KB pages and x86 are the same in memory and cycle.
+compare, x86 is built with the same rule and with `recRAMCopy` indexed by the address** (`$M/x86shape.patch`, `$M/recramcopy.patch`): the rule alone
+gives the same marks but takes far longer (plan 0045). Marine 1, 30 marks up to frame 1800: arm64 with 16 KB pages and x86 are the same in memory and cycle.
 
 The second processor's blocks still end where another begins. What is thrown away there goes by the word written, not by a page, so every
 computer does the same.
