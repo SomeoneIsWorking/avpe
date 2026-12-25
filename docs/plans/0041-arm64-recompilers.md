@@ -44,11 +44,29 @@ The review below settled `acdcc8a9e`: it comes from ARMSX2 and is not taken.
 ## Steps
 
 1. Done 2026-12-25: review the code at the cut, file by file, against the x86 recompilers (below).
-2. Bring it to our base, then the upstream fixes to the x86 recompilers since then that apply to both (2026-11-20 to 11-29).
-3. Block tests for each unit, EE, FPU, MMI, COP2, IOP, VU0, VU1: the same blocks and inputs through arm64, the interpreter and, on
-   x86-64, its recompiler. Where the two old ones differ from each other, the difference is written down, not averaged.
+2. Done 2026-12-25: the instruction parts brought in with their authorship, the block compilers of both processors written from x86,
+   the faults below mended. Upstream's later fixes to the vector units (`4102a0bd2`, `62a79afff`, `d20a95c38`, `ebaf0a9a5`, `2fb06a920`,
+   `ec637ff97`) are in the arm64 code only; the others are plan 0045.
+3. Done 2026-12-25: tests for each unit, and the console's own ROM up to its picture (below).
 4. The game on the Mac: the first missions, the same steps and pictures as on Linux, then its cost.
 5. The Mac package, signed as the other ports' are.
+
+## Tests
+
+`.github/workflows/arm64-check.yml`, started by hand, runs them on arm64 Linux, x86-64 Linux and an arm64 Mac, without any file of the game.
+
+- **Main processor** (`ee_block_tests.cpp`, `ee_program_tests.cpp`): each instruction against the interpreter; float instructions against
+  what x86's recompiler does, for the interpreter differs from both. Changed code, links between blocks, exceptions, waits, hooks.
+- **Second processor** (`iop_program_tests.cpp`): against its interpreter.
+- **Vector units** (`vu_program_tests.cpp`): 469 cases, single instructions, random programs, branches and loops, as programs and as instructions of
+  the main processor. The outcome has to be x86's, held as checksums in `vu_expected.inl`. Sixteen programs are not compared;
+  the test names each with its reason: NaNs, and two faults of x86 that upstream has mended.
+- **The whole console** (`console_rom_tests.cpp`): OpenPS2BIOS starts without a disc and asks for one, in the software renderer. On arm64 Linux the
+  picture is the same file, byte for byte, as on x86-64.
+
+The tests found one fault more in the code taken over: the constants of the arc tangent (`EATAN`) stood in the wrong order.
+
+Not there: fastmem, `FpuMulHack` and `GoemonTlbHack` (other games'), breakpoints on memory.
 
 ## Review of the cut (2026-12-25)
 
