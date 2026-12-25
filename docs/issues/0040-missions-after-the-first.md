@@ -59,3 +59,4 @@ The game's own means, no change of the program: in the profile's record (`BASLUS
   After a win F9 says so, goes on to the screen with Next Level and loads from there (`QuickSave::StepAfterWin`).
 - [x] After F9 the first click with the mouse not moved since went to the middle of the picture: the load makes a new pointer in the
   game. A press now tells it the place first (`HostPointerInput::Press`).
+- [x] A dark square beside the Processor of Marine 7: issue 0053.
