@@ -76,9 +76,7 @@ in the software renderer:
 - The big fight of Marine 2, loaded from a player's save made on x86: the same at all 60 marks, up to frame 3600. A save made on arm64 loads on x86.
 - Two faults showed only this way, both with a test now: the time of reading the status register was counted earlier than on x86, and the
   waiting second processor stopped where x86 goes on to its next event. Neither was visible in play.
-- For the comparison x86 is built with `recRAMCopy` indexed by address. As it is, its index is the address divided by four into an array of
-  bytes, so the copies of neighbouring blocks overwrite each other and blocks are translated again without need, which moves events by some
-  cycles. Harmless, and left alone (plan 0045).
+- For the comparison x86 is built with one rule of arm64's: a block does not end where another begins (below, the size of the computer's pages).
 - qemu is too slow for the game's time, and the port then lets the game draw fewer frames; `FramePace::IgnoreHost` turns that off for such a run.
 
 Not there: fastmem, `FpuMulHack` and `GoemonTlbHack` (other games'), breakpoints on memory.
@@ -202,15 +200,24 @@ None is waiting. Results also lie in `~/agents/queue/<job>/results` for a week.
 - The graphics card's time by Metal reads 0 but for the marks after a picture: without a window Metal hands its work over only then
   (`BeginPresent`), all at once. It says nothing yet, and by MoltenVK nothing is measured on a real Mac.
 
-### Open question: why does the page size of the host move the game's clock?
+### The size of the computer's pages, and the game's clock
 
-It has to be explained, not only matched by a reference with 16 KB. Seen with the arm64 program under qemu, 16 KB against 4 KB, Marine 1 from
-power-on: the memory is the same at frame 90, at 95 a time the game has read (0x367378) is 0x1b704b, not 0x1b7057, 12 ticks less, and seven words in all
-follow from it; at 105 it is one tick, and twelve words. The number of cycles at each mark is the same. So one path through the code costs a
-few cycles less or more. **Suspected, not shown**: `dyna_page_reset` and the write protection work by the host's page, so with 16 KB other blocks are
-thrown away and translated anew, and blocks that begin in another place round their cycles otherwise. If that is it, the game's time depends on when a
-block was translated, and it must not. To find it: log each translated block's start, length and cycles in both builds up to frame 95, and
-take the first that differs. The player's program counts one cycle a block, so there the number of blocks matters.
+With pages of 16 KB the game read another time from frame 95 on. **Shown** by a log of every block and every event test in both arm64 builds, under
+qemu, up to frame 96:
+
+- 612,197 event tests are the same in both. The next differs by cycles: in the console's own code, after `0x80019298`.
+- The block at `0x80019314` has 72 instructions where nothing is translated behind it, and 40 where a block already begins at `0x800193b4`. Both
+  forms occur in both builds, for a block ended where another began that existed, on arm64 as on x86.
+- Each block rounds its cycles, so the two forms cost differently. Which one is made depends on what was thrown away before, and
+  that goes by the computer's page: with 16 KB a write into the page beside takes this code away too, some 200 cycles before it is needed again.
+
+So the PS2's clock depended on which blocks had been thrown away before. Now a block's length follows from its code alone, on arm64
+(`FindEnd` in `aR5900.cpp`, test `OtherBlocksDoNotMoveTheClock`). x86 keeps its rule, with which the game was played and measured (plan 0045). **To
+compare, x86 is built with the same rule** (`$M/x86shape.patch`, one line); the patch of `recRAMCopy` is not needed any more, since
+translating a block again changes nothing now. Marine 1, 30 marks up to frame 1800: arm64 with 16 KB pages and x86 are the same in memory and cycle.
+
+The second processor's blocks still end where another begins. What is thrown away there goes by the word written, not by a page, so every
+computer does the same.
 
 ### To go on
 

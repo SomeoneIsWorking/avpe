@@ -31,6 +31,9 @@ Beside upstream's: x86's `recRAMCopy` is a byte array indexed by the address div
 copy and are translated again without need. Indexed by the address, for which the array is long enough, it saves those translations; seen while
 arm64 was compared (plan 0041). It moves events by a few cycles, so it wants the five-minute run too.
 
+Also our own: a block of the main processor ends where another begins that exists, so the PS2's clock depends on what was thrown away before. On
+arm64 a block's length follows from its code alone (plan 0041). The same rule on x86 is one line, and makes both the same to the cycle.
+
 ## Only for the tests
 
 The interpreters do not run in the product. `1dff55d64`, `6d05c7ef1`, `d015b27b9`, `be8d00ac3`, `d2bb32f5c`, `23d8b859c`, `3f682f675`,
