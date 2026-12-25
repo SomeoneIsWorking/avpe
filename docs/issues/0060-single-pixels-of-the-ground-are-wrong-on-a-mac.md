@@ -1,5 +1,5 @@
 ---
-id: 59
+id: 60
 title: Single pixels of the ground are wrong on a Mac
 status: in-progress
 symptom: on Apple's graphics chips the ground shows faint single pixels, darker or lighter than those around them, in dotted lines when enlarged
