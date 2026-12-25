@@ -4,7 +4,7 @@
 # numbers go to <out>, never a save, a state or memory. It ends at once, with 75, when the Mac gets hot or its user needs it.
 #
 #   marine  Marine 1 to the first orders: by the PS2's clock, for its checksums to be held against x86's, then as the program
-#   fight   the big fight by the PS2's clock, for its checksums too, then at the game's speed, then as fast as the Mac can
+#   fight   the big fight by the PS2's clock, for its checksums too, then at the game's speed as the program plays it, then by Metal
 #   wakes   how late the Mac wakes a program, by how it sleeps
 #   save    a save and a load in Marine 1
 #   renderers  the fight by Metal, through MoltenVK, and there with light and soft mist, and what each costs the graphics card
@@ -115,7 +115,7 @@ play() {
     return $result
 }
 
-program_as_played=(AVPE_TEST_CLOCK=device AVPE_TEST_SCALE=3)
+program_as_played=(AVPE_TEST_CLOCK=device AVPE_TEST_SCALE=3 AVPE_TEST_LOOK=1)
 failed=0
 case $job in
     marine)
@@ -125,15 +125,15 @@ case $job in
     fight)
         play exact-fight exact-fight 120 || failed=1
         play fight fight 120 "${program_as_played[@]}" AVPE_TEST_SPEED=1 || failed=1
-        play fight-fast fight 120 "${program_as_played[@]}" || failed=1
+        play fight-metal fight 120 "${program_as_played[@]}" AVPE_TEST_SPEED=1 AVPE_TEST_LOOK=0 AVPE_TEST_RENDERER=metal || failed=1
         ;;
     # The same fight as fast as it goes, by Metal, by MoltenVK, and by MoltenVK with light and soft mist, in turns, so that a warm Mac
     # tells on all.
     renderers)
         for turn in 1 2; do
-            play "metal-$turn" fight 120 "${program_as_played[@]}" AVPE_TEST_RENDERER=metal || failed=1
-            play "vulkan-$turn" fight 120 "${program_as_played[@]}" AVPE_TEST_RENDERER=vulkan || failed=1
-            play "look-$turn" fight 120 "${program_as_played[@]}" AVPE_TEST_RENDERER=vulkan AVPE_TEST_LOOK=1 || failed=1
+            play "metal-$turn" fight 120 "${program_as_played[@]}" AVPE_TEST_LOOK=0 AVPE_TEST_RENDERER=metal || failed=1
+            play "vulkan-$turn" fight 120 "${program_as_played[@]}" AVPE_TEST_LOOK=0 AVPE_TEST_RENDERER=vulkan || failed=1
+            play "look-$turn" fight 120 "${program_as_played[@]}" AVPE_TEST_RENDERER=vulkan || failed=1
         done
         ;;
     # How late this Mac wakes a program without a window.
