@@ -15,6 +15,6 @@ for how in vulkan-1 vulkan-0 metal-0; do
         failed=1
     fi
     echo "== $how"
-    grep -a 'world look\|VK:\|Vulkan\|MoltenVK\|GPU\|Metal\|rror\|OK \]\|FAILED' "$out/$how/log" | head -40 || true
+    grep -a 'world look\|VK:\|MoltenVK version\|GPU requested\|mvk-error\|OK \]\|FAILED' "$out/$how/log" | head -60 || true
 done
 exit $failed
