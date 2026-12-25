@@ -19,6 +19,7 @@ RESOURCES = "Contents/Resources"
 FRAMEWORKS = "Contents/Frameworks"
 FIRMWARE = f"{APP}/{RESOURCES}/firmware/OpenPS2BIOS.bin"
 ENTITLEMENTS = "thirdparty/pcsx2/pcsx2-avpe/mac/avpe.entitlements"
+MOLTENVK_LICENCE = "packaging/macos/MoltenVK.txt"
 _OF_THE_SYSTEM = ("/usr/lib/", "/System/Library/")
 _MACH_O = b"\xcf\xfa\xed\xfe"
 
@@ -31,6 +32,8 @@ def stage(root: Path, built: Path, version: str, prefix: Path, folder: Path) -> 
     shutil.copytree(built, app, symlinks=True)
     copy(root / LAUNCHER_MANIFEST, folder / LAUNCHER_MANIFEST)
     stage_licences(root, app / RESOURCES / "licences")
+    # Only this package has it, and the core's own list leaves it out.
+    copy(root / MOLTENVK_LICENCE, app / RESOURCES / "licences/MoltenVK.txt")
 
     plist = app / "Contents/Info.plist"
     about = plistlib.loads(plist.read_bytes())
@@ -100,6 +103,7 @@ def check(folder: Path) -> None:
         PROGRAM, "Contents/PlugIns/platforms/libqcocoa.dylib", f"{RESOURCES}/avpe.icns", f"{RESOURCES}/GameIndex.yaml",
         f"{RESOURCES}/Metal23.metallib", f"{RESOURCES}/fonts/Roboto-Regular.ttf", f"{RESOURCES}/firmware/LICENSE",
         f"{RESOURCES}/licences/PCSX2-GPLv3.txt",
+        f"{RESOURCES}/licences/MoltenVK.txt",
     )
     wanted = [folder / LAUNCHER_MANIFEST, *(app / part for part in parts)]
     problems = [f"missing {path.relative_to(folder)}" for path in wanted if not path.is_file()]

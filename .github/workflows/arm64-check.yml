@@ -146,6 +146,8 @@ jobs:
           git -C thirdparty/pcsx2 fetch -q --filter=blob:none origin main
           git -C thirdparty/pcsx2 merge -q -X ours -m "for this check" FETCH_HEAD
           git -C thirdparty/pcsx2 submodule update -q --init --recursive
+          # main counts the end of this struct twice, which only a Mac's compiler sees.
+          perl -0pi -e 's/(world_frame;\n)(\tfloat _pad\d;\n){3}/$1/' thirdparty/pcsx2/pcsx2/GS/Renderers/Metal/GSMTLSharedHeader.h
       - run: >-
           cmake -S thirdparty/pcsx2 -B build/looks -G Ninja -DCMAKE_BUILD_TYPE=Release -DENABLE_QT_UI=OFF -DUSE_BACKTRACE=OFF
           -DCMAKE_PREFIX_PATH="$(brew --prefix);$(brew --prefix jpeg-turbo);$(brew --prefix curl)"
