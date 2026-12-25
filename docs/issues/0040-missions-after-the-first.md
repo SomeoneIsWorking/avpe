@@ -49,3 +49,6 @@ The game's own means, no change of the program: in the profile's record (`BASLUS
   - scrolling at the window's edge: too slow in ours as well, by chance (issue 0050).
 - [ ] The Alien ambush south of the start in Predator 1: the game's own code runs it, not tried.
 - [x] Whether a film plays when a campaign is finished without the cheats: none can, the disc has only the three logos and the intro.
+- [x] F9 at "Press Enter to Continue" of a lost mission did nothing; it loads there now (`QuickSave::LoadsFrom`). After a win it waits for
+  the screen with Next Level: the game unlocks the next mission and writes the profile only after the prompt
+  (`GEndGameSaveProfileMenu::Process`), so a load before that lost the win.
