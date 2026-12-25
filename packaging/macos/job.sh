@@ -1,7 +1,7 @@
 #!/bin/bash
 # job.sh <marine|fight|save> <sha256 of tests.zip> <inputs> <games> <out>: the game on a Mac, for the queue of the machine's own
 # session. No window, no sound, everything in a folder of its own that is deleted at the end. Only pictures, the log and the
-# numbers go to <out>, never a save, a state or memory.
+# numbers go to <out>, never a save, a state or memory. It ends at once, with 75, when the Mac gets hot or its user needs it.
 #
 #   marine  Marine 1 to the first orders: by the PS2's clock, for its checksums to be held against x86's, then as the program
 #   fight   the big fight by the PS2's clock, for its checksums too, then at the game's speed, then as fast as the Mac can
@@ -14,7 +14,7 @@ steps=$(realpath "$(dirname "$0")")/job
 
 echo "$sum  $inputs/tests.zip" | shasum -a 256 -c -
 work=$(mktemp -d "${TMPDIR:-/tmp}/avpe.XXXXXX")
-program=
+program= stopped=
 finish() {
     [ -z "$program" ] || kill -KILL "$program" 2> /dev/null || true
     rm -rf "${work:?}"
@@ -24,6 +24,26 @@ unzip -q "$inputs/tests.zip" -d "$work"
 app="$work/AVPE.app/Contents"
 AVPE_TEST_DISC=$(find "$games" -name '*.chd' | head -1)
 export AVPE_TEST_DISC AVPE_TEST_RESOURCES="$app/Resources" TMPDIR=$work TZ=UTC
+
+# Why the Mac is not to be bothered now, or nothing. The queue pauses a job on a hot Mac, and its time stands still then: a gap
+# between two looks. The load counts this run's own three threads too.
+last_look=$(date +%s)
+too_much() {
+    local heat load now
+    now=$(date +%s)
+    if [ $((now - last_look)) -gt 15 ]; then
+        echo "the run was paused"
+        return
+    fi
+    # 0 nominal, 1 moderate, 2 heavy, and worse
+    heat=$(notifyutil -g com.apple.system.thermalpressurelevel 2> /dev/null | awk '{print $2}') || heat=
+    if [ "${heat:-0}" -ge 2 ]; then
+        echo "the Mac is hot (level $heat)"
+        return
+    fi
+    load=$(sysctl -n vm.loadavg 2> /dev/null | awk '{print $2}') || load=
+    awk -v busy="${load:-0}" -v cores="$(getconf _NPROCESSORS_ONLN)" 'BEGIN { if (busy + 0 > cores) print "the Mac is busy (load " busy ")" }'
+}
 
 # play <name> <steps> <most seconds> [variable=value...]
 play() {
@@ -39,15 +59,23 @@ play() {
     (cd "$folder" && exec env "$@" AVPE_TEST_STEPS="$steps/$file.steps" "$app/MacOS/core_test" --gtest_filter='GameRun.*') > "$folder/log" 2>&1 &
     program=$!
     local waited=0
+    last_look=$(date +%s)
     while kill -0 "$program" 2> /dev/null; do
-        # What else the Mac does, and whether it slows down for the heat.
-        if [ $((waited % 10)) = 0 ]; then
-            { echo "$waited s:$(uptime | sed 's/.*averages*://')"; pmset -g therm 2>&1 | grep -i 'limit\|level' || true; } >> "$out/$name/machine.txt"
+        if [ $((waited % 5)) = 0 ]; then
+            local reason
+            reason=$(too_much)
+            last_look=$(date +%s)
+            echo "$waited s:$(uptime | sed 's/.*averages*://'), heat $(notifyutil -g com.apple.system.thermalpressurelevel 2> /dev/null | awk '{print $2}')" \
+                >> "$out/$name/machine.txt"
+            if [ -n "$reason" ]; then
+                kill -KILL "$program"
+                stopped="$name: stopped after $waited s, $reason"
+            fi
         fi
         if [ "$waited" -ge "$most" ]; then
             sample "$program" 2 -mayDie > "$out/$name/hangs.txt" 2>&1 || true
             kill -KILL "$program"
-            echo "$name: not done after $most s" >&2
+            stopped="$name: not done after $most s"
         fi
         sleep 1
         waited=$((waited + 1))
@@ -59,6 +87,10 @@ play() {
     grep -v 'ds2 slot0\|NotConnected\|GSScreenshot' "$folder/log" > "$out/$name/log.txt" || true
     grep '^frame [0-9]*: [0-9]' "$folder/log" > "$out/$name/frames.txt" || true
     echo "$name: ended with $result after $waited s"
+    if [ -n "$stopped" ]; then
+        echo "$stopped" | tee "$out/stopped.txt" >&2
+        exit 75
+    fi
     return $result
 }
 
