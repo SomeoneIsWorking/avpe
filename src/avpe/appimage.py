@@ -44,7 +44,8 @@ FIRMWARE_MARK = b"OpenPS2BIOS"
 # What makes the finer textures; its licence goes with it.
 PICTURE_NETWORK = "usr/bin/resources/avpe/picture-network.dat"
 PICTURE_NETWORK_LICENCE = "usr/bin/resources/avpe/picture-network.LICENSE"
-_PERSONS_FOLDER = re.compile(rb"/(?:home|Users)/[A-Za-z0-9_.-]+/")
+# "runner" is nobody, but the account on GitHub's computers.
+_PERSONS_FOLDER = re.compile(rb"/(?:home|Users)/(?!runner/)[A-Za-z0-9_.-]+/")
 _FORBIDDEN_SUFFIXES = frozenset(
     {".bin", ".chd", ".cso", ".elf", ".irx", ".iso", ".nvm", ".p2s", ".ps2", ".rom", ".sav", ".zso"}
 )
