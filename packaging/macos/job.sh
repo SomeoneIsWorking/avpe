@@ -150,7 +150,7 @@ case $job in
             mkdir -p "$work/$renderer" "$out/$renderer"
             (cd "$work/$renderer" && AVPE_TEST_RENDERER=$renderer exec perl -e 'alarm 100; exec @ARGV' "$app/MacOS/core_test" --gtest_filter='TexelEdges.*') \
                 > "$out/$renderer/log.txt" 2>&1 || failed=1
-            cp "$work/$renderer/texel-edges.png" "$out/$renderer/" || true
+            cp "$work/$renderer"/texel-edges-*.png "$out/$renderer/" || true
             grep 'texel edges' "$out/$renderer/log.txt" || true
         done
         ;;
