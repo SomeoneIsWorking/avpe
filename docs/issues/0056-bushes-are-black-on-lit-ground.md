@@ -33,17 +33,25 @@ Not compared with a console or an unchanged PCSX2: 30 frames and the software re
 
 ## In the improved look
 
-`AVPE::DecorFog` (the fork's `pcsx2/AVPE/DecorFog.*`). The game makes such a model with full light and an opacity nothing else keeps, 125 or 126 of
-127. Before the corners are drawn the port finds the marked ones, takes each back to its place in the world, multiplies it by the fog of war there,
-in between the squares' corners as `RenderMap` does for the ground, and puts the opacity right. All renderers get it. The fog, the colours in the
-game's memory, saves and time stay the game's.
+`AVPE::DecorFog` (the fork's `pcsx2/AVPE/DecorFog.*`). The game makes such a model with full light and with another number for the way it is mixed, 7
+to 9 in place of 0 to 2. Both draw the same, but the others leave a bit in the GS's `ALPHA` register that the GS does not use and the game never sets
+([rendering notes](../../thirdparty/avpe-decomp/docs/notes/rendering.md), "What VU1 draws"). By that bit the port knows the marked draws. Before one
+is drawn, each corner is taken back to its place in the world and multiplied by the fog of war there, in between the squares' corners as `RenderMap`
+does for the ground. All renderers get it. The fog, the colours in the game's memory, saves and time stay the game's.
 
-- Tried first and dropped: a mark above 128 (VU1 never writes more than 127) and an opacity below 1 before the game asks whether a model
-  fades (it would then be sorted and mixed as one that does).
-- Painted green for a test, in Alien 1 and Predator 1: plants, bones and stalagmites were marked, all with opacity 0.95 or 1; no unit, egg,
-  building, ground or panel.
-- On the Ally at 1080p, alone, Marine 1's start for 18 s and a walk of 15 s, off and on: 59.9 frames a second and no late one in both. The game's
-  thread needs 0.7 % more cycles, the graphics thread 2.9 %.
+- Tried first and dropped: marks in the corners' opacity. Above 128 VU1 cuts them off; below 1 the game takes the model for a fading one; and 125 or
+  126 of 127, which worked, is also what anything that fades passes on its way.
+- Painted green for a test in all 21 missions, with walks, fights and cloaked Predators, and in Marine 2's big fight while 10 of 18 died: every
+  plant, tree, bone, stone, beam, crate and pipe, a floodlight with its cone, and the dead the level itself lays out; no unit, cloaked, dying or
+  dead, no egg, building, ground, mist, flame, blast, acid or panel. In a second tour nothing was marked, and no draw had the bit.
+- The missions' decor has opacity 0.95, 0.97 and 1, blended or not. All of it is shaded.
+- In play: F5 and F9, save and load from the menu, the next mission, and "Look of the world" to the PS2's and back, by pictures.
+- It asks for no shader that was not prepared.
+- Cost in Marine 2's big fight on the Ally at 1080p, alone on it, camera on the battle, three runs of 30 s with it and three without: 59.9 pictures
+  a second in all six. Later than 25 ms came 0, 8 and 0 pictures with it, 1, 0 and 3 without; none than 40. In the first 5 s, where all runs
+  show the same, the drawing thread has 17 % more instructions, 0.9 million a picture, by estimate 0.1 to 0.2 ms, and the game's thread 2 %. Later no two
+  fights are alike.
+- The Windows build's core tests pass under Wine, and Marine 1's start is right there with Vulkan and with Direct3D 11. Not on a Windows PC.
 
 Left as the game has it: a model that is fading, so for the 0.6 s in which large scenery appears it has one colour; large scenery whose own place
-was never seen is not drawn at all; decor of another opacity than those two; units and buildings.
+was never seen is not drawn at all; units and buildings.
