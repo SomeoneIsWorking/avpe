@@ -184,7 +184,7 @@ The jobs of `packaging/macos/job.sh`, one at a time. `$M` is `/mnt/Boy/avpe-arm6
 | `wakes` | exit 0 | below |
 | `fight` | `20261225-114418-avpe-ce97`, exit 0, with 0.3.0 and the three changes below | below |
 | `renderers` | `20261225-120131-avpe-d659`; four of its six runs whole, the fifth stopped at frame 3180 for a busy Mac (exit 75) | plan 0039, "Light and mist on a Mac": Vulkan is the Mac's first choice now |
-| `save` | `20261225-122626-avpe-3f8e` waits for room; `20261225-121626-avpe-1e62` was stopped at frame 1260 for a busy Mac, before it saved | not known yet |
+| `save` | `20261225-122626-avpe-3f8e`, exit 0, through MoltenVK; one before it was stopped for a busy Mac | after the load squad and view are as they were saved, and orders are followed; 60 frames a second but for the stops of plan 0039; at most 988 MB, heat 0 |
 
 The fight, by Metal at three times the PS2's resolution, without light and mist (the graphics card needs 3.0 ms a frame):
 
