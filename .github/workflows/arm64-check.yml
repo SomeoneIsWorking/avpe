@@ -109,7 +109,8 @@ jobs:
             xcrun metal -ffast-math -std=macos-metal2.3 -target air64-apple-macos11.0 -o "rom-build/$(basename "$shader").air" -c "$shader"
           done
           xcrun metallib -o rom-test/Metal23.metallib rom-build/*.air
-          AVPE_TEST_RESOURCES="$PWD/rom-test" "$(find build -name core_test -type f -perm +111 | head -1)" --gtest_filter='ConsoleRom.*' &
+          # MoltenVK comes with the app only.
+          AVPE_TEST_RENDERER=metal AVPE_TEST_RESOURCES="$PWD/rom-test" "$(find build -name core_test -type f -perm +111 | head -1)" --gtest_filter='ConsoleRom.*' &
           test=$!
           (sleep 90; sample $test 2 -mayDie; kill -9 $test) & # says where it hangs
           wait $test
