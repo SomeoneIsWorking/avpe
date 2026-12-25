@@ -28,8 +28,9 @@ export AVPE_TEST_DISC AVPE_TEST_RESOURCES="$app/Resources" TMPDIR=$work TZ=UTC
 
 # Why the Mac is not to be bothered now, or nothing. The queue pauses a job on a hot Mac, and its time stands still then: a gap
 # between two looks. The load counts this run's own three threads too.
+cores=$(getconf _NPROCESSORS_ONLN)
 last_look=$(date +%s)
-too_much() {
+too_much() { # <most load>
     local heat load now
     now=$(date +%s)
     if [ $((now - last_look)) -gt 15 ]; then
@@ -43,13 +44,28 @@ too_much() {
         return
     fi
     load=$(sysctl -n vm.loadavg 2> /dev/null | awk '{print $2}') || load=
-    awk -v busy="${load:-0}" -v cores="$(getconf _NPROCESSORS_ONLN)" 'BEGIN { if (busy + 0 > cores) print "the Mac is busy (load " busy ")" }'
+    awk -v busy="${load:-0}" -v most="$1" 'BEGIN { if (busy + 0 > most) print "the Mac is busy (load " busy ")" }'
+}
+
+# Bringing the job's files is work too, and the load tells of the last minute: until there is room for this run's threads.
+wait_for_room() {
+    local waited=0 reason
+    while last_look=$(date +%s); reason=$(too_much $((cores - 3))); [ -n "$reason" ]; do
+        if [ "$waited" -ge 600 ]; then
+            echo "not started, $reason" | tee "$out/stopped.txt" >&2
+            exit 75
+        fi
+        sleep 10
+        waited=$((waited + 10))
+    done
+    echo "$waited s until there was room"
 }
 
 # play <name> <steps> <most seconds> [variable=value...]
 play() {
     local name=$1 file=$2 most=$3
     shift 3
+    wait_for_room
     local folder="$work/$name"
     mkdir -p "$folder/console" "$out/$name"
     if [ "$job" = fight ] || [ "$job" = renderers ]; then
@@ -64,7 +80,7 @@ play() {
     while kill -0 "$program" 2> /dev/null; do
         if [ $((waited % 5)) = 0 ]; then
             local reason
-            reason=$(too_much)
+            reason=$(too_much "$cores")
             last_look=$(date +%s)
             echo "$waited s:$(uptime | sed 's/.*averages*://'), heat $(notifyutil -g com.apple.system.thermalpressurelevel 2> /dev/null | awk '{print $2}')" \
                 >> "$out/$name/machine.txt"
