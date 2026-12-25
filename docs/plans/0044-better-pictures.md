@@ -67,6 +67,9 @@ glow, then everything flat.
 - **Cloaked units** cast no shade or shadow: they are drawn after it.
 - **Mist** fades over 0.7 m in front of what it meets, thick sheets such as lava over less. It floats 0.8 m and more above flat ground, so
   it is as dense there as before.
+- **Leaves have edges one pixel wide.** The game tests a leaf's opacity against half and lets everything above it stand in the way of what
+  is drawn behind it later. In between lies a whole texel, mixed with the sky: a white outline at 8 times the PS2's resolution. The shader
+  narrows it to a pixel about the same half, so a leaf keeps its shape. Raising the game's test instead made flowers smaller and grass ragged.
 - **Frames go first.** When most of the turns of one second are late and the graphics card works over 80 % of the time, the light goes; if
   the next second is late too, the mist; only then does the game draw fewer frames. When the card has time the processor is what is slow,
   and the frames step down at once as before. Frames come back first, after 20, 80, then 320 s; a look comes back after the same rests and
