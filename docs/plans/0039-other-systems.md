@@ -57,10 +57,13 @@ revision (`pcsx2/arm64/` holds the VIF one and helpers), so they come first: pla
 
 The package: `tools/package_macos.py`, on a Mac. PCSX2's own library pins and bundle, macOS 11 as the oldest system, Metal, the
 player's data in `~/Library/Application Support/AVPE`. A hosted Mac makes it and starts it without the game, from an empty home,
-through MoltenVK and by Metal with MoltenVK taken out: `gh workflow run arm64-check.yml --ref arm64 -f part=app` (`packaging/macos/check.sh`).
-It is always `AVPE-macos-arm64.zip`, with `AVPE.app` in it; the release takes it by `--mac` (`tools/release.py`), and RecompLauncher's file then has to
-name `AVPE.app`. The licences lie in the app, MoltenVK's among them. It does not update itself: a player puts the new app over the old one,
-and the data is elsewhere.
+through MoltenVK and by Metal with MoltenVK taken out: `gh workflow run arm64-check.yml --ref main -f part=app` (`packaging/macos/check.sh`).
+It is always `AVPE-macos-arm64.zip`, with `AVPE.app` in it. 0.4.0 is the first release with it: `recomplauncher.json` names `AVPE.app` in
+`start.program` (`tools/release.py cut` refuses without it) and macOS 11 as the oldest system, and the README has the download, the first start and the
+data's folder. The release takes the package that a hosted Mac makes from the release's own commit, by `--mac`.
+The licences lie in the app, MoltenVK's among them. It does not update itself: a player puts the new app over the old one, and the data is elsewhere.
+
+Every program and library in the package is built for macOS 11 (the package's check demands it), but it was started on macOS 15 and 26 only.
 
 **The first start.** The app is signed without a developer's name and not checked by Apple, so Gatekeeper refuses it when it comes from the web:
 `spctl` says "rejected" on hosted Macs with macOS 15.8.3 and 26.7.3 (part `first-start`, `packaging/macos/first_start.sh`). What a player does, by
@@ -70,7 +73,14 @@ Security, "Open Anyway"; then "Open" when it asks again. From then on it opens a
 takes this away.
 
 In the player's window macOS 15 and 26 say: "“AVPE” Not Opened", "Apple could not verify “AVPE” is free of malware that may harm your Mac or compromise
-your privacy.", with the buttons "Move to Trash" and "Done". The right one is "Done"; the release notes have to say so.
+your privacy.", with the buttons "Move to Trash" and "Done". The right one is "Done"; the README says so, and the release notes have to.
+
+For the release notes, the Mac's part:
+
+> **Mac:** a first version for Apple silicon (M1 or newer, macOS 11 or newer), `AVPE-macos-arm64.zip`. Unpack it, move `AVPE.app` to Applications and open it.
+> Apple has not checked it, so macOS stops the first start with "“AVPE” Not Opened". Click "Done", not "Move to Trash"; then System Settings > Privacy &
+> Security, down to Security, "Open Anyway", and "Open". Light and soft mist are in it.
+> Tried by test runs on one Mac, an M2 with macOS 26, not played through; no controller tried on a Mac.
 
 **In a window on the Mac** (`packaging/macos/window_test.sh`, at most five minutes, by hand in the logged-in session): the player's program twice, then a
 battle of the test build twice, in a window of the same size. The job queue has no window and closes the folder where macOS keeps
@@ -118,7 +128,7 @@ Metal, unless the job `renderers` on a real Mac finds the game clearly slower wi
 | shaders | the ones of the other systems, unchanged | world.glsl (334 lines, ten passes) and the parts in tfx.glsl a second time, and again with every change |
 | picture | the same as on Linux: no pixel more than 6 of 255 away, 0.19 on average; without the looks the same as Metal's to the pixel | to be made the same |
 
-A hosted Mac can run it: `gh workflow run arm64-check.yml --ref arm64 -f part=looks` draws a made-up piece of world
+A hosted Mac can run it: `gh workflow run arm64-check.yml --ref main -f part=looks` draws a made-up piece of world
 (`world_look_tests.cpp`, 1920 x 1344) with no file of the game. A frame of it, on that virtual M1:
 
 | | a frame | the first 60 frames, with the making of the shaders |

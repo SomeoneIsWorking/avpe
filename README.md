@@ -12,25 +12,45 @@ AVPE, as this port is called for short, is not a recompilation. The original gam
 | ![Marines burning a rush of Aliens](docs/screenshots/marine.png) | ![Predators beside a pool of lava](docs/screenshots/predator.png) |
 | ![An Alien Queen and her brood](docs/screenshots/alien.png) | ![The PC Settings page](docs/screenshots/pc-settings.png) |
 
-New in 0.3.0:
+New in 0.4.0:
+
+- a first Mac version, for Apple silicon;
+- the graphics card's programs are built before the game needs them, so the first explosion or flame no longer stops the picture
+  (with Vulkan; it is done in the background, for longest at the first start);
+- plants and stones at the edge of sight are as light as the ground below them, not black;
+- on Linux the setup window opens your desktop's own file window.
+
+Since 0.3.0:
 
 - a command bar with a frame of its own for Marines, Predators and Aliens, and menus and text drawn at your screen's resolution;
 - finer textures, made on your computer from your disc; shadows, soft shade, and light from fire and lava; mist without hard
-  edges. Each can be switched off in PC Settings, and one choice there brings back the look of the PS2. Light and mist need Vulkan;
-- the buttons of your controller, or the keys you chose, in the menus' hints, the tutorials and the Controls page;
-- a first Windows version.
+  edges. Each can be switched off in PC Settings, and one choice there brings back the look of the PS2. Light and mist need Vulkan,
+  which the Mac version brings along;
+- the buttons of your controller, or the keys you chose, in the menus' hints, the tutorials and the Controls page.
 
 ## Playing
 
-Both packages are on the [releases page](https://github.com/SomeoneIsWorking/avpe/releases):
+The packages are on the [releases page](https://github.com/SomeoneIsWorking/avpe/releases):
 
 - **Linux:** `AVPE-x86_64.AppImage`, one file. Make it executable and start it. It needs glibc 2.35 (Ubuntu 22.04, Fedora 36 or
   newer) and a graphics card with Vulkan or OpenGL 3.3.
 - **Windows 10 or newer, 64-bit:** `AVPE-windows-x86_64.zip`. Unpack it and start `AVPE.exe` in the folder `AVPE`; nothing is
   installed. It is not signed, so Windows may warn about an unknown publisher at the first start.
+- **Mac with Apple silicon (M1 or newer), macOS 11 or newer:** `AVPE-macos-arm64.zip`. Unpack it, move `AVPE.app` to
+  Applications and open it. It does not run on Macs with an Intel processor.
 
-The Windows version is the first one. It was played under Wine and started on a Windows computer without the game, but not yet
-played on one; [reports](https://github.com/SomeoneIsWorking/avpe/issues) are welcome.
+**The first start on a Mac.** Apple has not checked the app, since that takes a paid developer's account, so macOS stops it once and says
+"“AVPE” Not Opened":
+
+1. Click **Done**, not "Move to Trash".
+2. Open System Settings > Privacy & Security, scroll down to Security, and click **Open Anyway** beside AVPE.
+3. Click **Open** when macOS asks again. From then on AVPE opens as any app.
+
+The Mac version does not update itself: put the new app over the old one, and allow it again if macOS asks. Saves and settings are kept.
+
+The Windows version was played under Wine and started on a Windows computer without the game, but not yet played on one. The Mac
+version was tried on one Mac, an M2 with macOS 26, by test runs: the start, the first Marine mission, a big fight, a save and
+a load. It was started without the game on macOS 15 and 26; older ones are untried. [Reports](https://github.com/SomeoneIsWorking/avpe/issues) are welcome.
 
 The first time, a window asks for the game disc: an image of your own copy of the USA edition, as a `.chd`,
 `.iso`, `.bin`, `.cso` or `.zso` file, chosen or dropped on the window. It is checked by what it holds, and the window
@@ -48,7 +68,7 @@ The accepted disc:
 
 Any image format works as long as the game's program on the disc is unchanged.
 
-Saves and settings are in `~/.local/share/AVPE` on Linux and in `%LOCALAPPDATA%\AVPE` on Windows. macOS is next.
+Saves and settings are in `~/.local/share/AVPE` on Linux, in `%LOCALAPPDATA%\AVPE` on Windows and in `~/Library/Application Support/AVPE` on a Mac.
 
 ## Current status
 
@@ -72,6 +92,7 @@ under `build/deps/`, which takes a while. `uv run --frozen avpe doctor` names wh
 ```sh
 uv run --frozen python tools/package_appimage.py   # the Linux package, in podman: build/ubuntu/AVPE-x86_64.AppImage
 uv run --frozen python tools/package_windows.py    # the Windows package, from Linux; the script says what it needs
+uv run --frozen python tools/package_macos.py      # the Mac package, on a Mac with Apple silicon: build/macos/AVPE-macos-arm64.zip
 uv run --frozen avpe provision                     # initialize or repair the tracked submodules
 uv run --frozen avpe prepare                       # build without starting the game
 uv run --frozen avpe import-saves --memory-card /path/to/card.ps2  # copy its saves into the game's folder
