@@ -22,8 +22,8 @@ for how in vulkan metal; do
     (
         cd "$out/texels-$how"
         export DYLD_FALLBACK_LIBRARY_PATH=$libraries AVPE_TEST_RESOURCES=$resources AVPE_TEST_RENDERER=$how
-        exec perl -e 'alarm 120; exec @ARGV' "$program" --gtest_filter='TexelEdges.*'
+        exec perl -e 'alarm 120; exec @ARGV' "$program" --gtest_filter='TexelEdges.*:GroundLayers.*'
     ) > "$out/texels-$how/log" 2>&1 || failed=1
-    grep -a 'texel edges\|OK \]\|FAILED' "$out/texels-$how/log" || true
+    grep -a 'texel edges\|ground layers\|OK \]\|FAILED' "$out/texels-$how/log" || true
 done
 exit $failed

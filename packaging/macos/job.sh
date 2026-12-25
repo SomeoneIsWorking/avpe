@@ -148,10 +148,10 @@ case $job in
         for renderer in vulkan metal; do
             wait_for_room
             mkdir -p "$work/$renderer" "$out/$renderer"
-            (cd "$work/$renderer" && AVPE_TEST_RENDERER=$renderer exec perl -e 'alarm 100; exec @ARGV' "$app/MacOS/core_test" --gtest_filter='TexelEdges.*') \
+            (cd "$work/$renderer" && AVPE_TEST_RENDERER=$renderer exec perl -e 'alarm 100; exec @ARGV' "$app/MacOS/core_test" --gtest_filter='TexelEdges.*:GroundLayers.*') \
                 > "$out/$renderer/log.txt" 2>&1 || failed=1
             cp "$work/$renderer"/texel-edges-*.png "$out/$renderer/" || true
-            grep 'texel edges' "$out/$renderer/log.txt" || true
+            grep 'texel edges\|ground layers' "$out/$renderer/log.txt" || true
         done
         ;;
     # How late this Mac wakes a program without a window.
