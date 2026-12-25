@@ -5,6 +5,7 @@
 #
 #   marine  Marine 1 to the first orders: by the PS2's clock, for its checksums to be held against x86's, then as the program
 #   fight   the big fight by the PS2's clock, for its checksums too, then at the game's speed, then as fast as the Mac can
+#   wakes   how late the Mac wakes a program, by how it sleeps
 #   save    a save and a load in Marine 1
 #   renderers  the fight by Metal and through MoltenVK, and what each costs the graphics card
 #
@@ -131,6 +132,8 @@ case $job in
             done
         done
         ;;
+    # How late this Mac wakes a program without a window.
+    wakes) "$(dirname "$0")/wakes.sh" here ;;
     save) play save save 120 "${program_as_played[@]}" AVPE_TEST_SPEED=1 || failed=1 ;;
     *) echo "no such job: $job" >&2; exit 2 ;;
 esac

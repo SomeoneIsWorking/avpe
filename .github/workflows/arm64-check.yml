@@ -1,15 +1,15 @@
 # The console core and its tests on arm64 computers, without the game: no file of the game and no BIOS ever comes here.
 # Started by hand for a branch of the port, with the console core that branch names:
-#   gh workflow run arm64-check.yml --ref arm64 [-f part=app|looks]
+#   gh workflow run arm64-check.yml --ref arm64 [-f part=app|looks|wakes]
 name: arm64 check
 
 on:
   workflow_dispatch:
     inputs:
       part:
-        description: The tests of the console core, the Mac app, or light and mist on a Mac
+        description: The tests of the console core, the Mac app, light and mist on a Mac, or how late a Mac wakes a program
         type: choice
-        options: [tests, app, looks]
+        options: [tests, app, looks, wakes]
         default: tests
 
 permissions: {}
@@ -169,6 +169,18 @@ jobs:
           path: |
             looks/*/log
             looks/*/world-look.png
+
+  wakes:
+    if: inputs.part == 'wakes'
+    runs-on: macos-15
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: packaging/macos/wakes.sh
 
   app:
     if: inputs.part == 'app'
