@@ -2,8 +2,7 @@
 # window_test.sh <AVPE-macos-arm64.zip> <tests.zip> <disc> <saves> <results>: five minutes of the game in a window on the Mac of
 # someone who said yes to it. Run it in that person's own session, with the screen on and unlocked. Silent; nobody has to touch anything.
 #
-#   app-1, app-2      the player's program, unchanged, opened as from the Finder, up to its films and title, twice; the second time
-#                     with Metal's own counter, a part of macOS, in a corner of the picture, which writes down each frame
+#   app-1, app-2      the player's program, unchanged, opened as from the Finder, up to its films and title, twice
 #   fight-1, fight-2  the test build in a window with the program's own look: a save is loaded and a battle played by steps, twice
 #
 # All starts together end within 300 seconds. It stops only what it started, by process number. It works in a folder inside the
@@ -156,11 +155,9 @@ watch_it() {
 
 prepared() { grep '^prepared' "$1" | sed -e 's/^[^:]*: //' -e 's|, /.*||'; }
 
-# start_app <name> <seconds> [variable=value...]: the player's program, as the Finder starts it.
+# start_app <name> <seconds>: the player's program, as the Finder starts it.
 start_app() {
-    local name=$1 folder="$out/$1" most=$2 start asked pid= opening variable with=()
-    shift 2
-    for variable; do with+=(--env "$variable"); done
+    local name=$1 folder="$out/$1" start asked pid= opening
     mkdir -p "$folder"
     look_outside > "$folder/outside-before.txt"
     start=$(now)
@@ -168,8 +165,8 @@ start_app() {
     stamp "$work/$name.output" "$folder/output.txt" "$start"
     asked=$(now)
     # open does not come back while macOS asks its user something.
-    open -n "$app" --stdout "$work/$name.output" --stderr "$work/$name.output" ${with[@]+"${with[@]}"} \
-        --args -datapath "$work/data" -logfile "$folder/log.txt" -nofullscreen "$disc" 2> "$folder/open.txt" &
+    open -n "$app" --stdout "$work/$name.output" --stderr "$work/$name.output" --args \
+        -datapath "$work/data" -logfile "$folder/log.txt" -nofullscreen "$disc" 2> "$folder/open.txt" &
     opening=$!
     for _ in {1..100}; do
         pid=$(pgrep -f "$app/Contents/MacOS/avpe -datapath" | head -1)
@@ -187,7 +184,7 @@ start_app() {
         exit 3
     fi
     say "$name: process $pid runs $(since "$asked" "$(now)") s after it was opened"
-    if watch_it "$name" "$most"; then
+    if watch_it "$name" "$2"; then
         kill -TERM "$pid"
         ends "$pid" 10 || { kill -KILL "$pid"; say "$name: it did not close"; failed=1; }
     else
@@ -203,32 +200,18 @@ start_app() {
     say "$name: prepared graphics code before: $(prepared "$folder/outside-before.txt"); after: $(prepared "$folder/outside-after.txt")"
 }
 
-# The program's own log for how long the graphics took to get ready; the counter's lines, "first frame, MB, MB, then for each frame
-# the time since the one before and the graphics card's", for the rest.
+# The program's own log for how long the graphics took to get ready, which is when the first picture comes.
 judge_app() {
     awk -v name="$1" '
-        FILENAME ~ /log.txt$/ && /\[ *[0-9.]+\]/{
-            match($0, /\[ *[0-9.]+\]/)
+        match($0, /\[ *[0-9.]+\]/){
             time = substr($0, RSTART + 1, RLENGTH - 2) + 0
             if (/Opening GS/) opening = time
             else if (opening && !ready && /Graphics Driver Info/) ready = time
         }
-        FILENAME ~ /output.txt$/ && /metal-HUD: [0-9]/{
-            count = split(substr($0, index($0, "metal-HUD: ") + 11), value, ",")
-            took = 0
-            for (i = 4; i < count; i += 2) {
-                took += value[i]; frames++; card += value[i + 1]
-                if (frames > 60 && value[i] > longest) longest = value[i]
-                if (frames > 60 && value[i] > 50) late++
-            }
-            if (!seen++) first = $1 - took / 1000
-            all += took
-        }
         END {
-            if (ready) printf "%s: graphics ready %.1f s after it began with them, %.1f s after the start\n", name, ready - opening, ready
-            if (all) printf "%s: first frame shown about %.1f s after the start; %d frames in %.1f s; after the first 60 the longest was %.0f ms and %d took more than 50; graphics card %.2f ms a frame\n", \
-                name, first, frames, all / 1000, longest, late, card / frames
-        }' "$out/$1/log.txt" "$out/$1/output.txt" | tee -a "$report"
+            if (ready) printf "%s: graphics ready %.1f s after the start, for which it took %.1f s\n", name, ready, ready - opening
+            else print name ": NO GRAPHICS"
+        }' "$out/$1/log.txt" | tee -a "$report"
 }
 
 # start_fight <name> <most seconds>: a save is loaded and the battle played by the steps, pictures by the program itself.
@@ -320,14 +303,14 @@ perl -0pi -e 's/(\[SPU2\/Output\][^\[]*?\nBackend = )[^\n]*/$1Null/; s/(\[SPU2\/
 
 SECONDS=0
 start_app app-1 40
-start_app app-2 30 MTL_HUD_ENABLED=1 MTL_HUD_LOG_ENABLED=1 MTL_HUD_LOG_SHADER_ENABLED=1
+start_app app-2 25
 start_fight fight-1 105
 start_fight fight-2 105
 say "all starts together: $SECONDS s"
 look_outside > "$out/outside-after.txt"
 while IFS= read -r file; do
     mv "$file" "$out/"
-    say "a crash was written down: $(basename "$file")$(grep -q libMTLHud "$out/$(basename "$file")" && echo ", with Metal's own counter at work, which is not a part of the program")"
+    say "a crash was written down: $(basename "$file")"
     failed=1
 done < <(find "$HOME/Library/Logs/DiagnosticReports" -maxdepth 1 -newer "$out/machine.txt" \( -name 'avpe*' -o -name 'core_test*' \) 2> /dev/null)
 [ $failed = 0 ] && say "RESULT: PASS" || say "RESULT: NO PASS"
