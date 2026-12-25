@@ -53,3 +53,22 @@ jobs:
           path: |
             vu-outcomes.txt
             vu_expected.inl
+
+  # Pages of 16 KB, and code that may be written or run, never both at once.
+  mac:
+    runs-on: macos-15
+    timeout-minutes: 60
+    permissions:
+      contents: read
+    steps:
+      - run: >-
+          brew install --quiet ninja sdl3 webp lz4 zstd jpeg-turbo libpng freetype plutovg plutosvg rapidyaml shaderc
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          submodules: recursive
+          persist-credentials: false
+      - run: >-
+          cmake -S thirdparty/pcsx2 -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DENABLE_QT_UI=OFF -DUSE_BACKTRACE=OFF
+          -DCMAKE_PREFIX_PATH="$(brew --prefix);$(brew --prefix jpeg-turbo);$(brew --prefix curl)"
+      - run: cmake --build build --target core_test
+      - run: '"$(find build -name core_test -type f -perm +111 | head -1)" --gtest_brief=1'
