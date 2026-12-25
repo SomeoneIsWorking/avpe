@@ -27,6 +27,10 @@ Read from the messages and changes only; none was seen to go wrong in this game.
 | `cf68d5193` | SPU2: a voice switched on and off at once | |
 | `1e4f91a1c`, `68cca1216` | CDVD: speed over the disc, read ahead | only where the port does not answer the read itself |
 
+Beside upstream's: x86's `recRAMCopy` is a byte array indexed by the address divided by four (`iR5900.cpp`), so neighbouring blocks overwrite each other's
+copy and are translated again without need. Indexed by the address, for which the array is long enough, it saves those translations; seen while
+arm64 was compared (plan 0041). It moves events by a few cycles, so it wants the five-minute run too.
+
 ## Only for the tests
 
 The interpreters do not run in the product. `1dff55d64`, `6d05c7ef1`, `d015b27b9`, `be8d00ac3`, `d2bb32f5c`, `23d8b859c`, `3f682f675`,

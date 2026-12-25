@@ -49,6 +49,7 @@ watch setup 20 || failed=1
 mkfile 4m "$work/empty.iso"
 log="$results/console-rom.txt"
 watch console-rom 30 -logfile "$log" "$work/empty.iso" || failed=1
-tail -40 "$log"
-grep -q 'boot screen' "$log" || { echo "the console ROM did not come to its picture" >&2; failed=1; }
+grep -v 'Invalid binding' "$log" | tail -20
+# It asks for the controllers once its picture is up. The picture itself is for eyes, and for the ConsoleRom test.
+grep -q 'polled' "$results/console-rom-output.txt" || { echo "the console ROM did not come to its picture" >&2; failed=1; }
 exit $failed

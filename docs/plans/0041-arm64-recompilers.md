@@ -66,6 +66,20 @@ The review below settled `acdcc8a9e`: it comes from ARMSX2 and is not taken.
 
 The tests found one fault more in the code taken over: the constants of the arc tangent (`EATAN`) stood in the wrong order.
 
+**The game** (`game_run_tests.cpp`, by hand only: it needs the disc) plays steps from a file, without a window. By the PS2's clock x86 repeats
+itself: every 60 frames the main memory's checksum and the cycle are the same in two runs. So arm64 is held to that. Under qemu on 2026-12-25,
+in the software renderer:
+
+- Start, films, title, new profile, menu, Marine 1, an order, a quick save: the same to the last bit and cycle at each of the 38 marks up to
+  frame 2280. Then a quick load, which reads the date of the save: from there x86 differs from itself too. The load and the orders after it
+  look right.
+- Two faults showed only this way, both with a test now: the time of reading the status register was counted earlier than on x86, and the
+  waiting second processor stopped where x86 goes on to its next event. Neither was visible in play.
+- For the comparison x86 is built with `recRAMCopy` indexed by address. As it is, its index is the address divided by four into an array of
+  bytes, so the copies of neighbouring blocks overwrite each other and blocks are translated again without need, which moves events by some
+  cycles. Harmless, and left alone (plan 0045).
+- qemu is too slow for the game's time, and the port then lets the game draw fewer frames; `FramePace::IgnoreHost` turns that off for such a run.
+
 Not there: fastmem, `FpuMulHack` and `GoemonTlbHack` (other games'), breakpoints on memory.
 
 ## Review of the cut (2026-12-25)
