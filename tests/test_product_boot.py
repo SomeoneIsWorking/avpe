@@ -23,7 +23,7 @@ class ProductBootTests(unittest.TestCase):
         qt_platform = "cocoa" if platform.system() == "Darwin" else "offscreen"
         environment = dict(os.environ, QT_QPA_PLATFORM=qt_platform)
         result = subprocess.run(
-            [str(PRODUCT), "-datapath", str(PROBE / "data"), "--", str(missing_game)],
+            [str(PRODUCT), "-datapath", str(PROBE / "data"), f"--unjudged-game={missing_game}"],
             cwd=ROOT,
             env=environment,
             capture_output=True,

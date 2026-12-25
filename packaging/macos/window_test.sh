@@ -166,7 +166,7 @@ start_app() {
     asked=$(now)
     # open does not come back while macOS asks its user something.
     open -n "$app" --stdout "$work/$name.output" --stderr "$work/$name.output" --args \
-        -datapath "$work/data" -logfile "$folder/log.txt" -nofullscreen "$disc" 2> "$folder/open.txt" &
+        -datapath "$work/data" -logfile "$folder/log.txt" -nofullscreen "--unjudged-game=$disc" 2> "$folder/open.txt" &
     opening=$!
     for _ in {1..100}; do
         pid=$(pgrep -f "$app/Contents/MacOS/avpe -datapath" | head -1)
