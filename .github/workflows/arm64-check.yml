@@ -1,16 +1,23 @@
 # The console core and its tests on arm64 computers, without the game: no file of the game and no BIOS ever comes here.
 # Started by hand for a branch of the port, with the console core that branch names:
-#   gh workflow run arm64-check.yml --ref arm64
+#   gh workflow run arm64-check.yml --ref arm64 [-f part=app]
 name: arm64 check
 
 on:
   workflow_dispatch:
+    inputs:
+      part:
+        description: The tests of the console core, or the Mac app
+        type: choice
+        options: [tests, app]
+        default: tests
 
 permissions: {}
 
 jobs:
   # The same tests on both: what the vector units give is held against the x86 recompiler.
   linux:
+    if: inputs.part == 'tests'
     strategy:
       fail-fast: false
       matrix:
@@ -70,6 +77,7 @@ jobs:
 
   # Pages of 16 KB, and code that may be written or run, never both at once.
   mac:
+    if: inputs.part == 'tests'
     runs-on: macos-15
     timeout-minutes: 60
     permissions:
@@ -106,3 +114,56 @@ jobs:
         with:
           name: picture-mac
           path: build/avpe-test-data/console-rom/boot-screen.png
+
+  app:
+    if: inputs.part == 'app'
+    runs-on: macos-15
+    timeout-minutes: 180
+    permissions:
+      contents: read
+    steps:
+      - run: brew install --quiet ninja llvm lld uv
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          submodules: recursive
+          persist-credentials: false
+      # Qt and the other libraries, made for the oldest system the app starts on.
+      - id: libraries
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: build/deps
+          key: mac-libraries-${{ hashFiles('thirdparty/pcsx2/.github/workflows/scripts/macos/**') }}
+      - if: steps.libraries.outputs.cache-hit != 'true'
+        run: >-
+          uv run --frozen python -c "from pathlib import Path; from avpe.dependency_prefix import provision_dependency_prefix as make;
+          make(Path('.'), Path('build/deps'))"
+      - if: steps.libraries.outputs.cache-hit != 'true'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: build/deps
+          key: ${{ steps.libraries.outputs.cache-primary-key }}
+      - run: uv run --frozen python tools/package_macos.py --tests
+      - timeout-minutes: 10
+        run: packaging/macos/check.sh build/macos/AVPE-macos-arm64.zip results
+      # The core's tests once more, as they lie in the app, with its libraries and signature.
+      - timeout-minutes: 10
+        run: |
+          unzip -q build/macos/tests.zip -d build/macos/unpacked
+          app="$PWD/build/macos/unpacked/AVPE.app/Contents"
+          "$app/MacOS/core_test" --gtest_filter='EeProgram.*:*VuProgram*' --gtest_brief=1
+          AVPE_TEST_RESOURCES="$app/Resources" "$app/MacOS/core_test" --gtest_filter='ConsoleRom.*'
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: app-check
+          path: results
+          if-no-files-found: ignore
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: mac-app
+          path: |
+            build/macos/AVPE-macos-arm64.zip
+            build/macos/tests.zip
+          retention-days: 7
+          if-no-files-found: ignore

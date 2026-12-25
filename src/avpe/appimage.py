@@ -41,7 +41,8 @@ OPENED_LIBRARIES = ("libshaderc_shared.so.1",)
 FIRMWARE = "usr/bin/resources/firmware/OpenPS2BIOS.bin"
 FIRMWARE_LICENCE = "usr/bin/resources/firmware/LICENSE"
 FIRMWARE_MARK = b"OpenPS2BIOS"
-_PERSONS_FOLDER = re.compile(rb"/(?:home|Users)/[A-Za-z0-9_.-]+/")
+# "runner" is nobody, but the account on GitHub's computers.
+_PERSONS_FOLDER = re.compile(rb"/(?:home|Users)/(?!runner/)[A-Za-z0-9_.-]+/")
 _FORBIDDEN_SUFFIXES = frozenset(
     {".bin", ".chd", ".cso", ".elf", ".irx", ".iso", ".nvm", ".p2s", ".ps2", ".rom", ".sav", ".zso"}
 )

@@ -55,6 +55,11 @@ RecompLauncher, which updates by itself.
 Native on Apple silicon, no x86-64 package under Rosetta (the user, 2026-12-24). The core has no arm64 recompilers at our pinned
 revision (`pcsx2/arm64/` holds the VIF one and helpers), so they come first: plan 0041. The mac-rc session has the hardware.
 
+The package: `tools/package_macos.py`, on a Mac. PCSX2's own library pins and bundle, macOS 11 as the oldest system, Metal, the
+player's data in `~/Library/Application Support/AVPE`. It is signed without a developer's name, so a player opens it the first time
+by System Settings > Privacy & Security > Open Anyway. A hosted Mac makes it and starts it without the game:
+`gh workflow run arm64-check.yml --ref arm64 -f part=app` (`packaging/macos/check.sh`).
+
 ## Android
 
 Not started. It uses the recompilers of plan 0041, then needs touch controls and an Android host in place of the Qt one.
