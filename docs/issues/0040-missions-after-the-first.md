@@ -38,7 +38,9 @@ The game's own means, no change of the program: in the profile's record (`BASLUS
 
 ## Left
 
-- [ ] Each Predator and Alien unit alone with its special orders used.
+- [x] Each Predator and Alien unit alone with its special orders used: Predators cloak and heal; Runner, Drone (hive node), Praetorian
+  (Carrier for 700 credits, Ravager for 1200), the eggs. An order the credits do not last for did nothing and said nothing; it is
+  grey now and its hint says why (`MissionHudSpecials::CanPay`).
 - [x] What players of another port of the game (`github.com/Adolini1715/AVP-Extinction-Port`, issues 3 and 5) ran into, tried in ours:
   - ordering for more than the money allows: with 250 credits one Brawler goes in the list and everything else is greyed;
   - a right click on the minimap sends the units there;
@@ -46,4 +48,4 @@ The game's own means, no change of the program: in the profile's record (`BASLUS
   - the Aliens' gather order takes a second place;
   - scrolling at the window's edge: too slow in ours as well, by chance (issue 0050).
 - [ ] The Alien ambush south of the start in Predator 1: the game's own code runs it, not tried.
-- [ ] Whether a film plays when a campaign is finished without the cheats.
+- [x] Whether a film plays when a campaign is finished without the cheats: none can, the disc has only the three logos and the intro.
