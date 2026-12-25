@@ -49,6 +49,7 @@ jobs:
         run: build/bin/core_test --gtest_brief=1 --gtest_also_run_disabled_tests --gtest_filter='VuOutcomes.*'
       # The console's own ROM, up to its picture. It has a process and a folder of its own.
       - if: always()
+        timeout-minutes: 5
         run: |
           cp -r thirdparty/pcsx2/bin/resources rom-test
           make -s -C thirdparty/pcsx2/3rdparty/openps2bios BUILD="$PWD/rom-build" CC=clang LD=ld.lld OBJCOPY=llvm-objcopy PYTHON=python3
@@ -83,6 +84,7 @@ jobs:
       - run: '"$(find build -name core_test -type f -perm +111 | head -1)" --gtest_brief=1'
       # The console's own ROM, up to its picture. It has a process and a folder of its own.
       - if: always()
+        timeout-minutes: 5
         run: |
           cp -r thirdparty/pcsx2/bin/resources rom-test
           make -s -C thirdparty/pcsx2/3rdparty/openps2bios BUILD="$PWD/rom-build" CC="$(brew --prefix llvm)/bin/clang" LD="$(brew --prefix lld)/bin/ld.lld" OBJCOPY="$(brew --prefix llvm)/bin/llvm-objcopy" PYTHON=python3
