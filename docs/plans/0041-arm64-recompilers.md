@@ -73,6 +73,7 @@ in the software renderer:
 - Start, films, title, new profile, menu, Marine 1, an order, a quick save: the same to the last bit and cycle at each of the 38 marks up to
   frame 2280. Then a quick load, which reads the date of the save: from there x86 differs from itself too. The load and the orders after it
   look right.
+- The big fight of Marine 2, loaded from a player's save made on x86: the same at all 60 marks, up to frame 3600. A save made on arm64 loads on x86.
 - Two faults showed only this way, both with a test now: the time of reading the status register was counted earlier than on x86, and the
   waiting second processor stopped where x86 goes on to its next event. Neither was visible in play.
 - For the comparison x86 is built with `recRAMCopy` indexed by address. As it is, its index is the address divided by four into an array of
