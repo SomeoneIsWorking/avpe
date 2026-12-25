@@ -18,8 +18,12 @@ Later starts take it from the cache on the disk, so only a player's first hours 
 - **Before they are needed:** `AVPE::PreparedPipelines` builds the list on a thread of its own from the program's start on.
 - **Not on the list:** a draw that only adds light, relief or soft mist is drawn plainly until its own is built beside the game. Every other one
   is waited for as before, as leaving it out would show a wrong picture.
+- **The player's texture filter** is part of the key. The list was recorded with 16x, so with any other choice, and with the PS2's look, nearly
+  nothing on it was used. Now what is built follows the choice, at the start and when it is changed in play.
 
-The same list serves NVIDIA and AMD, Linux and Windows. The core's key had a field that lay across two words on Linux and after them on
+The same list serves Linux and Windows. No entry holds anything that depends on the graphics card or its driver: the parts of the key that do (reading
+the picture while drawing, lines and points made wider, ordered access) are not used by this game. So a card by NVIDIA or Intel should ask for the same
+programs. That is read from the code; it ran on AMD's only. The core's key had a field that lay across two words on Linux and after them on
 Windows, so there the list was silently not used; now the word is filled up (`GSHWDrawConfig::PSSelector`), and the test of the list runs on
 both. Direct3D and OpenGL are as before.
 
@@ -39,6 +43,18 @@ With an empty list the late pictures come in the first second and whenever somet
 thread builds. With the list two draws were still missing, both 15 s into the fight; they are on it now. The list takes 3 s of one thread
 at the start of the program.
 
+**The final list, one more round:** 3 later than 25 ms, none than 40, longest 30 ms, 59.9 pictures a second, one new program that took no time.
+
+**All 21 missions**, half a minute each from its start on the Ally: the camera moved, an attack ordered, a session for each campaign. With 149 entries Marines asked
+for 2 more, Predators for 11, Aliens for 6; 12 of them differ, and 11 of the 21 missions brought
+nothing new. They are on the list now, 161 in all, which makes 252 programs. The 228
+of before took 1.9 to 3.3 s of one thread of low priority at the start; the 252 took 20 s in the one run they had, with three other games at work
+on the Ally, and Marine 1 then waited for none. The program took 0.80 to 0.85 GB in these sessions. Most of each map was still dark, so later parts of a mission can
+ask for a few more; each is waited for once, as before.
+
+**Other filters:** changed from 16x to 8x in the menu, the list was built anew, and Marine 1 then asked for the same 2 as with 16x; so it did with the filter
+off from the start, for which 440 programs are built in 3.5 s. In the menu itself, right after the change, 6 were waited for.
+
 Not repeated at 4K. What mist and light cost there is in [plan 0044](../plans/0044-better-pictures.md).
 
 **The numbers before this were wrong** (3, 68 and 100 late ones with the list, 4 without). They counted changes of the camera's matrix, which rests
@@ -48,7 +64,7 @@ later, one key press was lost, and the run landed in Marine 1. Whoever measures 
 Replays of 25 scenes and camera moves draw the same pictures with it and without; three moves differ in under 1 % of the pixels, as
 the program before the change does from itself.
 
-Tested: 532 core tests on Linux and as a Windows program under Wine, 81 port tests. The Windows program under Wine with Vulkan
-(NVIDIA), from an empty cache: menus and the first mission look right, and every shader of the run was made in its first five seconds.
+Tested: 536 core tests on Linux and as a Windows program under Wine, 81 port tests. The Windows program under Wine with Vulkan
+(AMD), from an empty cache: menus and the first mission look right, and every shader of the run was made in its first five seconds.
 
-Not tested: a real Windows computer; graphics by Intel; how many draws of the other missions are not on the list.
+Not tested: a real Windows computer; graphics by Intel or NVIDIA.
