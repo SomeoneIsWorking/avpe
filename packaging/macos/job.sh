@@ -4,7 +4,7 @@
 # numbers go to <out>, never a save, a state or memory.
 #
 #   marine  Marine 1 to the first orders: by the PS2's clock, for its checksums to be held against x86's, then as the program
-#   fight   the big fight at the game's speed, then as fast as the Mac can
+#   fight   the big fight by the PS2's clock, for its checksums too, then at the game's speed, then as fast as the Mac can
 #   save    a save and a load in Marine 1
 #
 # <inputs> holds tests.zip of tools/package_macos.py --tests and, for the fight, the folder `saves`; <games> the disc.
@@ -23,7 +23,7 @@ trap finish EXIT
 unzip -q "$inputs/tests.zip" -d "$work"
 app="$work/AVPE.app/Contents"
 AVPE_TEST_DISC=$(find "$games" -name '*.chd' | head -1)
-export AVPE_TEST_DISC AVPE_TEST_RESOURCES="$app/Resources" TMPDIR=$work
+export AVPE_TEST_DISC AVPE_TEST_RESOURCES="$app/Resources" TMPDIR=$work TZ=UTC
 
 # play <name> <steps> <most seconds> [variable=value...]
 play() {
@@ -31,7 +31,11 @@ play() {
     shift 3
     local folder="$work/$name"
     mkdir -p "$folder/console" "$out/$name"
-    [ ! -d "$inputs/saves" ] || cp -R "$inputs/saves" "$folder/console/saves"
+    if [ -d "$inputs/saves" ]; then
+        cp -R "$inputs/saves" "$folder/console/saves"
+        # The game shows their dates, so they lie in its memory.
+        find "$folder/console/saves" -exec touch -t 202612241200 {} +
+    fi
     (cd "$folder" && exec env "$@" AVPE_TEST_STEPS="$steps/$file.steps" "$app/MacOS/core_test" --gtest_filter='GameRun.*') > "$folder/log" 2>&1 &
     program=$!
     local waited=0
@@ -66,6 +70,7 @@ case $job in
         play marine marine 120 "${program_as_played[@]}" AVPE_TEST_SPEED=1 || failed=1
         ;;
     fight)
+        play exact-fight exact-fight 120 || failed=1
         play fight fight 120 "${program_as_played[@]}" AVPE_TEST_SPEED=1 || failed=1
         play fight-fast fight 120 "${program_as_played[@]}" || failed=1
         ;;

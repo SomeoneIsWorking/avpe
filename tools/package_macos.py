@@ -70,7 +70,7 @@ def main() -> int:
         commit = source_commit(ROOT)
         if not dependency_prefix_complete(prefix):
             provision_dependency_prefix(ROOT, prefix)
-        stage(ROOT, build(work, prefix, args.jobs, args.tests), version, folder)
+        stage(ROOT, build(work, prefix, args.jobs, args.tests), version, prefix, folder)
         check(folder)
         pack(folder, output)
         write_record(output, commit)

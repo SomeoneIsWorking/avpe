@@ -23,7 +23,7 @@ _OF_THE_SYSTEM = ("/usr/lib/", "/System/Library/")
 _MACH_O = b"\xcf\xfa\xed\xfe"
 
 
-def stage(root: Path, built: Path, version: str, folder: Path) -> None:
+def stage(root: Path, built: Path, version: str, prefix: Path, folder: Path) -> None:
     """Lay the built app out as the package holds it, signed."""
     if folder.exists():
         shutil.rmtree(folder)
@@ -42,6 +42,9 @@ def stage(root: Path, built: Path, version: str, folder: Path) -> None:
         # The folders of the computer it was built on: a player's computer may have other libraries there.
         for path in build_folders(_run("otool", "-l", file)):
             _run("install_name_tool", "-delete_rpath", path, file)
+        # A library's name for itself, which can be such a folder too.
+        if _run("otool", "-D", file).splitlines()[-1].startswith(str(prefix)):
+            _run("install_name_tool", "-id", f"@rpath/{file.name}", file)
     # Without a developer's name, so macOS asks a player once. The app last: it seals all the others.
     for file in files:
         if file != app / PROGRAM:
