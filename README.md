@@ -7,6 +7,10 @@ edition); no PS2 BIOS is needed.
 AVPE, as this port is called for short, is not a recompilation. The original game runs on a built-in fork of the
 [PCSX2](https://pcsx2.net) emulator, and the port replaces its controls, screens, saves and disc loading with PC ones.
 
+[![Watch the trailer](docs/screenshots/trailer.webp)](https://youtu.be/ZvPAmM0C1Ok)
+
+*[Watch the trailer](https://youtu.be/ZvPAmM0C1Ok) (52 seconds), or its [upright version](https://youtube.com/shorts/c0rX35jnfwQ) for phones.*
+
 | | |
 |---|---|
 | ![Marines burning a rush of Aliens](docs/screenshots/marine.png) | ![Predators beside a pool of lava](docs/screenshots/predator.png) |
