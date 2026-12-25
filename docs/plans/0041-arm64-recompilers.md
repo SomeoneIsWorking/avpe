@@ -183,14 +183,14 @@ The jobs of `packaging/macos/job.sh`, one at a time. `$M` is `/mnt/Boy/avpe-arm6
 | `marine` | `20261225-100107-avpe-0c3f`, exit 0, before the merge of 0.3.0 | the same memory as arm64 under qemu, 30 of 30 marks |
 | `wakes` | exit 0 | below |
 | `fight` | `20261225-114418-avpe-ce97`, exit 0, with 0.3.0 and the three changes below | below |
-| `renderers` | @R@ | |
-| `save` | @S@ | |
+| `renderers` | `20261225-120131-avpe-d659`; four of its six runs whole, the fifth stopped at frame 3180 for a busy Mac (exit 75) | plan 0039, "Light and mist on a Mac": Vulkan is the Mac's first choice now |
+| `save` | `20261225-122626-avpe-3f8e` waits for room; `20261225-121626-avpe-1e62` was stopped at frame 1260 for a busy Mac, before it saved | not known yet |
 
-The fight, by Metal at three times the PS2's resolution, without light and mist:
+The fight, by Metal at three times the PS2's resolution, without light and mist (the graphics card needs 3.0 ms a frame):
 
 - **By the PS2's clock the Mac gives the same memory as x86**, 60 of 60 marks, where x86 is built with the same rule for blocks (see below).
 - **At the game's speed it holds 60 frames a second through the fight.** Late frames: 42 at the start, 5 at a load (1260), single ones at 480, 540,
-  600, 1080 and 3060, and 13 by frame 2160, the longest 232 ms, **not explained**. The processor's threads together are busy for 0.7 to 1.4 s a second.
+  600, 1080 and 3060, and 13 by frame 2160, the longest 232 ms, **not explained**; the two runs of `renderers` by Metal have none there. The processor's threads together are busy for 0.7 to 1.4 s a second.
 - As fast as it goes: 3900 frames in 29.9 s, 100 to 150 a second in the fight, the longest of most stretches 12 to 24 ms.
 - Memory at most: 768 MB at the game's speed, 775 MB as fast as it goes, 677 MB by the PS2's clock in software. Before each frame's work was handed
   over it was 1.2, 1.9 and 2.9 GB. Heat 0 throughout.
@@ -229,5 +229,6 @@ computer does the same.
 
 ### To go on
 
-1. `fight` had 13 late frames by frame 2160 in one run: whether they are the game's or the Mac's.
+1. A run of the program with its window, light and mist on a real Mac: how long its first start takes while the shaders are made (plan 0039),
+   and whether single frames are late there at the game's speed.
 2. Fastmem, if the numbers ask for it.
