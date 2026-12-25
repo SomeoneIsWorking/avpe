@@ -1,7 +1,7 @@
 ---
 id: 58
 title: Text over the picture comes, goes and fades by itself
-status: fixed
+status: resolved
 symptom: the briefing's text vanishes while the mission loads, "Press START" lies over the LOADING sign, and as a mission starts the bar or its figures, a bare "%d" and the old briefing stand bright on a black screen
 state_items: S029, S031
 tags: ui,text
