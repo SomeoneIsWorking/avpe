@@ -260,7 +260,7 @@ jobs:
           path: window
           if-no-files-found: ignore
 
-  # Whether what lies over the picture is whole through MoltenVK, by its ways to work.
+  # Whether the word over the picture is whole in the window from the first frames on.
   overlay:
     if: inputs.part == 'overlay'
     strategy:
@@ -281,7 +281,16 @@ jobs:
           APP: ${{ inputs.app }}
         run: |
           gh run download "$APP" -n mac-app -D made
-          packaging/macos/overlay.sh made/AVPE-macos-arm64.zip overlay
+          unzip -q made/tests.zip -d made/tests
+          contents="$PWD/made/tests/AVPE.app/Contents"
+          mkdir overlay
+          failed=0
+          for renderer in vulkan metal; do
+            AVPE_TEST_WINDOW=1 AVPE_TEST_RENDERER=$renderer AVPE_TEST_RESOURCES="$contents/Resources" "$contents/MacOS/core_test" \
+              --gtest_filter='LoadingSign.*' > overlay/$renderer.log 2>&1 || failed=1
+          done
+          grep -a -A3 'OK\|Failure' overlay/*.log | head -40
+          exit $failed
       - if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
