@@ -75,7 +75,23 @@ your privacy.", with the buttons "Move to Trash" and "Done". The right one is "D
 **In a window on the Mac** (`packaging/macos/window_test.sh`, at most five minutes, by hand in the logged-in session): the player's program twice, then a
 battle of the test build twice, in a window of the same size. The job queue has no window and closes the folder where macOS keeps
 prepared graphics code, `$(getconf DARWIN_USER_CACHE_DIR)io.github.someoneisworking.avpe`. That folder is all that a start with a data folder of
-its own leaves elsewhere, but for macOS's own lists. Tried on hosted Macs without the game (part `window`); **not yet on a real one**.
+its own leaves elsewhere, but for macOS's own lists. Once on the maintainer's M2 (macOS 26.7.3, 2026-12-25, build `3cbb0f5`), who worked at it meanwhile
+(load 2 to 5), at three times the PS2's resolution with light and mist:
+
+| | first start | second start |
+|---|---|---|
+| the program: graphics ready after | 5.9 s | 0.4 s |
+| battle: frames a second, slowest second | 59.7, just under 50 | 59.9, 54.5 |
+| late frames of 2400, the longest | 13, 86 ms | 2, 35 ms |
+| graphics card a frame, memory at most | 12.2 ms, 1101 MB | 12.2 ms, 1097 MB |
+| programs prepared at the start | 13.5 s | 1.9 s |
+
+Four of the five late frames of the slowest second had waited for a processor. The game's threads had the class of ordinary work; now they have that of
+what the user looks at (`BackgroundThread.cpp`). On a hosted Mac with twice as many busy programs as processors (part `busy`, the console ROM alone, one run
+each) 1010 of 1800 frames were late before and 8 after, 11 and 6 without them. Not yet seen on the real one.
+
+The 5.9 s are Metal's translation of the core's own shaders, before the list is begun, so the list does not hold up the first picture. The window was
+black in that time; now "Loading" stands in it from the start (`pcsx2-avpe/mac/StartingSign.mm`), seen on hosted Macs with macOS 15 and 26.
 
 The game on a Mac: `packaging/macos/job.sh`, for the queue that the Mac's own session keeps (one job at a time, shut off from the rest of
 the machine). It runs the core's `GameRun` test out of the same app, so there is no window and no sound: `marine`, `fight`, `save` or `renderers`, by the steps
@@ -133,7 +149,7 @@ that it draws through MoltenVK.
   indexed draw on both. The world is drawn with such indices too, so **a hosted Mac's picture of a big scene proves nothing**. The real Mac's
   pictures of the world were like Linux's; its word was never looked at.
 - **The programs prepared at the start** (issue 0055) work through MoltenVK with the same list: 228, on hosted Macs in 26 to 32 s beside the first start and
-  0.3 to 7 s beside a later one, on a thread that steps back. What that does to the stops in a battle on a real Mac is not measured.
+  0.3 to 7 s beside a later one, on a thread that steps back. On the real Mac see the table above. Those it asks for in the first second are on the list too, but come before their turn.
 - MoltenVK writes a line for each kind of draw, that Metal cannot turn primitive restart off. We use no such index.
 - Known to PCSX2: flashes with MoltenVK in one other game (their issue 12876, open). None in the nine pictures of the fight.
 - Metal's counter over the picture (`MTL_HUD_ENABLED`) ended the program in three of three starts on a hosted macOS 26; without it none.
