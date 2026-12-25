@@ -13,9 +13,12 @@ app="$place/AVPE.app"
     spctl --status || true
     xattr -r -w com.apple.quarantine "0083;$(printf %x "$(date +%s)");Safari;$(uuidgen)" "$app"
     spctl --assess --type execute --verbose=4 "$app" || true
-    open "$app" || true
-    sleep 15
+    # It does not come back before the question is answered.
+    open "$app" &
+    opening=$!
+    sleep 20
     screencapture -x "$results/asks.png"
     pgrep -fl 'AVPE.app/Contents/MacOS/avpe' || echo "the program does not run"
+    kill $opening 2> /dev/null || true
 } > "$results/first-start.txt" 2>&1
 cat "$results/first-start.txt"
