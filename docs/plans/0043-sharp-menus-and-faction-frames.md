@@ -51,6 +51,9 @@ is given the right one in place of a copy with the other device's words. A tutor
 original's; its button pictures are drawn by `PadButtons` for the controller used last, by SDL's kind of it. A short text that stood
 in the middle of something keeps its middle.
 
+In Options, Controls, the picture of a PS2 pad gives way to a list of the buttons of the controller in use (`PadControlsPage`), for the
+layout with the focus; the three layouts stay the game's to choose from.
+
 ## Shown by
 
 Pictures of every menu and of each faction's mission at 1280x720, 1920x1080, 2560x1080 and 3840x2160; the cost of a frame before and

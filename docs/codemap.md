@@ -107,6 +107,7 @@ in [`project-state.md`](project-state.md), and atomic work is in
 | Texture gate | The wait for a picture between two batches ends the ground's unpacking with gaps, which it is written over | `thirdparty/pcsx2/pcsx2/AVPE/TextureGate.*`, called by `NativeEeExecutionHooks.*` | `AVPE::TextureGate::Install` | [plan 0042](plans/0042-processor-speed-of-the-device.md) |
 | Draw list wait | `EndFrame` ends in the game's own wait for its transfers, so that the drawing never reads memory the game has gone on to change or free | `thirdparty/pcsx2/pcsx2/AVPE/DrawListWait.*`, called by `NativeEeExecutionHooks.*` | `AVPE::DrawListWait::{Install,IsWaitLoop}` | [plan 0042](plans/0042-processor-speed-of-the-device.md) |
 | Controls page | The keys in place of the PS2 pad's picture and layouts in Options, Controls, and choosing others by mouse or arrows | `thirdparty/pcsx2/pcsx2/AVPE/ControlsPage.*`; hooks in `NativeEeExecutionHooks`, `NativeMenuInput`, `HostInputRouter` and `HostPointerInput` | `AVPE::ControlsPage::{Step,Replaces,Point,Press,Key,Render}` | [gaps](issues/0023-gaps-against-the-xbox-pc-port.md) |
+| Controls page for a controller | What each button of the controller in use does in the layout with the focus, in place of the PS2 pad's picture; read from the menu's own text | `thirdparty/pcsx2/pcsx2/AVPE/PadControlsPage.*`; hooks in `NativeEeExecutionHooks` | `AVPE::PadControlsPage::{Read,Step,Replaces,Render}` | [plan 0043](plans/0043-sharp-menus-and-faction-frames.md), [decomp: menus](../thirdparty/avpe-decomp/docs/notes/menus.md) |
 | Key bindings | Which key does what in a mission, its default, name and saved form; the bar, hints, tutorials and Controls page all name keys from here | `thirdparty/pcsx2/pcsx2/AVPE/KeyBindings.*`; saved by `pcsx2-avpe/Settings` in `[AVPE/Keys]` | `AVPE::KeyBindings::{ActionOf,KeyOf,LabelOf,Bind,Reset}` | [gaps](issues/0023-gaps-against-the-xbox-pc-port.md) |
 | Settings page | The PC Settings item in both of the game's options menus, and the page it opens: full screen, resolution, filtering, smoothing, vertical sync, autosaves | `thirdparty/pcsx2/pcsx2/AVPE/SettingsPage.*`; hooks in `NativeEeExecutionHooks`, `HostPointerInput`; drawn by `GSRenderer`; what it shares with the Controls page in `MenuPage.*` | `AVPE::SettingsPage::{Step,Input,Press,Render}` | — |
 | Player settings | The choices on that page, their names and defaults; applied and saved by `pcsx2-avpe/Settings` | `thirdparty/pcsx2/pcsx2/AVPE/PlayerSettings.*` | `AVPE::PlayerSettings::{ValueOf,Choose,OnChange}` | — |
@@ -265,6 +266,7 @@ thirdparty/pcsx2/pcsx2/AVPE/   fork-side AVPE integration owner
 ├── DrawListWait.*            a frame's drawing is taken to its end before the game goes on
 ├── TextureGate.*             a picture's wait no longer leaves the unpacking with gaps on
 ├── ControlsPage.*            the keys on the Controls page
+├── PadControlsPage.*         the controller's buttons there
 ├── SettingsPage.*            the PC Settings item and page
 ├── PlayerSettings.*          what is chosen there
 ├── MenuPage.*                what the two pages share
