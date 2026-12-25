@@ -276,6 +276,7 @@ thirdparty/pcsx2/pcsx2/AVPE/   fork-side AVPE integration owner
 ├── WorldTextures.*           finer textures of the 3D world, made once and kept
 ├── WorldTextureCache.*       puts them in the core's texture cache
 ├── TextureMaker.*            makes one from the game's
+├── TextureUse.h              how a draw uses a texture: each use has its own
 ├── PictureNetwork.*          the small network it uses
 ├── BlockCompression.*        BC7
 ├── WorldLight.*              shade, shadows, glow and mist of a frame

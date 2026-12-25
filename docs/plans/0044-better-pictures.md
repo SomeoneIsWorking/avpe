@@ -39,7 +39,7 @@ glow, then everything flat.
 - **Textures:** Real-ESRGAN's small network ("general x4v3", BSD-3, 2.4 MB, shipped with the program) in the program's own code on the
   processor, on one to three threads of lowest priority. No graphics card has to be able to do it and no frame waits for it. The result is
   held to the original's colours, so a texture never changes its tone: all coarse differences and half of the fine ones are put back. Tiles are
-  made with what lies across their edge, colour is spread under clear parts, the smaller levels keep a leaf's cover. Kept as BC7 beside the
+  made with what lies across their edge, colour is spread under the clear parts of leaves, the smaller levels keep a leaf's cover. Kept as BC7 beside the
   settings, so a texture is made once. Until it is ready the game's own is shown.
 - **Light and mist** read the depth picture inside the core's Vulkan drawing. Shade, shadows and glow are passes over the whole picture;
   relief and the mist's fade are worked out in the draws themselves.
@@ -49,8 +49,9 @@ glow, then everything flat.
 
 - **Textures.** Four times the size each way. The network draws what has lines and edges. On ground and rock, known by a roughness that is even
   all over the texture, it made brush strokes, so there the texture is enlarged smoothly and gets specks of the finer sizes. A pixel stays
-  within the range of the game's texels beside it, else thin lines shine. The rule must read the texture alone: the game draws the same one
-  whole and as a blended layer.
+  within the range of the game's texels beside it, else thin lines shine. That rule must read the texture alone: the game draws the same one
+  whole and as a blended layer. How it is drawn decides two things, and each use has a file of its own: whether it repeats, and whether it is
+  leaves, for only there may the colour under clear parts change ([issue 0051](../issues/0051-finer-textures-smear-the-ground.md)).
 - **The network walks down the picture row by row through all its layers at once.** Layer after layer it streamed 21 MB each from memory: on
   the Ally one thread took 13 s a texture and the game fell to 45 to 50 frames. Now it takes about 3.5 s and 60 holds. One thread, two from 24
   processor threads up; it begins when no new texture was asked for in three seconds.
