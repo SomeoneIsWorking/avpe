@@ -94,10 +94,17 @@ The 5.9 s are Metal's translation of the core's own shaders, before the list is 
 black in that time; now "Loading" stands in it from the start (`pcsx2-avpe/mac/StartingSign.mm`), seen on hosted Macs with macOS 15 and 26.
 
 The game on a Mac: `packaging/macos/job.sh`, for the queue that the Mac's own session keeps (one job at a time, shut off from the rest of
-the machine). It runs the core's `GameRun` test out of the same app, so there is no window and no sound: `marine`, `fight`, `save` or `renderers`, by the steps
+the machine). It runs the core's `GameRun` test out of the same app, so there is no window and no sound: `marine`, `fight`, `save`, `finished` or `renderers`, by the steps
 in `packaging/macos/job/`, each two minutes at most. Pictures, frame times, instructions and memory come back; nothing of the game does.
 It ends by itself (exit code 75, the reason in `stopped.txt`) when the Mac gets hot, when its load is above its number of cores, or when the
 queue had paused it. Before each run it waits up to ten minutes for room for its three threads.
+
+**Its pictures are the finished ones**, with all that is drawn over the game: a copy of the image that goes to the window, taken from the graphics card
+after the last thing was drawn on it (`FinishedPicture.h`). A run without a window draws into a view that is in no window, on Linux into Vulkan's
+headless surface, so nothing is left out: the same layer, swap chain and overlay code as in the program. On hosted Macs with a window (part `overlay`)
+the copy is what macOS shows there, bit for bit, through MoltenVK and by Metal, on macOS 15 and 26. Only the "Loading" that stands before the graphics are
+ready is not in it (`StartingSign.mm`). The job `finished` goes from the first frames through the menu and a load into the fight, with the settings of a
+player who chose nothing.
 
 ### Light and mist on a Mac
 

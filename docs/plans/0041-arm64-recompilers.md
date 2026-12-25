@@ -233,9 +233,22 @@ gives the same marks but takes far longer (plan 0045). Marine 1, 30 marks up to 
 The second processor's blocks still end where another begins. What is thrown away there goes by the word written, not by a page, so every
 computer does the same.
 
+### x86 beside main
+
+Main's core (`a3450c39d`) and this branch's play the same steps, by the console's own frames (`GameRun`), on the Ally, 2026-12-25:
+
+| the fight | main | arm64 branch |
+|---|---|---|
+| by the PS2's clock, 60 marks of memory and cycle | the same | the same |
+| that run, instructions | 269.41, 269.43 G | 269.38 G |
+| as the program plays it, alone on the machine, frames 1500 to 3900 | 204.8, 206.8 G, no late frame | 205.3, 204.9 G, no late frame |
+| the films before it | 82.1, 76.8 G | 45.6, 42.3 G |
+
+The films are cheaper for the wait that `FilmWaitPc` passes over. A comparison that sends keys by the clock is worth nothing here: the two programs ended up in
+different campaigns, looking at black map.
+
 ### To go on
 
-1. The window test on a real Mac (plan 0039): how long its first start takes, whether single frames are late at the game's speed, and whether the
-   word over the picture is whole.
-   Then `save` and `fight` once more with the silent tests.
+1. Whether the threads' class ends the late frames on a real Mac at work (plan 0039). `save` and `fight` ran there silently on 2026-12-25 (`20261225-153758-avpe-7e40`,
+   `20261225-154249-avpe-011b`); the fight by the PS2's clock has the marks of x86 with the same rule, 60 of 60.
 2. Fastmem, if the numbers ask for it.
