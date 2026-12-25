@@ -68,6 +68,8 @@ glow, then everything flat.
 - **Cloaked units** cast no shade or shadow: they are drawn after it.
 - **Mist** fades over 0.7 m in front of what it meets, thick sheets such as lava over less. It floats 0.8 m and more above flat ground, so
   it is as dense there as before.
+  Its distance comes from its depth, as that of the ground does; the corners' Q is often the one of the corner before
+  ([issue 0054](../issues/0054-pale-lines-where-mist-crosses-a-slope.md)).
 - **Water** is no mist: ponds are dark, flat sheets whose edge is the shore, falls are white and thick. Neither fades, and what is white gives
   little light ([issue 0052](../issues/0052-water-with-light-and-soft-mist.md)).
 - **Leaves have edges one pixel wide.** The game tests a leaf's opacity against half and lets everything above it stand in the way of what
