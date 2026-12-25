@@ -45,7 +45,7 @@ def build(work: Path, prefix: Path, jobs: int, tests: bool) -> Path:
         check=True,
     )
     targets = ["avpe-postprocess-bundle", *(["core_test"] if tests else [])]
-    subprocess.run(["cmake", "--build", str(tree), "--parallel", str(jobs), "--target", *targets], check=True)
+    subprocess.run(["cmake", "--build", str(tree), "--parallel", str(jobs), "--target", *targets, "--", "-k", "0"], check=True)
     return tree / "pcsx2-avpe" / "avpe.app"
 
 

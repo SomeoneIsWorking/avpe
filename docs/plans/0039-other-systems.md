@@ -60,6 +60,10 @@ player's data in `~/Library/Application Support/AVPE`. It is signed without a de
 by System Settings > Privacy & Security > Open Anyway. A hosted Mac makes it and starts it without the game:
 `gh workflow run arm64-check.yml --ref arm64 -f part=app` (`packaging/macos/check.sh`).
 
+The game on a Mac: `packaging/macos/job.sh`, for the queue that the Mac's own session keeps (one job at a time, shut off from the rest of
+the machine). It runs the core's `GameRun` test out of the same app, so there is no window and no sound: `marine`, `fight` or `save`, by the steps
+in `packaging/macos/job/`, each two minutes at most. Pictures, frame times, instructions and memory come back; nothing of the game does.
+
 ## Android
 
 Not started. It uses the recompilers of plan 0041, then needs touch controls and an Android host in place of the Qt one.
