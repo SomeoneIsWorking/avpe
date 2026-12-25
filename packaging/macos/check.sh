@@ -1,6 +1,7 @@
 #!/bin/bash
 # check.sh <package.zip> <results>: the package on a Mac without the game: the setup window, and the console ROM with an empty
-# disc, which is this program's translated code at work. Pictures and logs go to the results.
+# disc, which is this program's translated code at work, through MoltenVK and by Metal where MoltenVK is missing. Pictures and logs go
+# to the results.
 set -euo pipefail
 package=$1
 mkdir -p "$2"
@@ -47,11 +48,25 @@ watch setup 20 || failed=1
 [ -d "$HOME/Library/Application Support/AVPE" ] || { echo "no data folder" >&2; failed=1; }
 
 mkfile 4m "$work/empty.iso"
-log="$results/console-rom.txt"
-watch console-rom 30 -logfile "$log" "$work/empty.iso" || failed=1
-grep -v 'Invalid binding' "$log" | tail -20
-# It asks for the controllers once its picture is up. The picture itself is for eyes, and for the ConsoleRom test.
-grep -q 'polled' "$results/console-rom-output.txt" || { echo "the console ROM did not come to its picture" >&2; failed=1; }
+settings="$HOME/Library/Application Support/AVPE/PCSX2/inis/PCSX2.ini"
+# console_rom <name> <Vulkan|Metal>: it comes to its picture, drawn by this.
+console_rom() {
+    local log="$results/$1.txt"
+    watch "$1" 30 -logfile "$log" "$work/empty.iso" || failed=1
+    grep -v 'Invalid binding' "$log" | tail -20
+    # It asks for the controllers once its picture is up. The picture itself is for eyes, and for the ConsoleRom test.
+    grep -q 'polled' "$results/$1-output.txt" || { echo "$1: the console ROM did not come to its picture" >&2; failed=1; }
+    grep "Graphics Driver Info" "$log" | tail -1 | grep -q "$2" || { echo "$1: it does not draw by $2" >&2; failed=1; }
+}
 # Light and mist are for Vulkan only.
-grep -q 'Vulkan Graphics Driver Info' "$log" || { echo "it does not draw through MoltenVK" >&2; failed=1; }
+console_rom console-rom Vulkan
+
+# Where MoltenVK does not start: chosen by the core, and after a start that was set to Vulkan and failed.
+rm "$app/Contents/Frameworks/libMoltenVK.dylib"
+codesign --force --sign - --preserve-metadata=entitlements,flags "$app"
+console_rom without-moltenvk Metal
+grep -q '^\[EmuCore/GS\]' "$settings" || printf '\n[EmuCore/GS]\n' >> "$settings"
+sed -i '' -e '/^Renderer = /d' -e 's|^\[EmuCore/GS\]$|&\
+Renderer = 14|' "$settings"
+console_rom vulkan-fails Metal
 exit $failed
