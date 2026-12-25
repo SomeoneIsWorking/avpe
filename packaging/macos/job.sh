@@ -76,7 +76,7 @@ play() {
     wait_for_room
     local folder="$work/$name"
     mkdir -p "$folder/console" "$out/$name"
-    if [ "$job" = fight ] || [ "$job" = probe ] || [ "$job" = finished ] || [ "$job" = renderers ]; then
+    if [ "$job" = fight ] || [ "$job" = probe ] || [ "$name" = "fight-${name#fight-}" ] || [ "$job" = finished ] || [ "$job" = renderers ]; then
         cp -R "$inputs/saves" "$folder/console/saves"
         # The game shows their dates, so they lie in its memory.
         find "$folder/console/saves" -exec touch -t 202612241200 {} +
@@ -130,6 +130,15 @@ case $job in
         play exact-fight exact-fight 120 || failed=1
         play fight fight 120 "${program_as_played[@]}" AVPE_TEST_SPEED=1 || failed=1
         play fight-metal fight 120 "${program_as_played[@]}" AVPE_TEST_SPEED=1 AVPE_TEST_LOOK= AVPE_TEST_RENDERER=metal || failed=1
+        ;;
+    cost)
+        for turn in 1 2; do
+            for any in 0 1; do
+                for what in marine fight; do
+                    play "$what-$turn-$any" $what 120 "${program_as_played[@]}" AVPE_PROBE_ANY=$any AVPE_PROBE_ROUND=0 || failed=1
+                done
+            done
+        done
         ;;
     probe)
         play old probe-fight 100 "${program_as_played[@]}" AVPE_TEST_SPEED=1 AVPE_PROBE_ANY=0 AVPE_PROBE_ROUND=0 || failed=1
