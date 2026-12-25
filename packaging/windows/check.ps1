@@ -39,14 +39,22 @@ function Watch-Program([string]$name, [string[]]$arguments, [int]$seconds) {
     if ($process.ExitCode -ne 0) { throw "${name}: closed with $($process.ExitCode)" }
 }
 
-# It reads the program's own resources.
 $tests = (Resolve-Path (Join-Path $Package 'core_test.exe')).Path
-Push-Location (Split-Path $program)
-& $tests *> (Join-Path $Results 'core_test.txt')
-$failed = $LASTEXITCODE
-Pop-Location
-Get-Content (Join-Path $Results 'core_test.txt') -Tail 8
-if ($failed -ne 0) { throw "core_test ended with $failed" }
+function Test-Core([string]$name, [string]$folder, [string]$filter) {
+    $output = Join-Path $Results "$name.txt"
+    Push-Location $folder
+    & $tests "--gtest_filter=$filter" *> $output
+    $failed = $LASTEXITCODE
+    Pop-Location
+    Get-Content $output -Tail 8
+    if ($failed -ne 0) { throw "$name ended with $failed" }
+    if (-not (Select-String -Path $output -Pattern '^\[  PASSED  \] [1-9]' -Quiet)) { throw "$name ran no test" }
+}
+# GoogleTest starts a second process for this test and hands over the folder in the system's code page, which has no Polish letter.
+$secondProcess = 'EeProgram.OneCycleABlockAtDeviceSpeed'
+# The tests read the program's own resources from the folder they run in.
+Test-Core 'core_test' (Split-Path $program) "-$secondProcess"
+Test-Core 'core_test-second-process' $env:RUNNER_TEMP $secondProcess
 
 Watch-Program 'setup' @() 8
 $data = Join-Path $env:LOCALAPPDATA 'AVPE'
