@@ -175,30 +175,38 @@ The 60 frames, `TextureGate`, `DrawListWait` and the game's screens act through 
 
 ## On a real Mac (2026-12-25)
 
-The jobs of `packaging/macos/job.sh`, four of them, one at a time. `$M` is `/mnt/Boy/avpe-arm64` on the PC they are sent from.
+The jobs of `packaging/macos/job.sh`, one at a time. `$M` is `/mnt/Boy/avpe-arm64` on the PC they are sent from. Results lie in
+`~/agents/queue/<job>/results` for a week.
 
 | job | state | result |
 |---|---|---|
-| `marine` | done, `20261225-100107-avpe-0c3f`, exit 0; two before it ended by themselves on a busy Mac | `$M/mac-results/marine` |
-| `fight` | done, `20261225-103131-avpe-5d5f`, exit 0 | `$M/mac-results/fight` |
-| `renderers` | not sent: the two changes below come first | |
-| `save` | not sent | |
+| `marine` | `20261225-100107-avpe-0c3f`, exit 0, before the merge of 0.3.0 | the same memory as arm64 under qemu, 30 of 30 marks |
+| `wakes` | exit 0 | below |
+| `fight` | `20261225-114418-avpe-ce97`, exit 0, with 0.3.0 and the three changes below | below |
+| `renderers` | @R@ | |
+| `save` | @S@ | |
 
-None is waiting. Results also lie in `~/agents/queue/<job>/results` for a week.
+The fight, by Metal at three times the PS2's resolution, without light and mist:
 
-- By the PS2's clock the Mac gives the same memory as the arm64 program under qemu **with pages of 16 KB**: 30 of 30 marks in Marine 1, 60 of 60
-  in the fight. With pages of 4 KB the arm64 program gives the same as x86. The two page sizes differ from each other: see the question below.
-- The fight as fast as it goes, by Metal at three times the PS2's resolution, without light and mist: from frame 2400 on most stretches of 60
-  frames take 0.5 to 0.65 s, 92 to 120 frames a second. The longest frame of such a stretch is 14 to 18 ms. Seven of the 26
-  stretches have a longer one: three hold a picture that the test takes (2820, 3360, 3840: 0.46 to 0.84 s), four are not explained (3000: 0.27 s,
-  3720: 0.16 s, 3660 and 3900: some 25 ms).
-- Whether it holds 60 at the game's own speed is **not measured**: 60 frames take 1.4 to 1.8 s there with the processor busy for 0.4 to 0.9 s.
-  A sleep of 12 ms took 108. The Mac wakes a program without a window late. `TASK_BASE_QOS_POLICY` did not help.
-- The Electronic Arts film runs at 38 frames a second with one processor full, at either speed. It looks like a loop that waits, by the
-  device's clock; not looked into. x86 needs some 14 ms a frame there. Fastmem would not help a loop that waits.
-- Memory: 1.2 GB at the game's speed, 1.9 GB as fast as it goes, 2.9 GB by the PS2's clock in software. Heat: 0 throughout.
-- The graphics card's time by Metal reads 0 but for the marks after a picture: without a window Metal hands its work over only then
-  (`BeginPresent`), all at once. It says nothing yet, and by MoltenVK nothing is measured on a real Mac.
+- **By the PS2's clock the Mac gives the same memory as x86**, 60 of 60 marks, where x86 is built with the same rule for blocks (see below).
+- **At the game's speed it holds 60 frames a second through the fight.** Late frames: 42 at the start, 5 at a load (1260), single ones at 480, 540,
+  600, 1080 and 3060, and 13 by frame 2160, the longest 232 ms, **not explained**. The processor's threads together are busy for 0.7 to 1.4 s a second.
+- As fast as it goes: 3900 frames in 29.9 s, 100 to 150 a second in the fight, the longest of most stretches 12 to 24 ms.
+- Memory at most: 768 MB at the game's speed, 775 MB as fast as it goes, 677 MB by the PS2's clock in software. Before each frame's work was handed
+  over it was 1.2, 1.9 and 2.9 GB. Heat 0 throughout.
+- The film of Electronic Arts, frames 180 to 360: 60 frames a second, 38 before.
+
+### What was changed for it
+
+- **A sleep ends on time.** A sleep of 12 ms took 55 ms on this Mac, 99 at the longest: macOS puts timers off for a program that is started without
+  a window. By a kqueue timer with `NOTE_CRITICAL` (`PreciseTimer` in `common/Darwin/DarwinMisc.cpp`) it takes 12.0, 70 at the longest. Players
+  were hit less: on a hosted Mac an app with a window wakes after 16.2 ms, 22.6 at the longest, and by the new timer after 12.0. A higher class of
+  thread or an activity helps the app with a window (13 ms), not this program (54). It is not App Nap: hidden for 45 s the app is no later.
+  The check is `packaging/macos/wakes.sh`. PCSX2's own `SleepUntil` also ended at once on Apple silicon: its two time factors were changed round.
+- **Metal hands its work over each frame** without a window too (`GSDeviceMTL::BeginPresent`), as Vulkan does.
+- **A film no longer keeps a whole processor busy.** Its decoder and the game's main thread give their turn to each other until a field of the TV is
+  over. Where the decoder waits for a free picture (`decBs0_wait_for_picture`), the time until the next event is passed on at once, by the
+  device's clock only (`NativeEeExecutionHooks.cpp`). On x86 a frame of the film went from 16 to 8 ms.
 
 ### The size of the computer's pages, and the game's clock
 
@@ -221,12 +229,5 @@ computer does the same.
 
 ### To go on
 
-1. The question above. Both builds are there: `$M/build4096` and `$M/build16384`; `sh $M/play.sh arm <name> <steps>` and `sh $M/play16.sh arm <name>
-   <steps>`, `SAVES=big` for the fight. References, all finished: `$M/mac-job/expected/{exact,exact-fight}` (x86) and `$M/mac-job/expected16/` (16 KB).
-2. `Threading::Sleep` in `common/Darwin/DarwinMisc.cpp` by a kqueue timer with `NOTE_CRITICAL`, which macOS is to wake for on time; the test prints
-   what a sleep of 12 ms took. `GSDeviceMTL::BeginPresent` without a window hands its work over each frame (`EndRenderPass`, `FlushEncoders`), as
-   Vulkan does there.
-3. `gh workflow run arm64-check.yml --ref arm64 -f part=app`, its `tests.zip` to `$M/mac-job/tests.zip`, the pushed commit into `$M/mac-job/submit.sh`,
-   then `sh $M/mac-job/submit.sh fight`, `renderers`, `save`, each when the last one is read with `sh $M/judge.sh <job>`.
-4. The film's loop: which it is, on x86 first.
-5. The rebase after 0.3.0, with light and mist (plan 0039). Then fastmem, if the numbers ask for it.
+1. `fight` had 13 late frames by frame 2160 in one run: whether they are the game's or the Mac's.
+2. Fastmem, if the numbers ask for it.

@@ -9,6 +9,9 @@
 #   save    a save and a load in Marine 1
 #   renderers  the fight by Metal, through MoltenVK, and there with light and soft mist, and what each costs the graphics card
 #
+# The queue closes the folder where macOS keeps made shaders, and through MoltenVK each new kind of draw then takes 0.27 s, the start
+# 18 s; a player's Mac does not do that (compiles.sh). Longest and late frames there say nothing about the game.
+#
 # <inputs> holds tests.zip of tools/package_macos.py --tests and, for the fights, the folder `saves`; <games> the disc.
 set -euo pipefail
 job=$1 sum=$2 inputs=$3 games=$4 out=$5

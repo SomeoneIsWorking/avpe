@@ -52,4 +52,6 @@ watch console-rom 30 -logfile "$log" "$work/empty.iso" || failed=1
 grep -v 'Invalid binding' "$log" | tail -20
 # It asks for the controllers once its picture is up. The picture itself is for eyes, and for the ConsoleRom test.
 grep -q 'polled' "$results/console-rom-output.txt" || { echo "the console ROM did not come to its picture" >&2; failed=1; }
+# Light and mist are for Vulkan only.
+grep -q 'Vulkan Graphics Driver Info' "$log" || { echo "it does not draw through MoltenVK" >&2; failed=1; }
 exit $failed

@@ -87,16 +87,29 @@ A hosted Mac can run it: `gh workflow run arm64-check.yml --ref arm64 -f part=lo
 | MoltenVK, without | 0.27 ms | 0.45 s |
 | MoltenVK, with light and mist | 4.7 ms | 1.7 s |
 
-It has few draws; the game has hundreds a frame, and what those cost the processor through MoltenVK is what `renderers` measures.
+It has few draws; the game has hundreds a frame. The fight on the maintainer's M2 (`renderers`, `20261225-120131-avpe-d659`, as fast as it goes at
+three times the PS2's resolution, frames 2280 to 3900; it was stopped for a busy Mac in the second of two turns):
 
-What the build has to do, once this branch stands on main:
+| | frames a second | processor, a frame | graphics card, a frame | memory at most |
+|---|---|---|---|---|
+| Metal | 115, 105 | 16.0, 16.9 ms, 211 M instructions | 3.0 ms | 778 MB |
+| MoltenVK | 95 (with the stops below) | 15.9 ms, 212 M instructions | 2.9 ms | 1005 MB |
+| MoltenVK, with light and mist | 90 (with the stops below) | 15.9 ms, 214 M instructions | 6.3 ms | 1034 MB |
 
-- Vulkan as the Mac's first choice (`GSUtil::GetPreferredRenderer`), Metal where MoltenVK does not start; there the two looks are shown as not possible.
-- The looks give way to frames by the graphics card's load. On the hosted Mac Vulkan's clock for the card stands at 0, so nothing would
-  ever give way. If a real Mac is the same, lateness alone has to decide there.
-- main's `GSMTLSharedHeader.h` has the last three floats of `GSMTLMainPSUniform` twice: no Mac compiles it. The three after `world_frame` go.
-- MoltenVK writes a line for each kind of draw, that Metal cannot turn primitive restart off. We use no such index; the line may be left out.
-- Known to PCSX2: flashes with MoltenVK in one other game (their issue 12876, open). The pictures of `renderers` are to be looked at for that.
+- So the game is **not slower through MoltenVK**, and light and mist cost 3.4 ms of the 16.7 a frame has. The pictures show no flashes.
+- There the first picture came after 18 s and each new kind of draw stopped the game for some 0.27 s. **That is the queue's doing**: it closes
+  `/private/var/folders`, where macOS keeps what Metal's compiler made. Shown on a hosted Mac (`compiles.sh`, part `compiles`): the same program
+  takes 39 s each time with that folder closed; without, 9 s on its first start and 1.5 s after it. By Metal it takes 1.3 and
+  0.9 s, and 1.5 and 1.7 with the folder closed. (The 9 s were also the first start of that program at all.)
+- What is left for a player is a longer first start, once, and short stops the first time a kind of draw is seen. **How long on a real Mac is
+  not measured**: that takes a run outside the queue, or a queue that lets Metal keep its folder.
+- The card's clock works through MoltenVK on a real Mac (it reads 0 on the hosted one only), so the looks give way to frames as elsewhere.
+
+Therefore Vulkan is the Mac's first choice (`GSUtil::GetPreferredRenderer`), and Metal draws where MoltenVK does not start; the package's check asks
+that it draws through MoltenVK.
+
+- MoltenVK writes a line for each kind of draw, that Metal cannot turn primitive restart off. We use no such index.
+- Known to PCSX2: flashes with MoltenVK in one other game (their issue 12876, open). None in the nine pictures of the fight.
 
 ## Android
 
