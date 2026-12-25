@@ -10,8 +10,8 @@ a build of that commit; no `cut` checks this:
 
     find thirdparty/pcsx2/pcsx2/AVPE thirdparty/pcsx2/pcsx2-avpe -name '*.cpp' | xargs -P 6 -n 1 clang-tidy -p build --quiet
 
-`cut` takes only the package that was built from this very commit, which the record beside it says, and only when main
-is clean and pushed and pyproject.toml has the version. It makes the draft with its files before the tag, so nobody is
+`cut` takes only the package that was built from this very commit, which the record beside it says, and only when main,
+or release-0.2 for a repair of 0.2, is clean and pushed and pyproject.toml has the version. It makes the draft with its files before the tag, so nobody is
 told of a release without its package. `publish` downloads the draft's files, compares them with their sums and makes the
 release public. The draft is made from here and not by a workflow, which would send a notice to every watcher.
 """
@@ -67,13 +67,22 @@ def check_package(package: Path, commit: str) -> list[Path]:
     return files[:2]
 
 
+def branch_for(version: str, current: str) -> str:
+    """The branch a release is cut from: main, or release-0.2 for a repair of 0.2 that leaves out what main has since."""
+    repairs = f"release-{version.rpartition('.')[0]}"
+    if current not in ("main", repairs):
+        raise ReleaseError(f"a release is cut from main or {repairs}, not from {current or 'no branch'}")
+    return current
+
+
 def check_tree(version: str) -> str:
-    if output("git", "status", "--porcelain") or output("git", "branch", "--show-current") != "main":
-        raise ReleaseError("a release is cut from a clean main")
-    run("git", "fetch", "--quiet", "origin", "main")
+    branch = branch_for(version, output("git", "branch", "--show-current"))
+    if output("git", "status", "--porcelain"):
+        raise ReleaseError(f"a release is cut from a clean {branch}")
+    run("git", "fetch", "--quiet", "origin", branch)
     commit = output("git", "rev-parse", "HEAD")
-    if commit != output("git", "rev-parse", "origin/main"):
-        raise ReleaseError("push main first")
+    if commit != output("git", "rev-parse", "FETCH_HEAD"):
+        raise ReleaseError(f"push {branch} first")
     found = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))["project"]["version"]
     if found != version:
         raise ReleaseError(f"pyproject.toml has version {found}, not {version}")
