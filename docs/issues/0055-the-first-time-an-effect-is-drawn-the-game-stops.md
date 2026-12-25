@@ -35,6 +35,9 @@ Not settled: whether the whole is better. One minute of the big fight on the All
 Some runs lose 1 to 2 frames a second all through (68 to 100 late ones, all 33 ms, 58.5 a second), with and without this change, but more
 often with the list. The cause is not known: other work on the Ally, or something the list does.
 
+The one run with the time of each late frame (list, 1080p) had 1 late one in its first 55 seconds, then nearly every one in the last 5, up to
+115 ms: no building was going on then, so other work on the Ally is likely, but it is one run.
+
 - **Next:** `pace` with the time of each late frame, new and empty list in turn, three rounds, nothing else running. Late frames spread evenly
   point to the display's rhythm or the processor's; late frames at the start point to the threads that build. If the list is what is slower,
   prepare only until the first mission starts, or leave the change out.
