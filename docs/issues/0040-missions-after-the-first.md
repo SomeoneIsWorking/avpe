@@ -29,15 +29,29 @@ The game's own means, no change of the program: in the profile's record (`BASLUS
 ## Found
 
 - [x] A large selection stands in two rows of small tiles, whose health bars covered the names.
-- [ ] The Predators' gun (PredGun) stands too high in its picture and is cut off.
+- [x] The Predators' gun (PredGun) stood too high in its picture and was cut off: the model's box leaves out the gun on its bones.
+  `MissionPortraits::ReadReach` now adds the bones' attachment points.
+- [x] The Aliens' eggs were hard to make out in the bar's tiles; the portraits stand on a lit ground now, and
+  the models get light from everywhere (plan 0043).
+- [x] The picture behind the Aliens' result screen left the sides of a wide window black, the Predators' those of a 21:9 one. A flat
+  picture that covers the game's whole frame is now enlarged evenly until it covers the window (`NativeWideView::BackdropGrowth`).
 
 ## Left
 
-- [ ] Each Predator and Alien unit alone with its special orders used.
-- [ ] The picture behind the Aliens' result screen leaves the sides of a wide window black; the other two factions' fill it.
-- [ ] The Aliens' eggs are hard to make out in the bar's tiles.
-- [ ] What players of another port of the game (`github.com/Adolini1715/AVP-Extinction-Port`, issues 3 and 5) ran into, to try in ours:
-  ordering for more than the money allows; units sent by a right click on the minimap; the Aliens' gather order with a second place
-  to bring hosts to; hatching eggs without making Praetorian ones; the Alien ambush south of the start in Predator 1 every time; slow
-  scrolling at the window's edge.
-- [ ] Whether a film plays when a campaign is finished without the cheats.
+- [x] Each Predator and Alien unit alone with its special orders used: Predators cloak and heal; Runner, Drone (hive node), Praetorian
+  (Carrier for 700 credits, Ravager for 1200), the eggs. An order the credits do not last for did nothing and said nothing; it is
+  grey now and its hint says why (`MissionHudSpecials::CanPay`).
+- [x] What players of another port of the game (`github.com/Adolini1715/AVP-Extinction-Port`, issues 3 and 5) ran into, tried in ours:
+  - ordering for more than the money allows: with 250 credits one Brawler goes in the list and everything else is greyed;
+  - a right click on the minimap sends the units there;
+  - an egg hatches with Q alone, and E makes the Praetorian one;
+  - the Aliens' gather order takes a second place;
+  - scrolling at the window's edge: too slow in ours as well, by chance (issue 0050).
+- [ ] The Alien ambush south of the start in Predator 1: the game's own code runs it, not tried.
+- [x] Whether a film plays when a campaign is finished without the cheats: none can, the disc has only the three logos and the intro.
+- [x] F9 at "Press Enter to Continue" of a lost mission did nothing; it loads there now (`QuickSave::LoadsFrom`). After a win it waits for
+  the screen with Next Level: the game unlocks the next mission and writes the profile only after the prompt
+  (`GEndGameSaveProfileMenu::Process`), so a load before that lost the win.
+- [x] After F9 the first click with the mouse not moved since went to the middle of the picture: the load makes a new pointer in the
+  game. A press now tells it the place first (`HostPointerInput::Press`).
+- [x] A dark square beside the Processor of Marine 7: issue 0053.

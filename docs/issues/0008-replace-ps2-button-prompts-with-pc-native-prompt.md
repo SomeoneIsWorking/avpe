@@ -201,11 +201,10 @@ the title, the briefing and the intro of a mission all take. Seen with a virtual
 
 ## Remaining gap
 
-- The texts are written once for each load: one loaded before the first press of a pad says Enter, and one loaded with
-  a pad keeps START after a change to the keyboard, until the next load.
-- With a controller the tutorials keep the original's words and button pictures (`TheFont` 0xA9..0xB4).
+- A briefing's page is drawn once, so it keeps the words of the device it was opened with. The next press closes it.
 
 ## Resolution
 
-Not resolved. Every glyph-mesh prompt is covered by a PC key cap keyed by its item; the gaps above
-remain.
+Not resolved, for the gap above alone. In place of every glyph mesh, which is hidden, stands a PC key cap keyed by its item or, with a
+controller, the button of the controller in use (`PadButtons`: Xbox, PlayStation and Nintendo, drawn as shapes). The buttons among
+a text's letters are drawn the same way. `NativeTbdText` changes the texts when the player takes up another device (plan 0043).

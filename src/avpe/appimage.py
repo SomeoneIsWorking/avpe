@@ -41,6 +41,9 @@ OPENED_LIBRARIES = ("libshaderc_shared.so.1",)
 FIRMWARE = "usr/bin/resources/firmware/OpenPS2BIOS.bin"
 FIRMWARE_LICENCE = "usr/bin/resources/firmware/LICENSE"
 FIRMWARE_MARK = b"OpenPS2BIOS"
+# What makes the finer textures; its licence goes with it.
+PICTURE_NETWORK = "usr/bin/resources/avpe/picture-network.dat"
+PICTURE_NETWORK_LICENCE = "usr/bin/resources/avpe/picture-network.LICENSE"
 # "runner" is nobody, but the account on GitHub's computers.
 _PERSONS_FOLDER = re.compile(rb"/(?:home|Users)/(?!runner/)[A-Za-z0-9_.-]+/")
 _FORBIDDEN_SUFFIXES = frozenset(
@@ -188,7 +191,8 @@ def check(appdir: Path) -> None:
         f"missing {name}"
         for name in ("AppRun", LAUNCHER_MANIFEST, "usr/bin/avpe", "usr/bin/qt.conf",
                      "usr/bin/resources/GameIndex.yaml", "usr/bin/resources/fonts/Roboto-Regular.ttf",
-                     "usr/lib/libshaderc_shared.so.1", "usr/plugins/platforms/libqxcb.so", FIRMWARE_LICENCE)
+                     "usr/lib/libshaderc_shared.so.1", "usr/plugins/platforms/libqxcb.so", FIRMWARE_LICENCE,
+                     PICTURE_NETWORK, PICTURE_NETWORK_LICENCE)
         if not (appdir / name).exists()
     ]
     problems += unwanted_files(appdir, FIRMWARE)

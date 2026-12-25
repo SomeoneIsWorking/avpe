@@ -7,7 +7,7 @@ from pathlib import Path
 from avpe.appimage import ARTIFACT, RECORD, ZSYNC, write_record
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
-from release import ReleaseError, check_launcher, check_package  # noqa: E402
+from release import ReleaseError, branch_for, check_launcher, check_package  # noqa: E402
 
 
 class PackageOfTheCommitTests(unittest.TestCase):
@@ -49,3 +49,16 @@ class LauncherTests(unittest.TestCase):
                 check_launcher(manifest, windows)
                 with self.assertRaises(ReleaseError):
                     check_launcher(manifest, not windows)
+
+
+class BranchOfTheReleaseTests(unittest.TestCase):
+    def test_main_makes_any_release(self) -> None:
+        self.assertEqual(branch_for("0.3.0", "main"), "main")
+
+    def test_a_repair_comes_from_the_branch_of_its_series(self) -> None:
+        self.assertEqual(branch_for("0.2.1", "release-0.2"), "release-0.2")
+
+    def test_any_other_branch_is_refused(self) -> None:
+        for current in ("release-0.1", "after-0.2", "release-0.2.1", ""):
+            with self.subTest(current), self.assertRaises(ReleaseError):
+                branch_for("0.2.1", current)

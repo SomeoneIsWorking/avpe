@@ -57,7 +57,9 @@ SILENT = {"SDL_AUDIODRIVER": "dummy", "PULSE_SERVER": "/nonexistent", "PIPEWIRE_
 # The desktop's file picker, asked over the session's bus, would open on the user's own screen.
 HIDDEN = {"DBUS_SESSION_BUS_ADDRESS": "disabled:"}
 # The user's own controllers must not play along; the id is virtual_pad.c's.
-ONLY_VIRTUAL_PAD = {"SDL_GAMECONTROLLER_IGNORE_DEVICES_EXCEPT": "0x1209/0x4156"}
+VIRTUAL_PAD_ID = "0x1209/0x4156"
+ONLY_VIRTUAL_PAD = {"SDL_GAMECONTROLLER_IGNORE_DEVICES_EXCEPT": VIRTUAL_PAD_ID}
+PAD_KINDS = ("Xbox360", "XboxOne", "PS3", "PS4", "PS5", "SwitchPro")
 
 
 def silence(data_dir: Path, record: bool) -> None:
@@ -224,7 +226,7 @@ def prepare(folder: Path, size: tuple[int, int], program: Path | None, bios: Pat
     return argv, dict(os.environ)
 
 
-def play(folder: Path, size: tuple[int, int], seconds: float, pad: bool, sound: bool, program: Path | None, bios: Path | None) -> int:
+def play(folder: Path, size: tuple[int, int], seconds: float, pad: str | None, sound: bool, program: Path | None, bios: Path | None) -> int:
     """Runs inside Gamescope: start the product, then follow the FIFO."""
     argv, environment = prepare(folder, size, program, bios, sound)
     environment |= {**SILENT, **ONLY_VIRTUAL_PAD, "QT_QPA_PLATFORM": "xcb"}
@@ -238,7 +240,8 @@ def play(folder: Path, size: tuple[int, int], seconds: float, pad: bool, sound: 
     player = Player(folder, size)
     if pad:
         player.release_pad()
-        environment |= {"LD_PRELOAD": str(build_virtual_pad(folder)), "AVPE_VIRTUAL_PAD": str(player.pad_state)}
+        environment |= {"LD_PRELOAD": str(build_virtual_pad(folder)), "AVPE_VIRTUAL_PAD": str(player.pad_state),
+                        "SDL_GAMECONTROLLERTYPE": f"{VIRTUAL_PAD_ID}={pad}"}
     fifo = os.open(folder / "steps", os.O_RDWR | os.O_NONBLOCK)
     with (folder / "product.log").open("w") as output, (folder / "steps.log").open("w", buffering=1) as answers:
         product = subprocess.Popen(argv, env=environment, stdout=output, stderr=subprocess.STDOUT)
@@ -293,7 +296,7 @@ def main() -> int:
     parser.add_argument("--size", default="1280x720")
     parser.add_argument("--seconds", type=float, default=600)
     parser.add_argument("--fresh", action="store_true", help="forget the last run's settings and saves")
-    parser.add_argument("--pad", action="store_true", help="give the product a virtual controller")
+    parser.add_argument("--pad", nargs="?", const="Xbox360", choices=PAD_KINDS, help="give the product a virtual controller, of this kind")
     parser.add_argument("--record-sound", action="store_true", help="write what would be heard to a file")
     parser.add_argument("--program", type=Path, help="start this instead of the build of this checkout")
     parser.add_argument("--bios", type=Path, help="run on this console's BIOS, to compare with")
@@ -324,7 +327,7 @@ def main() -> int:
     command = [
         "gamescope", "--backend", "headless", "-W", str(width), "-H", str(height), "-w", str(width), "-h", str(height),
         "-r", "60", "--", sys.executable, __file__, str(folder), "--size", args.size, "--seconds", str(args.seconds), "--inside",
-        *(["--pad"] if args.pad else []), *(["--record-sound"] if args.record_sound else []),
+        *(["--pad", args.pad] if args.pad else []), *(["--record-sound"] if args.record_sound else []),
         *(["--program", str(args.program.resolve())] if args.program else []),
         *(["--bios", str(args.bios.resolve())] if args.bios else []),
     ]

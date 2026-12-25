@@ -42,8 +42,8 @@ the game, by hand. README and release notes say what was tried where. First pass
 test draft since deleted ([run](https://github.com/SomeoneIsWorking/avpe/actions/runs/51685878966)): the core tests, the setup
 window, and the console ROM drawing its message for an unreadable disc through Direct3D 11.
 
-With the first release that has the Windows package, and not before: `"AVPE.exe"` after `"AppRun"` in `start.program` of
-`recomplauncher.json` (`tools/release.py cut` refuses without it), and the download and `%LOCALAPPDATA%\AVPE` in the README.
+0.3.0 is the first release with the Windows package: `recomplauncher.json` names `"AVPE.exe"` after `"AppRun"` in `start.program`
+(`tools/release.py cut` refuses without it), and the README has the download and `%LOCALAPPDATA%\AVPE`.
 
 Updates: the port has no updater; the AppImage only carries the address AppImage tools ask. An update on Windows would need the
 shared `self-update` module: the signed list beside every release, the fixed name `AVPE-windows-x86_64.zip`, and a step that

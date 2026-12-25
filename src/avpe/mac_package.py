@@ -103,7 +103,7 @@ def check(folder: Path) -> None:
         PROGRAM, "Contents/PlugIns/platforms/libqcocoa.dylib", f"{RESOURCES}/avpe.icns", f"{RESOURCES}/GameIndex.yaml",
         f"{RESOURCES}/Metal23.metallib", f"{RESOURCES}/fonts/Roboto-Regular.ttf", f"{RESOURCES}/firmware/LICENSE",
         f"{RESOURCES}/licences/PCSX2-GPLv3.txt",
-        f"{RESOURCES}/licences/MoltenVK.txt",
+        f"{RESOURCES}/licences/MoltenVK.txt", f"{RESOURCES}/avpe/picture-network.dat", f"{RESOURCES}/avpe/picture-network.LICENSE",
     )
     wanted = [folder / LAUNCHER_MANIFEST, *(app / part for part in parts)]
     problems = [f"missing {path.relative_to(folder)}" for path in wanted if not path.is_file()]

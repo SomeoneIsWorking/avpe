@@ -9,14 +9,28 @@ AVPE, as this port is called for short, is not a recompilation. The original gam
 
 | | |
 |---|---|
-| ![Marines fighting Aliens](docs/screenshots/marine.png) | ![Predators hunting](docs/screenshots/predator.png) |
-| ![An Alien hive with its eggs](docs/screenshots/alien.png) | ![The PC Settings page](docs/screenshots/pc-settings.png) |
+| ![Marines burning a rush of Aliens](docs/screenshots/marine.png) | ![Predators beside a pool of lava](docs/screenshots/predator.png) |
+| ![An Alien Queen and her brood](docs/screenshots/alien.png) | ![The PC Settings page](docs/screenshots/pc-settings.png) |
+
+New in 0.3.0:
+
+- a command bar with a frame of its own for Marines, Predators and Aliens, and menus and text drawn at your screen's resolution;
+- finer textures, made on your computer from your disc; shadows, soft shade, and light from fire and lava; mist without hard
+  edges. Each can be switched off in PC Settings, and one choice there brings back the look of the PS2. Light and mist need Vulkan;
+- the buttons of your controller, or the keys you chose, in the menus' hints, the tutorials and the Controls page;
+- a first Windows version.
 
 ## Playing
 
-The Linux package is one file, `AVPE-x86_64.AppImage`, on the
-[releases page](https://github.com/SomeoneIsWorking/avpe/releases). It needs glibc 2.35 (Ubuntu 22.04, Fedora 36 or
-newer) and a graphics card with Vulkan or OpenGL 3.3. Make it executable and start it.
+Both packages are on the [releases page](https://github.com/SomeoneIsWorking/avpe/releases):
+
+- **Linux:** `AVPE-x86_64.AppImage`, one file. Make it executable and start it. It needs glibc 2.35 (Ubuntu 22.04, Fedora 36 or
+  newer) and a graphics card with Vulkan or OpenGL 3.3.
+- **Windows 10 or newer, 64-bit:** `AVPE-windows-x86_64.zip`. Unpack it and start `AVPE.exe` in the folder `AVPE`; nothing is
+  installed. It is not signed, so Windows may warn about an unknown publisher at the first start.
+
+The Windows version is the first one. It was played under Wine and started on a Windows computer without the game, but not yet
+played on one; [reports](https://github.com/SomeoneIsWorking/avpe/issues) are welcome.
 
 The first time, a window asks for the game disc: an image of your own copy of the USA edition, as a `.chd`,
 `.iso`, `.bin`, `.cso` or `.zso` file, chosen or dropped on the window. It is checked by what it holds, and the window
@@ -34,10 +48,7 @@ The accepted disc:
 
 Any image format works as long as the game's program on the disc is unchanged.
 
-Saves and settings are in `~/.local/share/AVPE`. Only Linux is released so far; Windows is next, then macOS.
-
-The Windows version is not released yet. It was tested under Wine and started on a Windows computer without the game; nobody has
-played it on one yet.
+Saves and settings are in `~/.local/share/AVPE` on Linux and in `%LOCALAPPDATA%\AVPE` on Windows. macOS is next.
 
 ## Current status
 

@@ -18,4 +18,5 @@ A click found the key's cap but not the word that goes with it; in a menu it the
 Tried by keyboard on 2026-12-25, each left with Esc: campaign list, Load Game, Tutorials, Options with Audio, Controls and PC Settings, the
 Bestiary's lists, pages and stats, Extras and Credits; from a pause Save, Load, Bestiary, Options with Pause Time, Cheats and PC Settings,
 Restart, Quit and the pause itself. By a click on the word: Options, Extras, Credits, the Bestiary's page and stats, Pause Time, the pause.
-A controller does not go through this code; it was not tried again.
+A controller does not go through this code. Tried on 2026-12-25 with a virtual one: Start closes the briefing and then pauses, and Y, the
+game's own Back button, leaves Cheats, Options and the pause one by one until the mission goes on.

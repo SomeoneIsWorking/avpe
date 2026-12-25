@@ -4,7 +4,16 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from avpe.appimage import FIRMWARE, FIRMWARE_LICENCE, FIRMWARE_MARK, PackageError, check, newest_glibc
+from avpe.appimage import (
+    FIRMWARE,
+    FIRMWARE_LICENCE,
+    FIRMWARE_MARK,
+    PICTURE_NETWORK,
+    PICTURE_NETWORK_LICENCE,
+    PackageError,
+    check,
+    newest_glibc,
+)
 from avpe.native_assets import SUPPORTED_ANCHORS
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -24,7 +33,8 @@ class PackageTests(unittest.TestCase):
         self.appdir = Path(folder.name)
         for name in ("AppRun", "recomplauncher.json", "usr/bin/avpe", "usr/bin/qt.conf",
                      "usr/bin/resources/GameIndex.yaml", "usr/bin/resources/fonts/Roboto-Regular.ttf",
-                     "usr/lib/libshaderc_shared.so.1", "usr/plugins/platforms/libqxcb.so", FIRMWARE_LICENCE):
+                     "usr/lib/libshaderc_shared.so.1", "usr/plugins/platforms/libqxcb.so", FIRMWARE_LICENCE,
+                     PICTURE_NETWORK, PICTURE_NETWORK_LICENCE):
             (self.appdir / name).parent.mkdir(parents=True, exist_ok=True)
             (self.appdir / name).write_text("x")
         (self.appdir / FIRMWARE).write_bytes(b"\0" + FIRMWARE_MARK)
