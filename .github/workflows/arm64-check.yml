@@ -302,7 +302,7 @@ jobs:
   busy:
     if: inputs.part == 'busy'
     runs-on: macos-15
-    timeout-minutes: 10
+    timeout-minutes: 15
     permissions:
       contents: read
       actions: read

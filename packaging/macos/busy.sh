@@ -1,9 +1,30 @@
 #!/bin/bash
 # busy.sh <tests.zip> <results>: the console ROM in its window for half a minute, alone and then while other programs want every processor:
-# how many frames are late, and the priority of each thread (31 is ordinary work, 46 and more what the user looks at)
+# how many frames are late, and the priority of each thread (31 is ordinary work, 46 and more what the user looks at). All of it is
+# started by the logged-in user's launchd: what a hosted runner starts itself is held below ordinary work, whatever it asks for.
 set -euo pipefail
 mkdir -p "$2"
 results=$(realpath "$2")
+if [ -z "${AVPE_BUSY_HERE:-}" ]; then
+    label=local.avpe.busy
+    plist="$results/$label.plist"
+    /usr/bin/python3 - "$plist" "$label" "$(realpath "$0")" "$(realpath "$1")" "$results" <<'PY'
+import plistlib, sys
+plist, label, script, package, results = sys.argv[1:]
+with open(plist, "wb") as file:
+    plistlib.dump({"Label": label, "ProgramArguments": ["/bin/bash", script, package, results], "RunAtLoad": True, "ProcessType": "Interactive",
+                   "EnvironmentVariables": {"AVPE_BUSY_HERE": "1"}, "StandardOutPath": f"{results}/report.txt",
+                   "StandardErrorPath": f"{results}/report.txt"}, file)
+PY
+    launchctl bootstrap "gui/$(id -u)" "$plist"
+    for _ in $(seq 280); do
+        grep -q '^over$' "$results/report.txt" 2> /dev/null && break
+        sleep 1
+    done
+    launchctl bootout "gui/$(id -u)/$label" 2> /dev/null || true
+    cat "$results/report.txt"
+    exit
+fi
 work=$(realpath "$(mktemp -d "$HOME/avpe-XXXXXX")")
 unzip -q "$1" -d "$work"
 mkfile 4m "$work/empty.iso"
@@ -29,3 +50,4 @@ for name in first quiet busy; do
     cat "$results/$name-threads.txt"
     grep -a '^frame [0-9]*: ' "$results/$name.txt" | sed -n '10,30p' | cut -c1-160
 done
+echo over
