@@ -35,6 +35,7 @@ jobs:
           fontconfig-devel systemd-devel libX11-devel libXrandr-devel libXi-devel libXext-devel wayland-devel
           extra-cmake-modules dbus-devel alsa-lib-devel pulseaudio-libs-devel
           pipewire-jack-audio-connection-kit-devel libaio-devel mesa-libEGL-devel mesa-libGL-devel libxkbcommon-devel
+          make python3 llvm mesa-vulkan-drivers vulkan-loader
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           submodules: recursive
@@ -46,6 +47,13 @@ jobs:
       - run: build/bin/core_test --gtest_brief=1
       - if: always()
         run: build/bin/core_test --gtest_brief=1 --gtest_also_run_disabled_tests --gtest_filter='VuOutcomes.*'
+      # The console's own ROM, up to its picture. It has a process and a folder of its own.
+      - if: always()
+        run: |
+          cp -r thirdparty/pcsx2/bin/resources rom-test
+          make -s -C thirdparty/pcsx2/3rdparty/openps2bios BUILD="$PWD/rom-build" CC=clang LD=ld.lld OBJCOPY=llvm-objcopy PYTHON=python3
+          mkdir -p rom-test/firmware && cp rom-build/OpenPS2BIOS.bin rom-test/firmware/
+          AVPE_TEST_RESOURCES="$PWD/rom-test" build/bin/core_test --gtest_filter='ConsoleRom.*'
       - if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
@@ -53,6 +61,7 @@ jobs:
           path: |
             vu-outcomes.txt
             vu_expected.inl
+            build/avpe-test-data/console-rom/boot-screen.png
 
   # Pages of 16 KB, and code that may be written or run, never both at once.
   mac:
@@ -62,7 +71,7 @@ jobs:
       contents: read
     steps:
       - run: >-
-          brew install --quiet ninja sdl3 webp lz4 zstd jpeg-turbo libpng freetype plutovg plutosvg rapidyaml shaderc
+          brew install --quiet ninja sdl3 webp lz4 zstd jpeg-turbo libpng freetype plutovg plutosvg rapidyaml shaderc llvm lld
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           submodules: recursive
@@ -72,3 +81,19 @@ jobs:
           -DCMAKE_PREFIX_PATH="$(brew --prefix);$(brew --prefix jpeg-turbo);$(brew --prefix curl)"
       - run: cmake --build build --target core_test
       - run: '"$(find build -name core_test -type f -perm +111 | head -1)" --gtest_brief=1'
+      # The console's own ROM, up to its picture. It has a process and a folder of its own.
+      - if: always()
+        run: |
+          cp -r thirdparty/pcsx2/bin/resources rom-test
+          make -s -C thirdparty/pcsx2/3rdparty/openps2bios BUILD="$PWD/rom-build" CC="$(brew --prefix llvm)/bin/clang" LD="$(brew --prefix lld)/bin/ld.lld" OBJCOPY="$(brew --prefix llvm)/bin/llvm-objcopy" PYTHON=python3
+          mkdir -p rom-test/firmware && cp rom-build/OpenPS2BIOS.bin rom-test/firmware/
+          for shader in thirdparty/pcsx2/pcsx2/GS/Renderers/Metal/*.metal; do
+            xcrun metal -ffast-math -std=macos-metal2.3 -target air64-apple-macos11.0 -o "rom-build/$(basename "$shader").air" -c "$shader"
+          done
+          xcrun metallib -o rom-test/Metal23.metallib rom-build/*.air
+          AVPE_TEST_RESOURCES="$PWD/rom-test" "$(find build -name core_test -type f -perm +111 | head -1)" --gtest_filter='ConsoleRom.*'
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: mac
+          path: build/avpe-test-data/console-rom/boot-screen.png
