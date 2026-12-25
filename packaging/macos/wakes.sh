@@ -2,7 +2,7 @@
 # wakes.sh [here]: how late this Mac wakes a program, by how it was started: `wakes.mm`. `here` stays without a window and starts nothing
 # outside this program, for a Mac that somebody uses.
 set -euo pipefail
-work=$(mktemp -d)
+work=$(mktemp -d "${TMPDIR:-/tmp}/avpe.XXXXXX")
 clang++ -std=c++20 -fobjc-arc -framework Cocoa "$(dirname "$0")/wakes.mm" -o "$work/wakes"
 "$work/wakes" none "started here"
 [ "${1:-}" = here ] && exit 0
