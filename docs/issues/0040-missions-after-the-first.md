@@ -29,7 +29,8 @@ The game's own means, no change of the program: in the profile's record (`BASLUS
 ## Found
 
 - [x] A large selection stands in two rows of small tiles, whose health bars covered the names.
-- [ ] The Predators' gun (PredGun) stands too high in its picture and is cut off.
+- [x] The Predators' gun (PredGun) stood too high in its picture and was cut off: the model's box leaves out the gun on its bones.
+  `MissionPortraits::ReadReach` now adds the bones' attachment points.
 - [x] The Aliens' eggs were hard to make out in the bar's tiles; the portraits stand on a lit ground now, and
   the models get light from everywhere (plan 0043).
 - [x] The picture behind the Aliens' result screen left the sides of a wide window black, the Predators' those of a 21:9 one. A flat
@@ -38,8 +39,11 @@ The game's own means, no change of the program: in the profile's record (`BASLUS
 ## Left
 
 - [ ] Each Predator and Alien unit alone with its special orders used.
-- [ ] What players of another port of the game (`github.com/Adolini1715/AVP-Extinction-Port`, issues 3 and 5) ran into, to try in ours:
-  ordering for more than the money allows; units sent by a right click on the minimap; the Aliens' gather order with a second place
-  to bring hosts to; hatching eggs without making Praetorian ones; the Alien ambush south of the start in Predator 1 every time; slow
-  scrolling at the window's edge.
+- [x] What players of another port of the game (`github.com/Adolini1715/AVP-Extinction-Port`, issues 3 and 5) ran into, tried in ours:
+  - ordering for more than the money allows: with 250 credits one Brawler goes in the list and everything else is greyed;
+  - a right click on the minimap sends the units there;
+  - an egg hatches with Q alone, and E makes the Praetorian one;
+  - the Aliens' gather order takes a second place;
+  - scrolling at the window's edge: too slow in ours as well, by chance (issue 0050).
+- [ ] The Alien ambush south of the start in Predator 1: the game's own code runs it, not tried.
 - [ ] Whether a film plays when a campaign is finished without the cheats.
