@@ -66,6 +66,7 @@ jobs:
           make -s -C thirdparty/pcsx2/3rdparty/openps2bios BUILD="$PWD/rom-build" CC=clang LD=ld.lld OBJCOPY=llvm-objcopy PYTHON=python3
           mkdir -p rom-test/firmware && cp rom-build/OpenPS2BIOS.bin rom-test/firmware/
           AVPE_TEST_RESOURCES="$PWD/rom-test" build/bin/core_test --gtest_filter='ConsoleRom.*'
+          AVPE_TEST_RESOURCES="$PWD/rom-test" build/bin/core_test --gtest_filter='LoadingSign.*'
       - if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
@@ -260,7 +261,7 @@ jobs:
           path: window
           if-no-files-found: ignore
 
-  # Whether the word over the picture is whole in the window from the first frames on.
+  # Whether the word over the picture is whole from the first frames on, and the picture that a run without a window keeps is the window's.
   overlay:
     if: inputs.part == 'overlay'
     strategy:
@@ -285,11 +286,17 @@ jobs:
           contents="$PWD/made/tests/AVPE.app/Contents"
           mkdir overlay
           failed=0
-          for renderer in vulkan metal; do
-            AVPE_TEST_WINDOW=1 AVPE_TEST_RENDERER=$renderer AVPE_TEST_RESOURCES="$contents/Resources" "$contents/MacOS/core_test" \
-              --gtest_filter='LoadingSign.*' > overlay/$renderer.log 2>&1 || failed=1
+          # In a window what the system shows is held against the picture that was handed over; without one there is only that.
+          for window in 1 0; do
+            for renderer in vulkan metal; do
+              name=$renderer-window-$window
+              AVPE_TEST_WINDOW=$window AVPE_TEST_RENDERER=$renderer AVPE_TEST_RESOURCES="$contents/Resources" "$contents/MacOS/core_test" \
+                --gtest_filter='LoadingSign.*' > "overlay/$name.log" 2>&1 || failed=1
+              find . -name shown.png -exec mv {} "overlay/$name.png" ';'
+            done
           done
-          grep -a -A3 'OK\|Failure' overlay/*.log | head -40
+          grep -a -A3 'OK\|Failure' overlay/*.log | head -60
+          grep -ah 'differs by' overlay/*.log | sed 's/frame [0-9]*: //' | sort | uniq -c
           exit $failed
       - if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

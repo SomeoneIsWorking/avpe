@@ -1,5 +1,5 @@
 #!/bin/bash
-# job.sh <marine|fight|save|renderers|wakes> <sha256 of tests.zip> <inputs> <games> <out>: the game on a Mac, for the queue of the machine's own
+# job.sh <marine|fight|save|finished|renderers|wakes> <sha256 of tests.zip> <inputs> <games> <out>: the game on a Mac, for the queue of the machine's own
 # session. No window, no sound, everything in a folder of its own that is deleted at the end. Only pictures, the log and the
 # numbers go to <out>, never a save, a state or memory. It ends at once, with 75, when the Mac gets hot or its user needs it.
 #
@@ -7,10 +7,13 @@
 #   fight   the big fight by the PS2's clock, for its checksums too, then at the game's speed as the program plays it, then by Metal
 #   wakes   how late the Mac wakes a program, by how it sleeps
 #   save    a save and a load in Marine 1
+#   finished  pictures from the first frames through a load into the fight, with a player's own settings, by MoltenVK and by Metal
 #   renderers  the fight by Metal, through MoltenVK, and there with light and soft mist, and what each costs the graphics card
 #
 # The queue closes the folder where macOS keeps made shaders, and through MoltenVK each new kind of draw then takes 0.27 s, the start
 # 18 s; a player's Mac does not do that (compiles.sh). Longest and late frames there say nothing about the game.
+#
+# Every picture is the one a window would get, with all that is drawn over the game (AVPE/FinishedPicture.h).
 #
 # <inputs> holds tests.zip of tools/package_macos.py --tests and, for the fights, the folder `saves`; <games> the disc.
 set -euo pipefail
@@ -72,7 +75,7 @@ play() {
     wait_for_room
     local folder="$work/$name"
     mkdir -p "$folder/console" "$out/$name"
-    if [ "$job" = fight ] || [ "$job" = renderers ]; then
+    if [ "$job" = fight ] || [ "$job" = finished ] || [ "$job" = renderers ]; then
         cp -R "$inputs/saves" "$folder/console/saves"
         # The game shows their dates, so they lie in its memory.
         find "$folder/console/saves" -exec touch -t 202612241200 {} +
@@ -126,6 +129,10 @@ case $job in
         play exact-fight exact-fight 120 || failed=1
         play fight fight 120 "${program_as_played[@]}" AVPE_TEST_SPEED=1 || failed=1
         play fight-metal fight 120 "${program_as_played[@]}" AVPE_TEST_SPEED=1 AVPE_TEST_LOOK=0 AVPE_TEST_RENDERER=metal || failed=1
+        ;;
+    finished)
+        play finished finished 120 "${program_as_played[@]}" AVPE_TEST_SPEED=1 AVPE_TEST_PLAYER=1 || failed=1
+        play finished-metal finished 120 "${program_as_played[@]}" AVPE_TEST_SPEED=1 AVPE_TEST_PLAYER=1 AVPE_TEST_LOOK=0 AVPE_TEST_RENDERER=metal || failed=1
         ;;
     # The same fight as fast as it goes, by Metal, by MoltenVK, and by MoltenVK with light and soft mist, in turns, so that a warm Mac
     # tells on all.
