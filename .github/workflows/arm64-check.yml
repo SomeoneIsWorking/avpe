@@ -1,16 +1,20 @@
 # The console core and its tests on arm64 computers, without the game: no file of the game and no BIOS ever comes here.
 # Started by hand for a branch of the port, with the console core that branch names:
-#   gh workflow run arm64-check.yml --ref arm64 [-f part=app|looks|wakes]
+#   gh workflow run arm64-check.yml --ref arm64 [-f part=app|looks|wakes|compiles]
 name: arm64 check
 
 on:
   workflow_dispatch:
     inputs:
       part:
-        description: The tests of the console core, the Mac app, light and mist on a Mac, or how late a Mac wakes a program
+        description: The tests of the console core, the Mac app, light and mist on a Mac, how late a Mac wakes a program, or how long it makes shaders (compiles)
         type: choice
-        options: [tests, app, looks, wakes]
+        options: [tests, app, looks, wakes, compiles]
         default: tests
+      app:
+        description: For compiles, the number of the run that made the app
+        type: string
+        default: ''
 
 permissions: {}
 
@@ -168,6 +172,24 @@ jobs:
         with:
           persist-credentials: false
       - run: packaging/macos/wakes.sh
+
+  compiles:
+    if: inputs.part == 'compiles'
+    runs-on: macos-15
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          APP: ${{ inputs.app }}
+        run: |
+          gh run download "$APP" -n mac-app -D made
+          packaging/macos/compiles.sh made/tests.zip
 
   app:
     if: inputs.part == 'app'
