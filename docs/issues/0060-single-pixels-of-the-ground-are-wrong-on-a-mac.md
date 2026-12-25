@@ -31,7 +31,7 @@ Around that depth (over 2^23) a step of the card's number is a whole step of the
 | the same by Metal | 111 |
 | Linux, AMD | 88 |
 
-**Mended on branch `arm64`**: on Apple's chips the shader no longer promises it (`rounded_depth_above` in `GSDevice.h`). Elsewhere the shader is the same; nine of nine pictures of the fight on Linux are byte for byte the
+**Mended for 0.4.1**: on Apple's chips the shader no longer promises it (`rounded_depth_above` in `GSDevice.h`). Elsewhere the shader is the same; nine of nine pictures of the fight on Linux are byte for byte the
 same. `ground_layer_tests.cpp` holds it with two sheets: with the promise 180 to 103,605 of 2,580,480 pixels are missing on a hosted Mac by Metal and MoltenVK, but only
 where the upper sheet is mixed; without it none.
 

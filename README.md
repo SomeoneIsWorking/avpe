@@ -12,6 +12,12 @@ AVPE, as this port is called for short, is not a recompilation. The original gam
 | ![Marines burning a rush of Aliens](docs/screenshots/marine.png) | ![Predators beside a pool of lava](docs/screenshots/predator.png) |
 | ![An Alien Queen and her brood](docs/screenshots/alien.png) | ![The PC Settings page](docs/screenshots/pc-settings.png) |
 
+New in 0.4.1:
+
+- turning the camera no longer turns the light and the shadows, nor lets ponds fade;
+- a quick save no longer waits for a busy disk;
+- on a Mac the ground no longer has single wrong pixels.
+
 New in 0.4.0:
 
 - a first Mac version, for Apple silicon;
