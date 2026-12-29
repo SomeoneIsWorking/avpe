@@ -26,5 +26,7 @@ begins, since a tutorial counts it. It is the same at every
 zoom, tried from a camera distance of 14 to 45. PC Settings has "Scroll speed", 50 to 200 %; 100 % is the new speed.
 
 The strip at the edge that scrolls is 0.6 % of the picture now, it was 2 %: at 4K 77 pixels, and with the new speed a selection box begun near the edge ran away with the view.
+In a window nothing stops the cursor at the edge, so it is 2 % there, and 0.6 % over the order bar, except while a box is drawn. Both are a share of the picture, so the
+size of the screen and the desktop's scaling change nothing.
 
 Left as it is: about once in five seconds the game itself makes one frame more, so one picture moves by two steps and the next by none. That is its frame clock, not the scrolling.
