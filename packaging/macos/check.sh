@@ -49,13 +49,13 @@ watch setup 20 || failed=1
 
 mkfile 4m "$work/empty.iso"
 settings="$HOME/Library/Application Support/AVPE/PCSX2/inis/PCSX2.ini"
-# console_rom <name> <Vulkan|Metal>: it comes to its picture, drawn by this.
+# console_rom <name> <Vulkan|Metal>: it runs with this for the graphics, finds no game, and the program says so in its setup window.
 console_rom() {
     local log="$results/$1.txt"
-    watch "$1" 30 -logfile "$log" "$work/empty.iso" || failed=1
+    watch "$1" 30 -logfile "$log" "--unjudged-game=$work/empty.iso" || failed=1
     grep -v 'Invalid binding' "$log" | tail -20
-    # It asks for the controllers once its picture is up. The picture itself is for eyes, and for the ConsoleRom test.
-    grep -q 'polled' "$results/$1-output.txt" || { echo "$1: the console ROM did not come to its picture" >&2; failed=1; }
+    # Both of the console's processors had a part in this line. The ROM's own picture is for the ConsoleRom test; no player gets it.
+    grep -qF 'found no game to start: [openbios:osd] drive' "$log" || { echo "$1: the console ROM did not run up to its look at the disc" >&2; failed=1; }
     grep "Graphics Driver Info" "$log" | tail -1 | grep -q "$2" || { echo "$1: it does not draw by $2" >&2; failed=1; }
 }
 # Light and mist are for Vulkan only.

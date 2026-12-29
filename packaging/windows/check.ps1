@@ -1,5 +1,5 @@
 # The package on a Windows computer without the game: its core tests, the setup window, and the console ROM running with an
-# empty disc, which is this program's translated code at work. Pictures and logs go to -Results.
+# empty disc, which is this program's translated code at work and is told by the log. Pictures and logs go to -Results.
 param([Parameter(Mandatory)][string]$Package, [Parameter(Mandatory)][string]$Results)
 $ErrorActionPreference = 'Stop'
 Add-Type -AssemblyName System.Drawing, System.Windows.Forms
@@ -60,8 +60,11 @@ Watch-Program 'setup' @() 8
 $data = Join-Path $env:LOCALAPPDATA 'AVPE'
 if (-not (Test-Path $data)) { throw "no data folder at $data" }
 
+# An empty disc, which a player could not start: the ROM runs, finds no game, and the program says so in its own setup window.
 $disc = Join-Path $env:RUNNER_TEMP 'empty.iso'
 [System.IO.File]::WriteAllBytes($disc, [byte[]]::new(4MB))
 $log = Join-Path $Results 'console-rom.txt'
-try { Watch-Program 'console-rom' @('-logfile', "`"$log`"", "`"$disc`"") 30 }
+try { Watch-Program 'console-rom' @('-logfile', "`"$log`"", "`"--unjudged-game=$disc`"") 30 }
 finally { if (Test-Path $log) { Get-Content $log -Tail 40 } }
+# Both of the console's processors had a part in what this line says of the disc.
+if (-not (Select-String -Path $log -SimpleMatch 'found no game to start: [openbios:osd] drive' -Quiet)) { throw 'the console ROM did not run up to its look at the disc' }
