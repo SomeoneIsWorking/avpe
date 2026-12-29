@@ -8,7 +8,7 @@
   <description>
     <p>
       Plays the strategy game of 2003 with mouse and keyboard, a PC strategy game's command bar and wide
-      screens. It asks for your own copy of the game disc the first time it starts.
+      screens. It asks for a copy of the original game disc the first time it starts.
     </p>
   </description>
   <launchable type="desktop-id">io.github.SomeoneIsWorking.avpe.desktop</launchable>

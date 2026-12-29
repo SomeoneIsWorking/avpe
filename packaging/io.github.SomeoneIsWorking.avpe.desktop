@@ -2,7 +2,7 @@
 Type=Application
 Name=AVPE
 GenericName=Real-time Strategy Game
-Comment=PC port of Aliens Versus Predator: Extinction, played from your own disc
+Comment=PC port of Aliens Versus Predator: Extinction, played from the original disc
 Exec=avpe
 Icon=io.github.SomeoneIsWorking.avpe
 Terminal=false

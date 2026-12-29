@@ -19,7 +19,7 @@ AVPE, as this port is called for short, is not a recompilation. The original gam
 New in 0.5.0:
 
 - the mouse no longer lags, there is one cursor, and scrolling starts at once and is faster;
-- F2 selects all your fighters, and the Controls page opens in a mission too;
+- F2 selects all fighters, and the Controls page opens in a mission too;
 - the tutorials: the second no longer ends in the menu, instructions stay until their step is done, and finished ones get a tick;
 - Windows uses Vulkan where it can, which light and soft mist need;
 - a setup screen of its own, which stays until the first film instead of a black window.
