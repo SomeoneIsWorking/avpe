@@ -50,7 +50,7 @@ added upstream). Started from PCSX2's QtHost after EmuThread::start(); port from
 | GET `/mem/scan` | `start&end&hex=` (range ≤4MiB) | first 16 match addresses + hit count |
 | GET `/memory-card/state` | — | CPU-thread slot-0 presence, savestate auto-eject ticks, busy state, and derived readiness |
 | GET `/bios/trace` | — | current bounded BIOS/IOP observation snapshot |
-| GET `/input/dispatch` | — | bounded normal `GInputDevice` callback-dispatch identities and pending/completed diagnostic actions |
+| GET `/input/dispatch` | — | bounded normal `GInputDevice` callback-dispatch identities and pending/completed menu actions |
 | POST `/bios/trace/start` | `{}` | clear and enable the bounded BIOS/IOP sink for a new phase |
 | POST `/bios/trace/capture` | `{}` | atomically snapshot and disable the BIOS/IOP sink |
 | POST `/bios/trace/start-game-load` | `{}` | arm the exact normal `CProfile::LoadGame` census boundary |
@@ -63,21 +63,11 @@ added upstream). Started from PCSX2's QtHost after EmuThread::start(); port from
 | POST `/state/save` | `{"path":"/abs/x.p2s"}` | CPU-thread save + flush; success includes the native asset state captured immediately before serialization |
 | POST `/state/load` | `{"path":"/abs/x.p2s"}` | CPU-thread load; success includes the native asset state captured immediately after restoration |
 | POST `/guest/reset` | `{}` | CPU-thread real VM reset; success includes pre/post native state and the bounded cache snapshot |
-| POST `/input/move-absolute` | `{"x":0.5,"y":0.5}` | normalized coordinates through the game-native absolute-pointer owner |
-| POST `/input/mouse-button` | `{"button":"primary","edge":"press"}` | typed edge through the corresponding original AVP:E mouse handler |
-| GET `/input/menu` | — | read-only active AVP:E menu owner, callback count, focus, and raw focused-item text pointer |
-| GET `/input/movie-cancellation` | — | native movie ticket, player/decoder identity, pending/dispatch/lifetime outcome, and matching deferred-call ID |
-| POST `/input/menu-action` | `{"action":"down"}` | typed menu direction, activate, or cancel; Activate first admits a live movie or attract cancellation without chaining into the next menu |
-| POST `/input/menu-item` | `{"item":"0x012e9540"}` | activates one live menu item through its own registered `GMenuItem::HotKeyActivate`, focused or not, within the item's parent (`+0x0C`) and with no navigation menu required; the seam for prompted letter keys |
-| POST `/input/unit-command` | `{"key":"W"}`, `{"show":"true"}`, `{"group":"1","assign":"true"}` `{"jump":"base"}` or `{"special":"true"}` | gives `MissionHud` a letter key, or requests a `NativeUnitCommands` command as the product's number, Space, Backspace and Q keys do; 409 while an earlier one runs |
-| GET `/input/menu-pointer` | — | read-only active menu-capable pointer owner and focused item |
-| POST `/input/menu-pointer-move` | `{"x":0.7,"y":0.4}` | absolute motion followed by deferred AVP:E menu hit-testing |
-| POST `/input/menu-pointer-activate` | `{}` | deferred activation through the focused menu pointer item |
 | GET `/ee/deferred` | — | current deferred guest-call identity, queued/running/completed/failed state, saved caller, and restoration evidence |
 | POST `/ee/call` | `{"function":"0x..","a0":"0x..",...,"cycle_budget":N}` | bounded VM-thread guest call through the AVPE EE-call shuttle |
 | POST `/shutdown` | `{}` | graceful VM shutdown for the isolated control-test owner |
 
-Client tool: `uv run python tools/avpe_http.py <status|memread|memwrite|statesave|stateload|eecall|waitpointer|moveabsolute|mousebutton|menuaction|menupointerstate|menupointermove|menupointeractivate> ...`
+Client tool: `uv run python tools/avpe_http.py <status|memread|memwrite|statesave|stateload|eecall|waitpointer> ...`
 memread addr/len are hex.
 
 Agent and maintainer runtime verification enters through
@@ -110,30 +100,8 @@ process exit cannot hide an unflushed card operation.
   `v0=0x003c9fe0` after 19 cycles, and the pointed structure read
   `0,0,640,448`; a one-cycle limit timed out and fail-closed later calls until
   a successful state load reset the shuttle.
-- `/input/move-absolute` moved the live rendered cursor from `(128.48,95.06)`
-  to `(512.35,94.71)` through `NativeInput`, with exact temporary-stack
-  restoration attested at the same nonzero address for both calls; an
-  out-of-range request returned 400 and the next coherent snapshot retained
-  the second position.
-- `/input/mouse-button` primary press/release changed selected object identity
-  from `0x01993540` to `0x01975240`; secondary release retained the selected
-  object and recorded AVP:E's move-message ID `0x60039` in its current-command
-  field. Duplicate and unmatched edges fail with 409, unknown button names fail
-  with 400, an invalid live pointer fails with 409, and state load clears
-  held-edge state.
-- `/input/menu-action` changed pause focus from Resume (`0x015DFB60`) to Save
-  (`0x015E0640`), activated Save through deferred `GMenu::Input`, then invoked
-  the destination menu's virtual cancel handler. Ownership changed
-  `0x012E85A0 -> 0x015AFA70 -> 0x012E85A0`; both deferred calls restored their
-  exact guest stack frames. An earlier Press START activation changed
-  `0x01346590 -> 0x0147D230`, but a later identical saved-state run completed
-  and restored the deferred guest call without changing the active menu; that
-  saved-state transition is therefore not deterministic evidence.
-- `/input/menu-pointer-move` used the active callback-owned pointer
-  `0x015FE940` and AVP:E's own hit-test to focus Resume (`0x015DFB60`) at
-  normalized `(0.7,0.3)` and Save (`0x015E0640`) at `(0.7,0.4)`. An invalid
-  coordinate returned 400 without queuing work. Pointer activation then
-  entered menu `0x015AFA70` through a deferred call with exact stack restore.
+
+No route presses, clicks or moves the pointer; those there were are last in 855352c.
 
 The mission pointer (`pThe__11GAvPPointer`) does not exist during movies and menus. Guest facts are in the decomp's
 [notes](../../thirdparty/avpe-decomp/docs/notes/).

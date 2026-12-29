@@ -15,7 +15,7 @@ empty. Another name, `kde` or `qt6ct`, found no such theme in the package, and Q
 - **No portal, or one without a file window:** Qt's own window, as before.
 - **A portal that refuses to open one:** nothing happened at the press of "Choose file", as Qt says it as if the player had closed the window. A window
   "closed" within 0.4 s is now taken for that, and Qt's own opens.
-- **Our own runs:** `AVPE_OWN_FILE_WINDOW` keeps the program to Qt's window on every system. `tools/play_product.py` sets it and gives the program no bus.
+- **Hidden runs:** `AVPE_OWN_FILE_WINDOW` keeps the program to Qt's window on every system. `tools/play_product.py` sets it and gives the program no bus.
 
 ## With a controller alone
 
@@ -27,5 +27,5 @@ What the system's window does with a controller is the system's matter. Qt's own
 **`setup_ui::SystemDialog`** (SDL's dialogs) would bring nothing: it asks the same portal and the same windows of Windows and macOS, and without a portal
 it needs the program zenity, where Qt has a window of its own.
 
-Seen in the packaged program with a stand-in for the portal (`play_product.py --portal`): a choice, none, a wrong file, a refusal, no file window; the
+Seen in the packaged program with a stand-in for the portal (`play_product.py --portal`, last in 855352c, as it needed a press of the button): a choice, none, a wrong file, a refusal, no file window; the
 variable set to `kde` and `qt6ct`. The program was a new build in the folder of an earlier package. Not seen: a real desktop's window.

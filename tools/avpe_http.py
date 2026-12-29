@@ -8,14 +8,6 @@ Subcommands:
   statesave --path scratch/states/x.p2s
   stateload --path scratch/states/x.p2s
   eecall --function 0x00137b30 [--a0 0x... --cycle-budget 3000000]
-  moveabsolute --x 0.2 --y 0.2
-  camera move|rotate|zoom --x 1 [--y 0]
-  mousebutton primary|secondary press|release
-  menuaction up|down|left|right|activate|cancel
-  menustate
-  menupointerstate
-  menupointermove --x 0.5 --y 0.5
-  menupointeractivate
   deferred
   waitpointer --addr 0x00367720 --timeout 120   (polls u32 until non-zero)
 
@@ -65,14 +57,6 @@ def fmt_mem(hexstr: str, fmt: str) -> str:
     return "\n".join(out)
 
 
-BUTTONS = {  # PadDualshock2::Inputs bit space (bit index = enum order)
-    "up": 1 << 0, "right": 1 << 1, "down": 1 << 2, "left": 1 << 3,
-    "triangle": 1 << 4, "circle": 1 << 5, "cross": 1 << 6, "square": 1 << 7,
-    "select": 1 << 8, "start": 1 << 9, "l1": 1 << 10, "l2": 1 << 11,
-    "r1": 1 << 12, "r2": 1 << 13, "l3": 1 << 14, "r3": 1 << 15,
-}
-
-
 def main() -> int:
     global BASE
     ap = argparse.ArgumentParser()
@@ -96,25 +80,6 @@ def main() -> int:
     for register in ("a0", "a1", "a2", "a3"):
         p.add_argument(f"--{register}", type=lambda x: int(x, 0), default=0)
     p.add_argument("--cycle-budget", type=int, default=3_000_000)
-    p = sub.add_parser("moveabsolute")
-    p.add_argument("--x", type=float, required=True, help="normalized horizontal coordinate in 0..1")
-    p.add_argument("--y", type=float, required=True, help="normalized vertical coordinate in 0..1")
-    p = sub.add_parser("camera")
-    p.add_argument("action", choices=("move", "rotate", "zoom"))
-    p.add_argument("--x", type=float, required=True)
-    p.add_argument("--y", type=float, default=0.0)
-    p = sub.add_parser("mousebutton")
-    p.add_argument("button", choices=("primary", "secondary"))
-    p.add_argument("edge", choices=("press", "release"))
-    p = sub.add_parser("menuaction")
-    p.add_argument(
-        "action", choices=("up", "down", "left", "right", "activate", "cancel"))
-    sub.add_parser("menustate")
-    sub.add_parser("menupointerstate")
-    p = sub.add_parser("menupointermove")
-    p.add_argument("--x", type=float, required=True, help="normalized horizontal coordinate in 0..1")
-    p.add_argument("--y", type=float, required=True, help="normalized vertical coordinate in 0..1")
-    sub.add_parser("menupointeractivate")
     sub.add_parser("deferred")
     p = sub.add_parser("pthe")
     p.add_argument("--syms", default="tools/pthe_syms.txt",
@@ -148,25 +113,6 @@ def main() -> int:
             "cycle_budget": a.cycle_budget,
         }
         print(json.dumps(req("POST", "/ee/call", payload)))
-    elif a.cmd == "moveabsolute":
-        print(json.dumps(req("POST", "/input/move-absolute", {"x": a.x, "y": a.y})))
-    elif a.cmd == "camera":
-        print(json.dumps(req(
-            "POST", "/input/camera", {"action": a.action, "x": a.x, "y": a.y})))
-    elif a.cmd == "mousebutton":
-        print(json.dumps(req(
-            "POST", "/input/mouse-button", {"button": a.button, "edge": a.edge})))
-    elif a.cmd == "menuaction":
-        print(json.dumps(req("POST", "/input/menu-action", {"action": a.action})))
-    elif a.cmd == "menustate":
-        print(json.dumps(req("GET", "/input/menu")))
-    elif a.cmd == "menupointerstate":
-        print(json.dumps(req("GET", "/input/menu-pointer")))
-    elif a.cmd == "menupointermove":
-        print(json.dumps(req(
-            "POST", "/input/menu-pointer-move", {"x": a.x, "y": a.y})))
-    elif a.cmd == "menupointeractivate":
-        print(json.dumps(req("POST", "/input/menu-pointer-activate", {})))
     elif a.cmd == "deferred":
         print(json.dumps(req("GET", "/ee/deferred")))
     elif a.cmd == "pthe":

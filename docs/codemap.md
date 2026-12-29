@@ -64,7 +64,7 @@ in [`project-state.md`](project-state.md), and atomic work is in
 | ISO asset extraction | Strict ISO9660 traversal and bounded file extraction | `src/avpe/iso9660.py` | `IsoImage` | — |
 | Native asset provisioning | CHD extraction, supported-revision anchors, manifest/hash validation, atomic store publication | `src/avpe/native_assets.py` | `provision_native_assets()` | — |
 | Native asset store admission | Exact launcher-admitted manifest identity, strict manifest-member index, file size/content validation, and generation-safe asset records | `src/avpe/native_assets.py`, `thirdparty/pcsx2/pcsx2/AVPE/NativeAssetStore.*` | `manifest_sha256()`, `AVPE::NativeAssetStore::Resolve()` | — |
-| Control client | HTTP operations for state, memory, input, and snapshots | `tools/avpe_http.py` | `main()` | [control-channel contract](re/control-channel.md) |
+| Control client | HTTP operations for state, memory and snapshots | `tools/avpe_http.py` | `main()` | [control-channel contract](re/control-channel.md) |
 | Control server of the control test | Loopback routes and VM/CPU-thread dispatch | `thirdparty/pcsx2/pcsx2/AVPE/AVPE.cpp/.h` | `AVPE::Start()` | [control-channel contract](re/control-channel.md) |
 | EE-call execution | Deferred admission without register mutation, context installation at the outer VM executor boundary while the guest waits for the screen (issue 0028), return-PC stop, bounded synchronous calls, and result handling | `thirdparty/pcsx2/pcsx2/AVPE/EECallShuttle.cpp/.h`; executor composition in `VMManager.cpp` | `AVPE::EECallShuttle::{BeginVmExecution,EndVmExecution,RunTransaction}` | [decomp: input](../thirdparty/avpe-decomp/docs/notes/input.md) |
 | EE execution observation composition | One narrow interpreter/recompiler dispatch point for AVPE mission timing, BIOS tracing, and demand-driven title yield observers | `thirdparty/pcsx2/pcsx2/AVPE/NativeEeExecutionHooks.cpp/.h`; narrow calls in both EE engines | `AVPE::NativeEeExecutionHooks::Observe()` | — |
@@ -84,8 +84,7 @@ in [`project-state.md`](project-state.md), and atomic work is in
 | Attract cancellation admission | Unique attract-owner and registered button-descriptor discovery; guest callback retains level/owner teardown | `thirdparty/pcsx2/pcsx2/AVPE/NativeAttractInput.cpp/.h` | `AVPE::NativeAttractInput::FindCancellation()` | [decomp: menus](../thirdparty/avpe-decomp/docs/notes/menus.md) |
 | Movie cancellation | Single-player one-shot admission, original readiness condition, passive MPEG/player lifetime observation, and deferred abort dispatch at the host input poll; guest owns teardown | `thirdparty/pcsx2/pcsx2/AVPE/NativeMovieInput.cpp/.h` | `AVPE::NativeMovieInput::{RequestOnCPUThread,PollOnCPUThread}` | [decomp: movies](../thirdparty/avpe-decomp/docs/notes/movies.md) |
 | Input callback discovery contract | Shared descriptor offsets, bounds, read-only access seam, and admitted target value; no action policy | `thirdparty/pcsx2/pcsx2/AVPE/NativeInputCallbacks.h` | `AVPE::NativeInputCallbacks::{Access,Target}` | [decomp: input](../thirdparty/avpe-decomp/docs/notes/input.md) |
-| Native menu control route | Typed menu/movie endpoint dispatch, diagnostic parsing, failure/status mapping, and JSON presentation for state/actions and readiness requests | `thirdparty/pcsx2/pcsx2/AVPE/NativeMenuRoute.cpp/.h` | `AVPE::NativeMenuRoute::Handle()` | [control-channel contract](re/control-channel.md) |
-| Normal input-dispatch observer | Live `GInputDevice` registry admission, current `GAttractExit`-owner state, callback identities, owner-vtable evidence, and exact queued pointer/menu callback replacement at the shipping dispatch boundary; no title-lifecycle action policy | `thirdparty/pcsx2/pcsx2/AVPE/NativeInputDispatch.cpp/.h` | `AVPE::NativeInputDispatch` | [decomp: input](../thirdparty/avpe-decomp/docs/notes/input.md) |
+| Normal input-dispatch observer | Live `GInputDevice` registry admission, current `GAttractExit`-owner state, callback identities, owner-vtable evidence, and exact queued menu callback replacement at the shipping dispatch boundary; no title-lifecycle action policy | `thirdparty/pcsx2/pcsx2/AVPE/NativeInputDispatch.cpp/.h` | `AVPE::NativeInputDispatch` | [decomp: input](../thirdparty/avpe-decomp/docs/notes/input.md) |
 | Title-transition observer | Passive, exact-PC recording of the validated `GPressStartMenu::ItemActivated` and dynamic `GProfileMenu::Create` entry order; no input, guest-memory, or profile-storage mutation | `thirdparty/pcsx2/pcsx2/AVPE/NativeTitleTransition.cpp/.h`, composed by `NativeEeExecutionHooks.*` | `AVPE::NativeTitleTransition::{Start,SnapshotJson}` | — |
 | Title-transition control route | Diagnostic HTTP parsing, status mapping, and JSON presentation for title-to-profile transition observation; no observer policy | `thirdparty/pcsx2/pcsx2/AVPE/NativeTitleTransitionRoute.cpp/.h` | `AVPE::NativeTitleTransitionRoute::{Start,Snapshot}` | [control-channel contract](re/control-channel.md) |
 | Live prompt-font observation | Bounded, read-only capture of the exact `CzFont::Render` font, glyph map, attached text resource, and text bytes; EE hooks compose it, and the route only presents the diagnostic snapshot | `thirdparty/pcsx2/pcsx2/AVPE/NativePromptTrace.*`, `NativePromptRoute.*` | `AVPE::NativePromptTrace::Observe()`, `AVPE::NativePromptRoute::Handle()` | [prompt producer investigation](issues/0008-replace-ps2-button-prompts-with-pc-native-prompt.md) |
@@ -185,10 +184,8 @@ src/avpe/                      host-side product orchestration
 tools/                         project automation and control clients
 ├── avpe_http.py               live control client
 ├── run_control_test.py        surfaceless and silent test process owner
-├── play_product.py            the product in a headless Gamescope, a Windows one under Wine; single keys and clicks
+├── play_product.py            the product in a headless Gamescope, a Windows one under Wine; no input
 ├── command_game.py            commands for that product, and waiting for its state
-├── virtual_pad.c              a pad only the product sees (`play_product.py --pad`)
-├── stand_in_portal.py         a desktop's file window on a bus of its own (`play_product.py --portal`)
 ├── verify.py                  local verification gates
 ├── raw2352.py                 disc-sector conversion
 └── ghidra_scripts/            maintainer-only RE extraction
@@ -273,7 +270,6 @@ thirdparty/pcsx2/pcsx2/AVPE/   fork-side AVPE integration owner
 ├── NativeMouseButtons.*       guest calls each mouse edge makes
 ├── NativeStatPanel.*          status panel follows the selection
 ├── NativeDragSelect.*         mouse drag-box selection
-├── NativeMenuRoute.*          native-menu diagnostic HTTP adapter
 └── NativePointerMotion.*      shared absolute pointer movement mechanics
 thirdparty/pcsx2/pcsx2-avpe/    standalone product frontend
 ├── Main.cpp                    process composition and product CLI

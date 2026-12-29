@@ -16,7 +16,7 @@ ownership in [`codemap.md`](codemap.md).
 | S002 | Game-native input and pointer map | verified | the decomp's [input](../thirdparty/avpe-decomp/docs/notes/input.md) and [pointer](../thirdparty/avpe-decomp/docs/notes/pointer.md) notes |
 | S003 | Maintained PCSX2 fork builds the AVPE integration | verified | tracked gitlink + `deps.toml`; builds through `avpe prepare` |
 | S004 | Surfaceless, silent control-test boot | verified | `tools/run_control_test.py` with offscreen Qt and null audio |
-| S005 | Live control channel (status, EE memory, savestate, input, snapshot) | verified | `docs/re/control-channel.md`; `tools/avpe_http.py` |
+| S005 | Live control channel (status, EE memory, savestate, snapshot) | verified | `docs/re/control-channel.md`; `tools/avpe_http.py` |
 | S006 | Reproducible mission state and located live cursor | verified | control-test mission state + `GMarinePointer` address |
 | S007 | Reusable VM-thread EE-call shuttle | verified | fork-local `EECallShuttle`; fails closed on cycle budget |
 | S008 | Native absolute pointer injection moves the cursor | verified | `NativeInput::MoveAbsolute` renders through guest input |

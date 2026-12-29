@@ -35,9 +35,6 @@ Module owners:
 - `NativeInputCallbacks.*` owns the shared callback descriptor layout, bounded
   discovery access contract, admitted target value, and the exact lookup of a
   class's registered member callback; it owns no action policy.
-- `NativeMenuRoute.*` owns only the diagnostic HTTP parsing, status mapping,
-  typed menu/movie endpoint dispatch, and JSON presentation for native-menu
-  state and actions.
 - `NativeTitleTransition.*` owns passive, exact-PC observation of the
   title-to-profile handoff. It neither sends input nor mutates guest/profile
   state; `NativeTitleTransitionRoute.*` owns its diagnostic HTTP presentation.
@@ -159,8 +156,8 @@ Module owners:
 
 Agents start the product with `tools/play_product.py`: the real `avpe` in a headless
 Gamescope, silent, with its own data folder. `tools/command_game.py` gives it commands and waits
-for the state it reports (`docs/re/control-channel.md`); no script presses buttons. Real keys and
-mouse are for an input test's one input and for live play. Never start
+for the state it reports (`docs/re/control-channel.md`); nothing in this repository presses
+a key or button or moves a pointer, not even for an input test: no virtual pad, no injected events. Never start
 `./run.sh` or the user's `~/.local/share/AVPE` data for a test. `tools/run_control_test.py` runs PCSX2's own window program for the native asset reads, null-muted
 and surfaceless; `--window` presents to a private Xvfb display (`src/avpe/virtual_display.py`).
 Full verifier: `tools/verify.py`. Releases are built and checked on the maintainer's machines (`tools/release.py`).

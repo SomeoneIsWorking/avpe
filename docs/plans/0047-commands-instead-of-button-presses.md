@@ -6,7 +6,8 @@ created: 2026-12-29
 ---
 
 The shared rules (re-harness `instructions/AGENTS.md`) want no scripted button presses in tests, checks or tools, none that walk a level, and none
-that repeat the code. A command calls the owner that the button would call, and a check waits for the state that the product reports.
+that repeat the code. Since 2026-12-30 nothing at all may simulate a press, a touch or a pointer move, an input test neither: a virtual pad started a game on
+the user's desktop. A command calls the owner that the button would call, and a check waits for the state that the product reports.
 
 Built and seen live on Linux on 2026-12-29: each command once in the real program, hidden, with its picture looked at. Open is the Mac, see the end.
 
@@ -14,19 +15,23 @@ Built and seen live on Linux on 2026-12-29: each command once in the real progra
 
 | what | what it has proven | now |
 |---|---|---|
-| `tools/play_product.py`: steps `wait`, `hold`, several keys or pad buttons in a line | nearly all that was seen in the real program: the five tutorials to their end (issue 0033), the missions (0040), the bar (plan 0027), the setup screen (0046) | those steps are gone. The hidden start stays, and single inputs for an input test or an agent that plays live |
+| `tools/play_product.py`: steps `wait`, `hold`, several keys or pad buttons in a line | nearly all that was seen in the real program: the five tutorials to their end (issue 0033), the missions (0040), the bar (plan 0027), the setup screen (0046) | all input is gone: the steps, the FIFO with its keys, mouse and pad, and `virtual_pad.c`. The hidden start stays |
+| `play_product.py --portal`, `stand_in_portal.py` | the setup window asks the desktop for its file window (issue 0057) | gone: only a press of "Choose file" asks |
+| the control test's `/input/move-absolute`, `mouse-button`, `menu-pointer-*`, `menu-action`, `menu-item`, `unit-command`, `camera`, and their words in `avpe_http.py` | the game's own handlers for pointer, menus and units | gone, with the code that only they used |
 | `GameRun.Steps` with `packaging/macos/job/*.steps` (6 files) | arm64 has x86's memory to the last bit in Marine 1 (38 marks) and in the big fight (60); frame times and the graphics card's cost on the Mac; quick save and load there (plans 0039, 0041) | `GameRun.FromOnePlaceOn`: gets there by `GameCommands` and counts the frames from there. The files are gone |
 | `packaging/macos/job.sh`: `marine`, `fight`, `save`, `finished`, `renderers` | the same | level, quick save and profile instead of a file of steps. The comparison of the fight's memory goes, see below; `finished` has pictures of the fight only |
 | `packaging/macos/window_test.sh`: `fight-1`, `fight-2` | 60 frames a second in a window on an M2 | the same battle, by command. `app-1` and `app-2` press nothing; their time is the length of what is measured |
 | `packaging/macos/busy.sh` | the game's threads come before busy programs | only its file of one step is gone |
 | `run_control_test.py` with `native_title_probe`, `native_pause_probe` (Start by `/input/press`), and the probes that walk menus: `native_bios_probe`, `native_game_load_probe`, `native_save_probe`, `native_pause_quit_probe`, `native_menu_probe`, `native_movie_probe`, `native_menu_pointer_dispatch_probe`; `avpe_http.py press` and `watch` | the native seams for BIOS calls, assets, saves, menus and films as they were made, in PCSX2's own window program | gone, with `/input/press`, `/input/menu-readiness`, `/debug` and the pad's injection. For a fault in those seams they are last in b6a23e8, the fork's part in 927dd72bd. The probes of assets, load times and the card stay: they press nothing |
-| the primary and secondary button's walk in `run_control_test.py` (l. 200 to 320) | clicks select and order | gone with them; live play has the same clicks |
+| the primary and secondary button's walk in `run_control_test.py` (l. 200 to 320) | clicks select and order | gone with them |
 
 What was looked at and stays:
 
 - `tests/test_product_boot.py`: presses nothing and waits for the program's own end. A player whose disc cannot be started gets a reason instead of a
   window that hangs.
 - `tests/test_play_product.py`: keeps the hidden run from opening windows on the user's desktop.
+- The core's tests of `HostPointerInput`, the Controls page, PC Settings and `NativeMouseButtons`: they call plain classes with values and stand-ins for the guest.
+  No Qt or SDL event is made, and neither the window nor `HostInputRouter` is in them.
 - `loading_sign_tests`, `console_rom_tests`, `ground_layer_tests`, `world_look_tests`, `avpe_start_scene_tests`: whole consoles, but no button.
 - `packaging/macos/check.sh`, `first_start.sh`, the workflow's `screencapture` lines and `packaging/windows/check.ps1`: no button. They take pictures
   after a time, on hosted computers without the game. `state` can end their waits once the game's window is there; the setup window before it
@@ -51,7 +56,7 @@ What was looked at and stays:
 | `state` | the screen (`starting`, `loading`, `film`, `demo`, `menu`, `briefing`, `intro`, `mission`, `over`), level, profile, the menu with its items, time, won or over, credits, view, selected units, quick saves done, settings |
 | `quit` | the window's close |
 
-Left out: orders to units and purchases. No check needs them, and an agent that plays live has the mouse.
+Left out: orders to units and purchases. No check needs them.
 
 **No door on a player's PC.** The program listens only with the argument `--control=FILE`, and only beside `-datapath`, so never on the player's own data; no
 setting or variable opens it. It listens on the computer itself, at a port of the moment. A key made for that run stands in FILE, which only the
@@ -80,6 +85,14 @@ says it failed; all, none and the screen's units; the view to a place and to the
 no battle was, and moved nothing, as Space does there.
 
 The fight is a quick save now, of the profile "Extinction 1", outside git. `GameRun.FromOnePlaceOn` in Marine 1, by the console's frames, was run twice on x86: the same clock and the same memory at all 15 marks.
+
+## Not checked by any run
+
+Only a player's hand shows these now; nothing stands in for it:
+
+- a real keyboard, mouse or controller through the window: `HostWindow`, `HostInputRouter`, SDL's pads, and the pointer's delay (issues 0065, 0066);
+- the setup window's buttons, the desktop's file window (issue 0057) and a file dropped on it;
+- the tutorials played by hand (issue 0033), and orders to units.
 
 ## Still to do
 
