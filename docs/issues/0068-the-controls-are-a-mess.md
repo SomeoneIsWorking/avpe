@@ -23,10 +23,20 @@ The same review as issue 0065, of 0.1.0 on Linux. The first two tutorials were p
 - a selection box begun near the screen's edge scrolled the view away (issue 0066)
 - in full screen the cursor could leave to a second screen at the edge that scrolls
 
-**Left, a matter of taste**
+**Added**, of what is a matter of taste
 
-- A is Attack and W Waypoints, as in StarCraft; WASD does not move the view. Every key can be changed under Options, Controls, in the main menu only
-- no key chooses all units at once; Backspace goes to the base and Space to the battle
+- Controls in the Options of a mission's pause, the same page as in the main menu. A changed key counts at once
+- F2 chooses all units that fight, wherever they are, and can be put on another key. Left where they are: what cannot move (eggs, hive nodes, sentry guns), and the Queen,
+  the Shrine, the Comm Tech, the Drones and the Atmosphere Processors, which a player would lose the supplies with
+- a tutorial's line stays until its step is done or the next line comes; it went away after some seconds and came again
+- the first tutorial's step on the minimap says so: its ring stays at the place of the step before, which misled
+
+**Left as it is**
+
+- A is Attack and W Waypoints, as in StarCraft; WASD does not move the view. Every key can be changed
+- Backspace goes to the base and Space to the battle
 - four control groups, as many as the game has
 - a click on empty ground lets the chosen units go
-- the tutorials' lines fade out and come again, and the first tutorial keeps the ring at the place of an earlier step while its line asks for another place, both as on the PS2
+
+**Seen** in one hidden run on Linux: a key changed from a Marine mission's Options and used at once, the page in the Predators' colours, PC Settings beside it, F2 in a Marine fight
+and at a lone Shrine (which it leaves), the first tutorial to its end with its lines. Not seen: F2 in an Alien mission, which only a test covers.
