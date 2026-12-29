@@ -1,0 +1,44 @@
+# The Linux package, made on a hosted computer in the same Ubuntu image as on the maintainer's, without the game.
+# Started by hand for the commit of a release:
+#   gh workflow run linux-package.yml --ref main
+#   gh run download <run> -n linux-package -D build/ubuntu
+name: Linux package
+
+on:
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  package:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          submodules: recursive
+          persist-credentials: false
+      - run: pip install --quiet --require-hashes --only-binary :all: -r tools/ci-requirements.txt
+      # Qt and the other libraries, made in the image.
+      - id: libraries
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: build/ubuntu/deps
+          key: linux-libraries-${{ hashFiles('thirdparty/pcsx2/.github/workflows/scripts/linux/**', 'thirdparty/ubuntu-build-image/Containerfile') }}
+      - run: uv run --frozen python tools/package_appimage.py --engine docker
+      - if: steps.libraries.outputs.cache-hit != 'true'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: build/ubuntu/deps
+          key: ${{ steps.libraries.outputs.cache-primary-key }}
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: linux-package
+          path: |
+            build/ubuntu/AVPE-x86_64.AppImage
+            build/ubuntu/AVPE-x86_64.AppImage.zsync
+            build/ubuntu/AVPE-x86_64.AppImage.json
+          retention-days: 7
+          if-no-files-found: error

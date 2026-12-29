@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Make a release: a draft with the packages, its tag, and then the publishing.
 
-    uv run --frozen python tools/package_appimage.py            # on one of the maintainer's Linux computers
+    uv run --frozen python tools/package_appimage.py            # on one of the maintainer's Linux computers, or hosted:
+    gh workflow run linux-package.yml --ref main                # then gh run download <run> -n linux-package -D build/ubuntu
     uv run --frozen python tools/package_windows.py --tests     # on one of them too
     uv run --frozen python tools/release.py cut 0.1.0 --notes-file NOTES.md --package build/ubuntu/AVPE-x86_64.AppImage \\
         --windows build/windows/AVPE-windows-x86_64.zip --mac build/macos/AVPE-macos-arm64.zip
