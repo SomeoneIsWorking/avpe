@@ -67,12 +67,14 @@ PS2 behaviour; issue 0022 lists it.
 | jumps and special | Triangle event, Square base, R1 special, L1 + R1 its second special | Space, Backspace, Q, E |
 | quick save and load | none | F5 and F9 |
 | autosaves | none | every five minutes of game time, the last three kept |
-| PC settings | none | an item in both options menus: full screen, drawing resolution, look of the world, finer textures, light and shade, soft mist, texture filtering, edge smoothing, vertical sync, frames a second, autosaves |
+| PC settings | none | an item in both options menus: full screen, drawing resolution, look of the world, finer textures, light and shade, soft mist, texture filtering, edge smoothing, vertical sync, frames a second, autosaves, scroll speed |
 | look of the 3D world | textures of 256 pixels at most, one light a corner, round shadows, mist in flat sheets | four times finer textures, soft shade and shadows, glow around lava and shots, relief, mist that fades where it meets the ground; "As on the PS2" in PC Settings (plan 0044) |
 | Load Game list | four places, empty ones too | the saves there are, the newest first, with the quick save and autosaves |
 | camera | fixed heading and distance | wheel zooms, middle drag turns and tilts, middle click straightens |
 | pause | Start | Esc (when no order waits and the shop is closed) |
 | mouse selection | hold grows a selection disk around the press point | drag a box from the press point to the cursor; double-click or Ctrl+click selects the type; Shift+click adds or removes; the cursor at the edge scrolls |
+| cursor | drawn in the game's picture, up to two frames behind | the system's own with the game's shape, always where the hand is (issue 0065) |
+| scrolling | speeds up over more than a second, as fast at each zoom | at full speed after a tenth of a second, faster from farther away, with a setting (issue 0066) |
 | minimap | pad only | left click or drag on the map moves the camera there; right click sends the units |
 | mission intro | ✕ skips | Enter, Esc or a click skips |
 | right click | moves the selection (Circle runs the context action) | the context action, as Circle: attack an enemy, move on ground; with Shift held, a route |
