@@ -91,16 +91,6 @@ def main() -> int:
     p.add_argument("--path", required=True)
     p = sub.add_parser("stateload")
     p.add_argument("--path", required=True)
-    p = sub.add_parser("hold")
-    p.add_argument("--addr", required=True)
-    p.add_argument("--hex", required=True, help="bytes to keep rewritten while held")
-    p.add_argument("--ms", type=float, default=250.0, help="hold duration")
-    p.add_argument("--release", default=None,
-                   help="optional hex to write once after release")
-    p.add_argument("--period", type=float, default=4.0, help="rewrite period ms")
-    p = sub.add_parser("press")
-    p.add_argument("buttons", help="comma-separated names: " + ",".join(BUTTONS))
-    p.add_argument("--ms", type=int, default=250)
     p = sub.add_parser("eecall")
     p.add_argument("--function", required=True)
     for register in ("a0", "a1", "a2", "a3"):
@@ -126,12 +116,6 @@ def main() -> int:
     p.add_argument("--y", type=float, required=True, help="normalized vertical coordinate in 0..1")
     sub.add_parser("menupointeractivate")
     sub.add_parser("deferred")
-    p = sub.add_parser("watch")
-    p.add_argument("--addrs", required=True,
-                   help="comma list addr[:len[:fmt]] (fmt hex|u32|f32), e.g. "
-                        "0x49717e:2,0x3687fc:4:u32")
-    p.add_argument("--hz", type=float, default=5.0)
-    p.add_argument("--secs", type=float, default=10.0)
     p = sub.add_parser("pthe")
     p.add_argument("--syms", default="tools/pthe_syms.txt",
                    help="file of 'addr name' lines (pThe singletons)")
@@ -154,28 +138,6 @@ def main() -> int:
         print(json.dumps(req("POST", "/state/save", {"path": a.path})))
     elif a.cmd == "stateload":
         print(json.dumps(req("POST", "/state/load", {"path": a.path})))
-    elif a.cmd == "hold":
-        # Keep rewriting the same bytes so per-frame pad refills can't clear
-        # the press. Negative-duration or failed writes abort loudly.
-        payload = {"addr": a.addr, "hex": a.hex}
-        end = time.monotonic() + a.ms / 1000.0
-        n = 0
-        while time.monotonic() < end:
-            req("POST", "/mem/write", payload)
-            n += 1
-            time.sleep(a.period / 1000.0)
-        if a.release is not None:
-            req("POST", "/mem/write", {"addr": a.addr, "hex": a.release})
-        print(json.dumps({"held_ms": a.ms, "writes": n}))
-    elif a.cmd == "press":
-        mask = 0
-        for name in a.buttons.split(","):
-            name = name.strip().lower()
-            if name not in BUTTONS:
-                print(f"FATAL unknown button {name!r}", file=sys.stderr)
-                return 1
-            mask |= BUTTONS[name]
-        print(json.dumps(req("POST", "/input/press", {"mask": mask, "ms": a.ms})))
     elif a.cmd == "eecall":
         payload = {
             "function": a.function,
@@ -208,8 +170,7 @@ def main() -> int:
     elif a.cmd == "deferred":
         print(json.dumps(req("GET", "/ee/deferred")))
     elif a.cmd == "pthe":
-        # Dump every singleton pointer; non-null = live manager. Feed two
-        # dumps to diff to see what a button press brought to life.
+        # Dump every singleton pointer; non-null = live manager.
         syms = []
         path = a.syms if os.path.isabs(a.syms) else os.path.join(ROOT, a.syms)
         for line in open(path):
@@ -235,35 +196,6 @@ def main() -> int:
         with open(a.out, "wb") as f:
             f.write(data)
         print(f"{a.out}: {len(data)} bytes")
-    elif a.cmd == "watch":
-        targets = []
-        for spec in a.addrs.split(","):
-            parts = spec.split(":")
-            addr = parts[0]
-            ln = int(parts[1], 0) if len(parts) > 1 and parts[1] else 4
-            fmt = parts[2] if len(parts) > 2 and parts[2] else "hex"
-            targets.append((addr, ln, fmt))
-        end = time.monotonic() + a.secs
-        n = 0
-        while time.monotonic() < end:
-            cells = []
-            dbg = None
-            try:
-                dbg = req("GET", "/debug")
-                for addr, ln, fmt in targets:
-                    r = req("GET", f"/mem/read?addr={addr}&len={ln:x}")
-                    cells.append(fmt_mem(r["hex"], fmt).replace("\n", " | "))
-            except SystemExit:
-                break
-            t = time.strftime("%H:%M:%S")
-            print(f"{t} xfer={dbg.get('transfers')} "
-                  f"inj_inputs={dbg.get('inject_inputs')} inj_wire={dbg.get('inject_wire')} "
-                  f"fifo={dbg.get('lastfifo','')} || " + "  ".join(cells), flush=True)
-            n += 1
-            time.sleep(1.0 / a.hz)
-        if n == 0:
-            print("watch: no samples taken", file=sys.stderr)
-            return 1
     elif a.cmd == "waitpointer":
         deadline = time.monotonic() + a.timeout
         polls = 0

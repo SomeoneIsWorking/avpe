@@ -38,9 +38,6 @@ Module owners:
 - `NativeMenuRoute.*` owns only the diagnostic HTTP parsing, status mapping,
   typed menu/movie endpoint dispatch, and JSON presentation for native-menu
   state and actions.
-- `NativePadReadiness.*` owns validated read-only observation of the title's
-  CPS2Input initialization and report readiness. Diagnostic menu admission
-  consumes it; it does not initialize controllers or own menu actions.
 - `NativeTitleTransition.*` owns passive, exact-PC observation of the
   title-to-profile handoff. It neither sends input nor mutates guest/profile
   state; `NativeTitleTransitionRoute.*` owns its diagnostic HTTP presentation.
@@ -130,10 +127,6 @@ Module owners:
   entry/return observation, including capture scoping from the validated
   profile object through its final `jr ra`. It is diagnostic-only and does not
   define menu input or native-save behavior.
-- `src/avpe/native_game_load_probe.py` owns the surfaceless normal-load proof
-  policy from the live Pause menu through the exact `CProfile::LoadGame`
-  boundary and synchronous mission-goals modal. It does not own menu input,
-  firmware semantics, or the native-save backend.
 - `NativeMemoryCardState.*` owns the CPU-thread diagnostic snapshot of slot
   presence, savestate auto-eject countdown, busy state, and derived readiness.
   It does not mutate card state or own title save policy.
@@ -164,10 +157,10 @@ Module owners:
 - `AVPE.cpp` owns the diagnostic control transport only. Its routes may carry
   proof intent but do not define shipping input policy.
 
-Agents play the product with `tools/play_product.py`: the real `avpe` in a headless
-Gamescope with real key and mouse events, silent, with its own data folder. Never start
-`./run.sh` or the user's `~/.local/share/AVPE` data for a test. Runs that need game state
-use `tools/run_control_test.py`. They are null-muted
-and surfaceless, except that `--window` presents to a private Xvfb display
-(`src/avpe/virtual_display.py`) so a probe can capture the presented frame.
+Agents start the product with `tools/play_product.py`: the real `avpe` in a headless
+Gamescope, silent, with its own data folder. `tools/command_game.py` gives it commands and waits
+for the state it reports (`docs/re/control-channel.md`); no script presses buttons. Real keys and
+mouse are for an input test's one input and for live play. Never start
+`./run.sh` or the user's `~/.local/share/AVPE` data for a test. `tools/run_control_test.py` runs PCSX2's own window program for the native asset reads, null-muted
+and surfaceless; `--window` presents to a private Xvfb display (`src/avpe/virtual_display.py`).
 Full verifier: `tools/verify.py`. Releases are built and checked on the maintainer's machines (`tools/release.py`).

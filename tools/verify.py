@@ -167,9 +167,9 @@ def main() -> int:
             "native AVPE production-path tests",
             [
                 str(CORE_TEST),
-                "--gtest_filter=ButtonInjectionTest.*:NativeAssetStoreTest.*:"
+                "--gtest_filter=NativeAssetStoreTest.*:"
                 "NativeCdvdCompletionTest.*:NativeBiosTraceTest.*:"
-                "NativeWindowHandlesTest.*:NativeTitleTransitionTest.*:NativePadReadinessTest.*:"
+                "NativeWindowHandlesTest.*:NativeTitleTransitionTest.*:"
                 "RuntimeConfigTest.*:"
                 "NativeMenuItemsTest.*:NativeAttractInputTest.*:NativeMovieInputTest.*:"
                 "NativePromptTraceTest.*:NativePromptKeysTest.*:NativeTbdTextTest.*:NativeInputCallbacksTest.*:HostPointerInputTest.*:RenderScaleTest.*:NativeDragSelectTest.*:NativeDrawnItemsTest.*:NativeMinimapTest.*:NativeUnitCommandsTest.*:NativeMouseButtonsTest.*:NativeStatPanelTest.*:NativePromptOverlayTest.*:NativePromptPlacementTest.*:PresentedDisplayTest.*:"

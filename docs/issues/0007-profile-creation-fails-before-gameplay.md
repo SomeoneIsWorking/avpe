@@ -252,9 +252,9 @@ valid report. The state/offset evidence and read-only admission contract are
 in [the input-path authority](../../thirdparty/avpe-decomp/docs/notes/input.md). This was not a pressure
 mapping, profile-construction, or card-provisioning failure.
 
-`NativePadReadiness` now delays the one queued diagnostic physical action until
+`NativePadReadiness` (gone with plan 0047, last in the fork at 927dd72bd) delayed the one queued diagnostic physical action until
 the actual pad is reading with valid current/previous reports. The phase
-driver also waits through the temporary old/new-menu overlap before demanding
+driver also waited through the temporary old/new-menu overlap before demanding
 `GProfileMenu`; a 409 transition observation is not a settled menu.
 The unchanged 45-second `title-profile` scenario passed with the original
 `title-real.p2s` and isolated source card: press-start entry ordinal 1, profile

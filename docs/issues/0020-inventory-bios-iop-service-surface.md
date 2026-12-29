@@ -151,7 +151,7 @@ seven submenu openers, none of which is Quit. `GMenu::ItemActivated` at `0x00124
 selection route that works is: open a `LoadMenu` submenu, then find the item whose `+0x110` is
 `0x3CF57571`.
 
-The project already has that route. `src/avpe/native_pause_quit_probe.py` reads the guest's rendered
+The project had that route until plan 0047 removed the probes. `src/avpe/native_pause_quit_probe.py` (last in b6a23e8) read the guest's rendered
 selection-rectangle list, moves the native pointer onto each rectangle, and identifies the item by
 its **live text** read from `item+0x148` together with its action and its `item+0x114` target. It
 never selects by screen coordinate. The pointer phase already uses it; that phase arms the boundary

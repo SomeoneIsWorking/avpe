@@ -1,8 +1,44 @@
 # AVPE control channel (in-emulator lucent HTTP server)
 
+There are two. The program's own takes commands and is for all checks and live play. The other belongs to the control test in PCSX2's window
+program, which no player gets, and has raw memory and calls.
+
+## The program's commands (`ControlChannel`, `GameCommands`)
+
+Why: [plan 0047](../plans/0047-commands-instead-of-button-presses.md).
+
+`avpe -datapath DIR --control=FILE` listens on 127.0.0.1 at a free port and writes `{"port":…,"key":"…"}` to FILE once it does. Every request carries the
+key as `X-AVPE-Key`, else it gets 403. A POST has its values as a form (`name=M1`).
+
+| answer | what it means |
+|---|---|
+| 200 `{}` | done, or begun: the state says when it is over |
+| 202 `{"waits":true}` | the game had no time for it in two seconds; it is done when it has. Do not send it again |
+| 409 `{"refused":"…"}` | the game does not take it now, and why; nothing was done |
+
+| request | values |
+|---|---|
+| GET `/state` | — |
+| GET `/picture` | —; PNG of the next picture the window gets, by Vulkan and Metal |
+| POST `/profile` | `name` |
+| POST `/level` | `name`: `M1`-`M7`, `A1`-`A7`, `P1`-`P7`, `MT1` and the other tutorials |
+| POST `/go-on` | `past`: `film`, `demo`, `briefing`, `intro` or `over`, which must be what the game shows |
+| POST `/pause`, `/back`, `/save`, `/load`, `/quit` | — |
+| POST `/item` | `name`: the game's, as `Pause_Option`, or its CRC as the state has it. Rows of a list share one name, and the first is taken |
+| POST `/select` | `units`: `army`, `screen` or `none` |
+| POST `/camera` | `at`: `base` or `battle`; or `x` and `y` in the world |
+| POST `/setting` | `setting`: its title in PC Settings; `choice`: a number from 0 |
+
+`tools/command_game.py` is the client: `go` leads into a level, `wait` waits for a state.
+
+A command runs on the game's thread in one queue with the player's keys. `screen` is what the player has before them; a check waits for it and never for a time.
+`saves` counts the quick saves and loads that are over, a load only when its mission is past the briefing.
+
+## The control test's channel
+
 The PCSX2 fork carries `pcsx2/AVPE/` — a loopback HTTP control channel built on
 lucent (`3rdparty/lucent` submodule @ af80097, exception-free build support
-added upstream). Started from QtHost after EmuThread::start(); port from env
+added upstream). Started from PCSX2's QtHost after EmuThread::start(); port from env
 `AVPE_HTTP_PORT` (default **28447**), bound strictly to 127.0.0.1.
 
 ## Endpoints
@@ -12,7 +48,6 @@ added upstream). Started from QtHost after EmuThread::start(); port from env
 | GET `/status` | — | VM identity plus `host_mode`, `surface`, `audio`, and per-run `nonce` |
 | GET `/mem/read` | `addr=0xHEX&len=HEX` (≤4096) | EE bytes as hex (vtlb_ramRead, PINE-style) |
 | GET `/mem/scan` | `start&end&hex=` (range ≤4MiB) | first 16 match addresses + hit count |
-| GET `/debug` | — | pad transfers plus atomic `inject_inputs` and translated active-low `inject_wire` masks |
 | GET `/memory-card/state` | — | CPU-thread slot-0 presence, savestate auto-eject ticks, busy state, and derived readiness |
 | GET `/bios/trace` | — | current bounded BIOS/IOP observation snapshot |
 | GET `/input/dispatch` | — | bounded normal `GInputDevice` callback-dispatch identities and pending/completed diagnostic actions |
@@ -28,13 +63,11 @@ added upstream). Started from QtHost after EmuThread::start(); port from env
 | POST `/state/save` | `{"path":"/abs/x.p2s"}` | CPU-thread save + flush; success includes the native asset state captured immediately before serialization |
 | POST `/state/load` | `{"path":"/abs/x.p2s"}` | CPU-thread load; success includes the native asset state captured immediately after restoration |
 | POST `/guest/reset` | `{}` | CPU-thread real VM reset; success includes pre/post native state and the bounded cache snapshot |
-| POST `/input/press` | `{"mask":512,"ms":250}` | u16 PadDualshock2::Inputs bits, auto-expire after 1–60,000 ms |
 | POST `/input/move-absolute` | `{"x":0.5,"y":0.5}` | normalized coordinates through the game-native absolute-pointer owner |
 | POST `/input/mouse-button` | `{"button":"primary","edge":"press"}` | typed edge through the corresponding original AVP:E mouse handler |
 | GET `/input/menu` | — | read-only active AVP:E menu owner, callback count, focus, and raw focused-item text pointer |
-| GET `/input/menu-readiness` | — | state of the single bounded exact-menu physical-pad request |
 | GET `/input/movie-cancellation` | — | native movie ticket, player/decoder identity, pending/dispatch/lifetime outcome, and matching deferred-call ID |
-| POST `/input/menu-action` | `{"action":"down"}` | typed menu direction, activate, or cancel; Activate first admits a live movie or attract cancellation without chaining into the next menu; paired `when_menu_vtable` and `when_focused_item_action` arm one exact-state physical-pad action |
+| POST `/input/menu-action` | `{"action":"down"}` | typed menu direction, activate, or cancel; Activate first admits a live movie or attract cancellation without chaining into the next menu |
 | POST `/input/menu-item` | `{"item":"0x012e9540"}` | activates one live menu item through its own registered `GMenuItem::HotKeyActivate`, focused or not, within the item's parent (`+0x0C`) and with no navigation menu required; the seam for prompted letter keys |
 | POST `/input/unit-command` | `{"key":"W"}`, `{"show":"true"}`, `{"group":"1","assign":"true"}` `{"jump":"base"}` or `{"special":"true"}` | gives `MissionHud` a letter key, or requests a `NativeUnitCommands` command as the product's number, Space, Backspace and Q keys do; 409 while an earlier one runs |
 | GET `/input/menu-pointer` | — | read-only active menu-capable pointer owner and focused item |
@@ -44,12 +77,8 @@ added upstream). Started from QtHost after EmuThread::start(); port from env
 | POST `/ee/call` | `{"function":"0x..","a0":"0x..",...,"cycle_budget":N}` | bounded VM-thread guest call through the AVPE EE-call shuttle |
 | POST `/shutdown` | `{}` | graceful VM shutdown for the isolated control-test owner |
 
-Client tool: `uv run python tools/avpe_http.py <status|memread|memwrite|statesave|stateload|eecall|waitpointer|press|moveabsolute|mousebutton|menuaction|menupointerstate|menupointermove|menupointeractivate|watch> ...`
-Numbers in /input/press are DECIMAL (or "0x" strings); memread addr/len are hex.
-`POST /input/press` schedules an asynchronous hold. Probe code uses the shared
-`press_buttons()` lifecycle observer, which requires `/debug` to show both the
-requested active-low mask and its release before it returns; the HTTP response
-alone is not completion evidence.
+Client tool: `uv run python tools/avpe_http.py <status|memread|memwrite|statesave|stateload|eecall|waitpointer|moveabsolute|mousebutton|menuaction|menupointerstate|menupointermove|menupointeractivate> ...`
+memread addr/len are hex.
 
 Agent and maintainer runtime verification enters through
 `tools/run_control_test.py`, never `run.sh`. The runner allocates a loopback
@@ -59,9 +88,7 @@ reports the actual `control-test` / `surfaceless` / `null-muted` runtime state.
 The nonce prevents a stale or unrelated process from satisfying the check.
 `--window` instead starts a private Xvfb display, launches with
 `-avpe-control-test-window` and the OpenGL renderer (Xvfb presents only through
-GLX), requires `/status` surface `window`, and lets probes capture the presented
-frame with ImageMagick `import`; the mesh-bounds probe saves
-`presented-pause.png`.
+GLX), requires `/status` surface `window`.
 Guest/menu and memory-card routes refuse with HTTP 409 before a valid VM exists;
 they never dispatch synchronously onto an unstarted emulation thread.
 When a copied memory card accompanies a savestate, the runner also waits for
@@ -110,13 +137,3 @@ process exit cannot hide an unflushed card operation.
 
 The mission pointer (`pThe__11GAvPPointer`) does not exist during movies and menus. Guest facts are in the decomp's
 [notes](../../thirdparty/avpe-decomp/docs/notes/).
-
-## Pad injection: proven, with the trap that cost a day
-
-DS2 button data is ACTIVE-LOW. `GetButtons()` returns 0xFFFF when idle, so
-OR-ing an injected mask is a silent no-op — the fix clears bits:
-`return buttons & ~AVPE::ActiveButtonInjection().wire_mask;`
-The Inputs->wire translation mirrors PadDualshock2.h `bitmaskMapping`
-(START=Inputs bit 9 -> wire bit 11). Verified live: press start,cross ->
-SIO2 fifo `ff735af7bf...` and game-side btnword reads `f7bf`.
-Claim C005. Menu-advance reaction still needs visual confirmation.

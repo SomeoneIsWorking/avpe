@@ -36,7 +36,7 @@ Both resolve through `resource->vtable[0x18]` = 0x001884e0 and
 ## Screen and drawing
 
 The guest's screen space, culling rectangle and VU1 drawing are in the decomp:
-[rendering.md](../../thirdparty/avpe-decomp/docs/notes/rendering.md). `src/avpe/ps2_submesh_stream.py` decodes the vertex stream.
+[rendering.md](../../thirdparty/avpe-decomp/docs/notes/rendering.md). `src/avpe/ps2_submesh_stream.py` (last in b6a23e8) decodes the vertex stream.
 `/snap` saves the 448-row framebuffer stretched to 480 rows, so scale its rows by 448/480 before comparing them.
 
 ## Measurement

@@ -16,26 +16,6 @@ EXPECTED_NATIVE_MOVIE_SIZE = 1_687_556
 ABSENT_NATIVE_ASSET_SENTINEL = "__avpe_absent_asset__"
 
 
-def report_json_probe(
-    enabled: bool,
-    proof: dict[str, object] | None,
-    label: str,
-    probe_error: str | None,
-    log_dir: Path,
-) -> bool:
-    if not enabled:
-        return True
-    if proof is None:
-        detail = probe_error or "probe did not run"
-        print(f"FATAL {label} probe failed: {detail}; see {log_dir}", file=sys.stderr)
-        return False
-    print(
-        f"control-test {label} proof={json.dumps(proof, sort_keys=True)}",
-        flush=True,
-    )
-    return True
-
-
 def find_bios(directory: str, statefile: Path | None = None) -> Path | None:
     if not directory:
         return None
@@ -105,9 +85,6 @@ def build_environment(
     native_asset_manifest_sha256: str | None = None,
     asset_byte_trace_mode: str | None = None,
     asset_load_timing_mode: str | None = None,
-    asset_load_timing_target: str | None = None,
-    bios_trace_enabled: bool = True,
-    bios_movie_trace: bool = False,
     display: str | None = None,
 ) -> dict[str, str]:
     env = dict(base)
@@ -116,6 +93,7 @@ def build_environment(
         "AVPE_CONTROL_NONCE": nonce,
         "QT_QPA_PLATFORM": "offscreen" if display is None else "xcb",
         "SDL_AUDIODRIVER": "dummy",
+        "AVPE_BIOS_TRACE": "0",
     })
     env.pop("DISPLAY", None)
     env.pop("WAYLAND_DISPLAY", None)
@@ -137,18 +115,6 @@ def build_environment(
         env.pop("AVPE_LOAD_TIMING", None)
     else:
         env["AVPE_LOAD_TIMING"] = asset_load_timing_mode
-    if asset_load_timing_target is None:
-        env.pop("AVPE_LOAD_TIMING_TARGET", None)
-    else:
-        env["AVPE_LOAD_TIMING_TARGET"] = asset_load_timing_target
-    if bios_trace_enabled:
-        env.pop("AVPE_BIOS_TRACE", None)
-    else:
-        env["AVPE_BIOS_TRACE"] = "0"
-    if bios_movie_trace:
-        env["AVPE_BIOS_MOVIE_TRACE"] = "1"
-    else:
-        env.pop("AVPE_BIOS_MOVIE_TRACE", None)
     return env
 
 

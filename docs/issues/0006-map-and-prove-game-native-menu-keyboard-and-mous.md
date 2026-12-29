@@ -232,7 +232,7 @@ The same player/decoder/readiness check runs again immediately before guest
 execution. Flush/destruction cancels a call still queued; CPU reset and
 savestate preparation discard both movie admission and shuttle state.
 
-The retained observation command is:
+The observation command was (the probe is last in b6a23e8, plan 0047):
 
 ```
 uv run --frozen python tools/run_control_test.py --seconds 85 \
