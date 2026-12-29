@@ -28,7 +28,6 @@ fi
 work=$(realpath "$(mktemp -d "$HOME/avpe-XXXXXX")")
 unzip -q "$1" -d "$work"
 mkfile 4m "$work/empty.iso"
-echo "1800 end" > "$work/steps"
 contents="$work/AVPE.app/Contents"
 load=()
 trap '[ ${#load[@]} = 0 ] || kill "${load[@]}"; rm -r "$work"' EXIT
@@ -40,7 +39,7 @@ for name in first quiet busy; do
         done
     fi
     mkdir "$work/$name"
-    (cd "$work/$name" && exec env AVPE_TEST_RESOURCES="$contents/Resources" AVPE_TEST_DISC="$work/empty.iso" AVPE_TEST_STEPS="$work/steps" \
+    (cd "$work/$name" && exec env AVPE_TEST_RESOURCES="$contents/Resources" AVPE_TEST_DISC="$work/empty.iso" AVPE_TEST_FRAMES=1800 \
         AVPE_TEST_WINDOW=1 AVPE_TEST_CLOCK=device AVPE_TEST_SPEED=1 "$contents/MacOS/core_test" --gtest_filter='GameRun.*' > "$results/$name.txt" 2>&1) &
     game=$!
     sleep 15

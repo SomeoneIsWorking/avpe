@@ -1,24 +1,27 @@
 #!/usr/bin/env python3
-"""Play the real product hidden and silent, with real key and mouse events, taking pictures.
+"""Run the real product hidden and silent, for commands, pictures and single inputs.
 
     uv run --frozen python tools/play_product.py <run folder> [--size 1280x720] [--seconds 600] [--fresh]
 
 The product starts as `run.sh` starts it, inside a headless Gamescope, with its own data folder
-`<run folder>/data` (kept between runs unless --fresh) and no sound device. It reads steps from the
-FIFO `<run folder>/steps`, one a line, and answers each in `<run folder>/steps.log` with the seconds since
-the start, as in `<run folder>/emulog.txt`, which says when a load begins and ends:
+`<run folder>/data` (kept between runs unless --fresh) and no sound device. It takes commands as
+`<run folder>/control.json` says: `tools/command_game.py` opens levels and menus, saves, loads, takes pictures
+and waits for what the game reports.
 
-    wait <seconds>          key <name>...            hold <name> <seconds>     type <text>
+Real keys, mouse and controller are for an input test, which sends the one input it is about on a screen that a
+command opened, and for an agent that plays live. They go into the FIFO `<run folder>/input`, one a line; there is no way to wait
+in it. Each is answered in `<run folder>/input.log` with the seconds since the start, as in `<run folder>/emulog.txt`:
+
+    key <name>              type <text>              keydown <name> / keyup <name>
     move <x> <y>            click <x> <y> [1-5]      double <x> <y>
     drag <x0> <y0> <x1> <y1> [button]                down <button> / up <button>
-    keydown <name> / keyup <name>                    shot <name>               quit
-    pad <button>...          stick <x> <y> <seconds>
+    pad <button>            stick <x> <y>            shot <name>               quit
 
-Keys are X names (Return, Escape, F11, alt+Return, w); x and y run from 0 to 1 over the screen.
-Pictures are written to `<run folder>/<name>.png`. The run ends by itself after --seconds.
-A folder takes one run at a time.
+Keys are X names (Return, Escape, F11, alt+Return, w); x and y run from 0 to 1 over the screen. A stick stays where it is
+put, and 0 0 lets it go. `shot` is the whole screen as `<run folder>/<name>.png`, for the windows before the game; the
+game's own picture is a command. The run ends by itself after --seconds. A folder takes one run at a time.
 
-With --program FILE that program is started instead, a package for one, with nothing prepared: no files
+With --program FILE that program is started instead, a package for one, with nothing prepared: no commands, no files
 named, no settings, and an empty home for its data in `<run folder>/home` the first time. A Windows program (.exe)
 runs under Wine, on a desktop as large as the screen; its own folders are in that home, and its user has a Polish letter in
 the name, as some players have.
@@ -133,23 +136,15 @@ class Player:
                 raise RuntimeError("Gamescope wrote no picture")
             time.sleep(0.1)
 
-    def step(self, line: str) -> bool:
-        """Run one step; False ends the run."""
+    def send(self, line: str) -> bool:
+        """One input; False ends the run."""
         name, *rest = line.split()
         match name:
             case "quit":
                 return False
-            case "wait":
-                time.sleep(float(rest[0]))
             case "key":
-                for key in rest:
-                    self._xdotool("keydown", key)
-                    time.sleep(0.08)
-                    self._xdotool("keyup", key)
-                    time.sleep(0.08)
-            case "hold":
                 self._xdotool("keydown", rest[0])
-                time.sleep(float(rest[1]))
+                time.sleep(0.08)
                 self._xdotool("keyup", rest[0])
             case "keydown" | "keyup":
                 self._xdotool(name, rest[0])
@@ -176,19 +171,15 @@ class Player:
                     self._move(str(x), str(y))
                 self._xdotool("mouseup", button)
             case "pad":
-                for buttons in rest:
-                    self._pad(buttons)
-                    time.sleep(0.12)
-                    self._pad()
-                    time.sleep(0.12)
+                self._pad(rest[0])
+                time.sleep(0.12)
+                self._pad()
             case "stick":
                 self._pad(x=float(rest[0]), y=float(rest[1]))
-                time.sleep(float(rest[2]))
-                self._pad()
             case "shot":
                 self._shot(rest[0])
             case _:
-                raise RuntimeError(f"unknown step: {line}")
+                raise RuntimeError(f"unknown input: {line}")
         return True
 
 
@@ -227,6 +218,7 @@ def prepare(folder: Path, size: tuple[int, int], program: Path | None, bios: Pat
     silence(data_dir, sound)
     argv = build_argv(disc, bios, data_dir)
     argv[argv.index("-logfile") + 1] = str(folder / "emulog.txt")
+    argv.append(f"--control={folder / 'control.json'}")
     return argv, dict(os.environ)
 
 
@@ -250,8 +242,8 @@ def play(folder: Path, size: tuple[int, int], seconds: float, pad: str | None, s
         player.release_pad()
         environment |= {"LD_PRELOAD": str(build_virtual_pad(folder)), "AVPE_VIRTUAL_PAD": str(player.pad_state),
                         "SDL_GAMECONTROLLERTYPE": f"{VIRTUAL_PAD_ID}={pad}"}
-    fifo = os.open(folder / "steps", os.O_RDWR | os.O_NONBLOCK)
-    with (folder / "product.log").open("w") as output, (folder / "steps.log").open("w", buffering=1) as answers:
+    fifo = os.open(folder / "input", os.O_RDWR | os.O_NONBLOCK)
+    with (folder / "product.log").open("w") as output, (folder / "input.log").open("w", buffering=1) as answers:
         product = subprocess.Popen(argv, env=environment, stdout=output, stderr=subprocess.STDOUT)
         started = time.monotonic()
         answers.write("started\n")
@@ -267,7 +259,7 @@ def play(folder: Path, size: tuple[int, int], seconds: float, pad: str | None, s
                     continue
                 try:
                     begun = time.monotonic() - started
-                    going = player.step(text)
+                    going = player.send(text)
                     answers.write(f"ok {text} @{begun:.2f}\n")
                 except (RuntimeError, OSError, ValueError, IndexError, subprocess.CalledProcessError) as error:
                     answers.write(f"FAILED {text}: {error}\n")
@@ -321,7 +313,7 @@ def main() -> int:
         print(f"play_product: missing {', '.join(missing)}", file=sys.stderr)
         return 1
     folder.mkdir(parents=True, exist_ok=True)
-    # Two runs would share the saves, the settings and the shader cache, and only the later one would get the steps.
+    # Two runs would share the saves, the settings and the shader cache, and only the later one would get the input.
     # Gamescope inherits the lock, so it is held until all of the run is gone.
     lock = (folder / "lock").open("w")
     if not take_lock(lock):
@@ -330,8 +322,9 @@ def main() -> int:
     if args.fresh:
         for kept in ("data", "home"):
             shutil.rmtree(folder / kept, ignore_errors=True)
-    (folder / "steps").unlink(missing_ok=True)
-    os.mkfifo(folder / "steps")
+    (folder / "input").unlink(missing_ok=True)
+    (folder / "control.json").unlink(missing_ok=True)
+    os.mkfifo(folder / "input")
     environment = {key: value for key, value in os.environ.items() if key not in ("DISPLAY", "WAYLAND_DISPLAY")}
     command = [
         "gamescope", "--backend", "headless", "-W", str(width), "-H", str(height), "-w", str(width), "-h", str(height),

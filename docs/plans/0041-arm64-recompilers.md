@@ -66,7 +66,7 @@ The review below settled `acdcc8a9e`: it comes from ARMSX2 and is not taken.
 
 The tests found one fault more in the code taken over: the constants of the arc tangent (`EATAN`) stood in the wrong order.
 
-**The game** (`game_run_tests.cpp`, by hand only: it needs the disc) plays steps from a file, without a window. By the PS2's clock x86 repeats
+**The game** (`game_run_tests.cpp`, by hand only: it needs the disc) played steps from a file, without a window; since plan 0047 commands lead it there. By the PS2's clock x86 repeats
 itself: every 60 frames the main memory's checksum and the cycle are the same in two runs. So arm64 is held to that. Under qemu on 2026-12-25,
 in the software renderer:
 

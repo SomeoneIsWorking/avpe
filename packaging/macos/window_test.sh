@@ -3,13 +3,17 @@
 # someone who said yes to it. Run it in that person's own session, with the screen on and unlocked. Silent; nobody has to touch anything.
 #
 #   app-1, app-2      the player's program, unchanged, opened as from the Finder, up to its films and title, twice
-#   fight-1, fight-2  the test build in a window with the program's own look: a save is loaded and a battle played by steps, twice
+#   fight-1, fight-2  the test build in a window with the program's own look: a save is loaded and a battle played, twice;
+#                     AVPE_FIGHT_PROFILE names the profile whose quick save it is
 #
 # All starts together end within 300 seconds. It stops only what it started, by process number. It works in a folder inside the
 # results and removes it at the end. If macOS refuses the program, that is the result: it stops and says so.
 # Ends with 0: passed, 1: something failed or was too slow, 3: macOS refused, 75: this is not the moment, nothing was started.
 set -uo pipefail
 [ $# = 5 ] || { sed -n 2,3p "$0"; exit 2; }
+# Without a profile there is no game on the disc, and the console ROM's own screen is shown for as long.
+battle=()
+[ -z "${AVPE_FIGHT_PROFILE:-}" ] || battle=(AVPE_TEST_LEVEL=M1 AVPE_TEST_LOAD=1 "AVPE_TEST_PROFILE=$AVPE_FIGHT_PROFILE" AVPE_TEST_BATTLES=1)
 for given in "$1" "$2" "$3" "$4"; do [ -e "$given" ] || { echo "not there: $given" >&2; exit 2; }; done
 mkdir -p "$5" || exit 2
 here=$(dirname "$(realpath "$0")")
@@ -214,7 +218,7 @@ judge_app() {
         }' "$out/$1/log.txt" | tee -a "$report"
 }
 
-# start_fight <name> <most seconds>: a save is loaded and the battle played by the steps, pictures by the program itself.
+# start_fight <name> <most seconds>: a save is loaded and the battle played, pictures by the program itself.
 start_fight() {
     local name=$1 folder="$out/$1" start contents="$work/tests/AVPE.app/Contents" result
     mkdir -p "$folder" "$work/$name/console"
@@ -223,7 +227,8 @@ start_fight() {
     start=$(now)
     : > "$work/$name/log"
     stamp "$work/$name/log" "$folder/log.txt" "$start"
-    env AVPE_TEST_DISC="$disc" AVPE_TEST_RESOURCES="$contents/Resources" AVPE_TEST_STEPS="$here/job/fight.steps" \
+    env AVPE_TEST_DISC="$disc" AVPE_TEST_RESOURCES="$contents/Resources" \
+        ${battle[@]+"${battle[@]}"} AVPE_TEST_FRAMES=2400 \
         AVPE_TEST_WINDOW=1 AVPE_TEST_CLOCK=device AVPE_TEST_SPEED=1 AVPE_TEST_LOOK=1 \
         perl -e 'chdir shift or die; exec @ARGV or die' "$work/$name" "$contents/MacOS/core_test" --gtest_filter='GameRun.*' > "$work/$name/log" 2>&1 &
     program=$!
@@ -246,16 +251,17 @@ start_fight() {
     say "$name: prepared graphics code before: $(prepared "$folder/outside-before.txt"); after: $(prepared "$folder/outside-after.txt")"
 }
 
-# The battle is played from frame 1500 to 3900, after the save and the mission are loaded.
+# The lines "way" are of the frames until the save is loaded, the lines "frame" of the battle.
 judge() {
     awk -v name="$1" '
         function number(pattern, skip) { return match($0, pattern) ? substr($0, RSTART + skip, RLENGTH - skip) + 0 : 0 }
         / a window of /{ sub(/^ *[0-9.]+ /, ""); print name ": " $0 }
-        / frame 60: /{ first = $1 }
-        / frame [0-9]+: [0-9.]+ s, longest /{
+        / way 60: [0-9]/{ first = $1 }
+        / arrived at frame /{ mission = $1 }
+        / (way|frame) [0-9]+: [0-9.]+ s, longest /{
             frame = $3 + 0
             stop = number("longest [0-9.]+", 8)
-            if (frame > 1500) {
+            if ($2 == "frame") {
                 seconds = $4 - last
                 if (seconds > slowest) { slowest = seconds; at = frame }
                 played += seconds
@@ -266,7 +272,6 @@ judge() {
                 card += cost
                 if (cost > dearest) dearest = cost
             } else {
-                if (frame == 1500) mission = $1
                 if (stop > before) before = stop
             }
             memory = number("at most [0-9]+ MB", 8)

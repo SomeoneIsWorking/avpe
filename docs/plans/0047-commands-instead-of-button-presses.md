@@ -1,0 +1,86 @@
+---
+id: 47
+title: Commands instead of button presses
+status: active
+created: 2026-12-29
+---
+
+The shared rules (re-harness `instructions/AGENTS.md`) want no scripted button presses in tests, checks or tools, none that walk a level, and none
+that repeat the code. A command calls the owner that the button would call, and a check waits for the state that the product reports.
+
+Built and seen live on Linux on 2026-12-29: each command once in the real program, hidden, with its picture looked at. Open is the Mac, see the end.
+
+## What broke the rules
+
+| what | what it has proven | now |
+|---|---|---|
+| `tools/play_product.py`: steps `wait`, `hold`, several keys or pad buttons in a line | nearly all that was seen in the real program: the five tutorials to their end (issue 0033), the missions (0040), the bar (plan 0027), the setup screen (0046) | those steps are gone. The hidden start stays, and single inputs for an input test or an agent that plays live |
+| `GameRun.Steps` with `packaging/macos/job/*.steps` (6 files) | arm64 has x86's memory to the last bit in Marine 1 (38 marks) and in the big fight (60); frame times and the graphics card's cost on the Mac; quick save and load there (plans 0039, 0041) | `GameRun.FromOnePlaceOn`: gets there by `GameCommands` and counts the frames from there. The files are gone |
+| `packaging/macos/job.sh`: `marine`, `fight`, `save`, `finished`, `renderers` | the same | level, quick save and profile instead of a file of steps. The comparison of the fight's memory goes, see below; `finished` has pictures of the fight only |
+| `packaging/macos/window_test.sh`: `fight-1`, `fight-2` | 60 frames a second in a window on an M2 | the same battle, by command. `app-1` and `app-2` press nothing; their time is the length of what is measured |
+| `packaging/macos/busy.sh` | the game's threads come before busy programs | only its file of one step is gone |
+| `run_control_test.py` with `native_title_probe`, `native_pause_probe` (Start by `/input/press`), and the probes that walk menus: `native_bios_probe`, `native_game_load_probe`, `native_save_probe`, `native_pause_quit_probe`, `native_menu_probe`, `native_movie_probe`, `native_menu_pointer_dispatch_probe`; `avpe_http.py press` and `watch` | the native seams for BIOS calls, assets, saves, menus and films as they were made, in PCSX2's own window program | gone, with `/input/press`, `/input/menu-readiness`, `/debug` and the pad's injection. For a fault in those seams they are last in b6a23e8, the fork's part in 927dd72bd. The probes of assets, load times and the card stay: they press nothing |
+| the primary and secondary button's walk in `run_control_test.py` (l. 200 to 320) | clicks select and order | gone with them; live play has the same clicks |
+
+What was looked at and stays:
+
+- `tests/test_product_boot.py`: presses nothing and waits for the program's own end. A player whose disc cannot be started gets a reason instead of a
+  window that hangs.
+- `tests/test_play_product.py`: keeps the hidden run from opening windows on the user's desktop.
+- `loading_sign_tests`, `console_rom_tests`, `ground_layer_tests`, `world_look_tests`, `avpe_start_scene_tests`: whole consoles, but no button.
+- `packaging/macos/check.sh`, `first_start.sh`, the workflow's `screencapture` lines and `packaging/windows/check.ps1`: no button. They take pictures
+  after a time, on hosted computers without the game. `state` can end their waits once the game's window is there; the setup window before it
+  has no commands.
+
+## The commands
+
+`GameCommands` (fork, `pcsx2/AVPE/`) has them, for the program and for the core's tests. `ControlChannel` (fork, `pcsx2-avpe/`) is the way in from outside,
+`tools/command_game.py` the client. The contract is in [control-channel](../re/control-channel.md).
+
+| command | owner it calls |
+|---|---|
+| `profile name=` | `CProfile::BuildProfileList`, then `LoadProfile`, or `CPlayerProfile::Clear` and `CreateProfile`, as the two waiting menus call them |
+| `level name=M1` (`A7`, `P3`, `MT1` for a tutorial) | `CShell::SetNextLevel` with the file of the game's own list |
+| `go-on past=film` (`demo`, `briefing`, `intro`, `over`) | `NativeMenuInput`, as Enter does; refused where the game shows something else |
+| `pause`, `item name=`, `back` | `NativeUnitCommands::Pause`, the item's own focus (`+0xB8`) and activation (`+0xC8`), as Enter on it does, `NativeMenuInput` |
+| `save`, `load` | `QuickSave` |
+| `select units=army`, `screen`, `none` | `MissionHud`, `MissionSelection` |
+| `camera at=base`, `at=battle`, `x= y=` | `NativeUnitCommands`, `NativeCameraInput::LookAt` |
+| `setting setting="Frames a second" choice=1` | `PlayerSettings::Choose` |
+| `picture` | `FinishedPicture`: what the window shows, as PNG |
+| `state` | the screen (`starting`, `loading`, `film`, `demo`, `menu`, `briefing`, `intro`, `mission`, `over`), level, profile, the menu with its items, time, won or over, credits, view, selected units, quick saves done, settings |
+| `quit` | the window's close |
+
+Left out: orders to units and purchases. No check needs them, and an agent that plays live has the mouse.
+
+**No door on a player's PC.** The program listens only with the argument `--control=FILE`, and only beside `-datapath`, so never on the player's own data; no
+setting or variable opens it. It listens on the computer itself, at a port of the moment. A key made for that run stands in FILE, which only the
+user who started the program may read, and which goes at the end; a request without it gets 403 and does nothing. The key goes in a header of its own,
+which a web page cannot send. There is no way to the memory, to a function by its address, to a file or to the buttons: the raw routes stay in the
+control test's program, which no player gets. Who can start the program with an argument could already do all of this.
+
+## What it does not do
+
+- **The fight's memory on two computers.** `QuickSave` waits by the clock before it takes the loaded mission's briefing away, so two runs come out of a
+  load on different frames. Marine 1 without a load is by the console's frames alone. For the fight it would have to count frames.
+- **A profile's sound volumes and pad layout** are not taken over, as the menus do it after `LoadProfile`.
+- **A load from the title.** `QuickSave` loads from the main menu, a pause or a mission. So a run opens a level first and loads there.
+- **A profile beyond the fourth** in the list is refused by nothing done: the state keeps the old profile.
+- **Pictures** come with Vulkan and Metal only.
+
+## What the live runs changed
+
+- A command that came while the program was still starting hung it: the channel now opens once the emulation thread runs.
+- `HotKeyActivate` takes the focus away before it activates, so a row of a list did nothing. `item` focuses and activates instead.
+- `state` called the moments between a briefing and the intro a mission. It is a loading until the mission's clock has run a quarter of a second.
+
+Seen: a profile made and one loaded from the title; a level from the title, a pause, a mission and the menu after a lost mission; past the film, the demo, the briefing,
+the intro and the end; the pause menu's items by name and by CRC, a list's row and its Yes and No; save, load, and a load without a save, which
+says it failed; all, none and the screen's units; the view to a place and to the base; a setting; the picture; the refusals; quit. `camera at=battle` was taken where
+no battle was, and moved nothing, as Space does there.
+
+The fight is a quick save now, of the profile "Extinction 1", outside git. `GameRun.FromOnePlaceOn` in Marine 1, by the console's frames, was run twice on x86: the same clock and the same memory at all 15 marks.
+
+## Still to do
+
+`job.sh marine` and `fight` on the Mac with the commands, with `AVPE_FIGHT_PROFILE="Extinction 1"`; they have not run there since the steps went.

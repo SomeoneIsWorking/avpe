@@ -3,23 +3,25 @@
 # session. No window, no sound, everything in a folder of its own that is deleted at the end. Only pictures, the log and the
 # numbers go to <out>, never a save, a state or memory. It ends at once, with 75, when the Mac gets hot or its user needs it.
 #
-#   marine  Marine 1 to the first orders: by the PS2's clock, for its checksums to be held against x86's, then as the program
-#   fight   the big fight by the PS2's clock, for its checksums too, then at the game's speed as the program plays it, then by Metal
+#   marine  half a minute of Marine 1: by the PS2's clock, for its checksums to be held against x86's, then as the program
+#   fight   the big fight at the game's speed as the program plays it, then by Metal
 #   wakes   how late the Mac wakes a program, by how it sleeps
 #   layers  one draw by MoltenVK and by Metal: whether a pixel of the ground's upper layers is missing, without the game
 #   save    a save and a load in Marine 1
-#   finished  pictures from the first frames through a load into the fight, with a player's own settings, by MoltenVK and by Metal
+#   finished  pictures of the fight, with a player's own settings, by MoltenVK and by Metal
 #   renderers  the fight by Metal, through MoltenVK, and there with light and soft mist, and what each costs the graphics card
 #
 # The queue closes the folder where macOS keeps made shaders, and through MoltenVK each new kind of draw then takes 0.27 s, the start
 # 18 s; a player's Mac does not do that (compiles.sh). Longest and late frames there say nothing about the game.
 #
+# The game gets where it is wanted by commands, and the frames count from there (GameRun in game_run_tests.cpp).
+#
 # Every picture is the one a window would get, with all that is drawn over the game (AVPE/FinishedPicture.h).
 #
-# <inputs> holds tests.zip of tools/package_macos.py --tests and, for the fights, the folder `saves`; <games> the disc.
+# <inputs> holds tests.zip of tools/package_macos.py --tests and, for the fights, the folder `saves` with
+# the quick save of the profile that AVPE_FIGHT_PROFILE names; <games> the disc.
 set -euo pipefail
 job=$1 sum=$2 inputs=$3 games=$4 out=$5
-steps=$(realpath "$(dirname "$0")")/job
 
 echo "$sum  $inputs/tests.zip" | shasum -a 256 -c -
 work=$(mktemp -d "${TMPDIR:-/tmp}/avpe.XXXXXX")
@@ -69,10 +71,10 @@ wait_for_room() {
     echo "$waited s until there was room"
 }
 
-# play <name> <steps> <most seconds> [variable=value...]
+# play <name> <most seconds> [variable=value...]
 play() {
-    local name=$1 file=$2 most=$3
-    shift 3
+    local name=$1 most=$2
+    shift 2
     wait_for_room
     local folder="$work/$name"
     mkdir -p "$folder/console" "$out/$name"
@@ -81,7 +83,7 @@ play() {
         # The game shows their dates, so they lie in its memory.
         find "$folder/console/saves" -exec touch -t 202612241200 {} +
     fi
-    (cd "$folder" && exec env "$@" AVPE_TEST_STEPS="$steps/$file.steps" "$app/MacOS/core_test" --gtest_filter='GameRun.*') > "$folder/log" 2>&1 &
+    (cd "$folder" && exec env "$@" "$app/MacOS/core_test" --gtest_filter='GameRun.*') > "$folder/log" 2>&1 &
     program=$!
     local waited=0
     last_look=$(date +%s)
@@ -109,8 +111,8 @@ play() {
     wait "$program" || result=$?
     program=
     cp "$folder"/*.png "$out/$name/" 2> /dev/null || true
-    grep -v 'ds2 slot0\|NotConnected\|GSScreenshot' "$folder/log" > "$out/$name/log.txt" || true
-    grep '^frame [0-9]*: [0-9]' "$folder/log" > "$out/$name/frames.txt" || true
+    grep -v GSScreenshot "$folder/log" > "$out/$name/log.txt" || true
+    grep '^\(way\|frame\) [0-9]*: [0-9]' "$folder/log" > "$out/$name/frames.txt" || true
     echo "$name: ended with $result after $waited s"
     if [ -n "$stopped" ]; then
         echo "$stopped" | tee "$out/stopped.txt" >&2
@@ -119,29 +121,33 @@ play() {
     return $result
 }
 
+fight=(AVPE_TEST_LEVEL=M1 AVPE_TEST_LOAD=1 "AVPE_TEST_PROFILE=${AVPE_FIGHT_PROFILE:-}" AVPE_TEST_BATTLES=1 AVPE_TEST_FRAMES=2400)
 program_as_played=(AVPE_TEST_CLOCK=device AVPE_TEST_SCALE=3 AVPE_TEST_LOOK=1)
 failed=0
 case $job in
+    fight | finished | renderers)
+        [ -n "${AVPE_FIGHT_PROFILE:-}" ] || { echo "AVPE_FIGHT_PROFILE names the profile whose quick save is the fight" >&2; exit 2; } ;;
+esac
+case $job in
     marine)
-        play exact exact 120 || failed=1
-        play marine marine 120 "${program_as_played[@]}" AVPE_TEST_SPEED=1 || failed=1
+        play exact 120 AVPE_TEST_LEVEL=M1 || failed=1
+        play marine 120 AVPE_TEST_LEVEL=M1 "${program_as_played[@]}" AVPE_TEST_SPEED=1 || failed=1
         ;;
     fight)
-        play exact-fight exact-fight 120 || failed=1
-        play fight fight 120 "${program_as_played[@]}" AVPE_TEST_SPEED=1 || failed=1
-        play fight-metal fight 120 "${program_as_played[@]}" AVPE_TEST_SPEED=1 AVPE_TEST_LOOK= AVPE_TEST_RENDERER=metal || failed=1
+        play fight 120 "${fight[@]}" "${program_as_played[@]}" AVPE_TEST_SPEED=1 || failed=1
+        play fight-metal 120 "${fight[@]}" "${program_as_played[@]}" AVPE_TEST_SPEED=1 AVPE_TEST_LOOK= AVPE_TEST_RENDERER=metal || failed=1
         ;;
     finished)
-        play finished finished 120 "${program_as_played[@]}" AVPE_TEST_SPEED=1 AVPE_TEST_PLAYER=1 || failed=1
-        play finished-metal finished 120 "${program_as_played[@]}" AVPE_TEST_SPEED=1 AVPE_TEST_PLAYER=1 AVPE_TEST_LOOK= AVPE_TEST_RENDERER=metal || failed=1
+        play finished 120 "${fight[@]}" "${program_as_played[@]}" AVPE_TEST_SPEED=1 AVPE_TEST_PLAYER=1 || failed=1
+        play finished-metal 120 "${fight[@]}" "${program_as_played[@]}" AVPE_TEST_SPEED=1 AVPE_TEST_PLAYER=1 AVPE_TEST_LOOK= AVPE_TEST_RENDERER=metal || failed=1
         ;;
     # The same fight as fast as it goes, by Metal, by MoltenVK, and by MoltenVK with light and soft mist, in turns, so that a warm Mac
     # tells on all.
     renderers)
         for turn in 1 2; do
-            play "metal-$turn" fight 120 "${program_as_played[@]}" AVPE_TEST_LOOK= AVPE_TEST_RENDERER=metal || failed=1
-            play "vulkan-$turn" fight 120 "${program_as_played[@]}" AVPE_TEST_LOOK= AVPE_TEST_RENDERER=vulkan || failed=1
-            play "look-$turn" fight 120 "${program_as_played[@]}" AVPE_TEST_RENDERER=vulkan || failed=1
+            play "metal-$turn" 120 "${fight[@]}" "${program_as_played[@]}" AVPE_TEST_LOOK= AVPE_TEST_RENDERER=metal || failed=1
+            play "vulkan-$turn" 120 "${fight[@]}" "${program_as_played[@]}" AVPE_TEST_LOOK= AVPE_TEST_RENDERER=vulkan || failed=1
+            play "look-$turn" 120 "${fight[@]}" "${program_as_played[@]}" AVPE_TEST_RENDERER=vulkan || failed=1
         done
         ;;
     layers)
@@ -156,7 +162,7 @@ case $job in
         ;;
     # How late this Mac wakes a program without a window.
     wakes) "$(dirname "$0")/wakes.sh" here ;;
-    save) play save save 120 "${program_as_played[@]}" AVPE_TEST_SPEED=1 || failed=1 ;;
+    save) play save 120 AVPE_TEST_LEVEL=M1 AVPE_TEST_SAVE=1 "${program_as_played[@]}" AVPE_TEST_SPEED=1 || failed=1 ;;
     *) echo "no such job: $job" >&2; exit 2 ;;
 esac
 exit $failed
