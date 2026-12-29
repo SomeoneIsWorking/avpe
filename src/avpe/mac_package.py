@@ -102,6 +102,7 @@ def check(folder: Path) -> None:
     parts = (
         PROGRAM, "Contents/PlugIns/platforms/libqcocoa.dylib", f"{RESOURCES}/avpe.icns", f"{RESOURCES}/GameIndex.yaml",
         f"{RESOURCES}/Metal23.metallib", f"{RESOURCES}/fonts/Roboto-Regular.ttf", f"{RESOURCES}/firmware/LICENSE",
+        f"{RESOURCES}/avpe/setup/setup.rml", f"{RESOURCES}/fonts/ChakraPetch-SemiBold.ttf", f"{RESOURCES}/fonts/ChakraPetch-license",
         f"{RESOURCES}/licences/PCSX2-GPLv3.txt",
         f"{RESOURCES}/licences/MoltenVK.txt", f"{RESOURCES}/avpe/picture-network.dat", f"{RESOURCES}/avpe/picture-network.LICENSE",
     )

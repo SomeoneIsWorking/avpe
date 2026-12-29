@@ -191,10 +191,14 @@ def check(appdir: Path) -> None:
         f"missing {name}"
         for name in ("AppRun", LAUNCHER_MANIFEST, "usr/bin/avpe", "usr/bin/qt.conf",
                      "usr/bin/resources/GameIndex.yaml", "usr/bin/resources/fonts/Roboto-Regular.ttf",
+                     "usr/bin/resources/avpe/setup/setup.rml", "usr/bin/resources/fonts/ChakraPetch-SemiBold.ttf", "usr/bin/resources/fonts/ChakraPetch-license",
                      "usr/lib/libshaderc_shared.so.1", "usr/plugins/platforms/libqxcb.so", FIRMWARE_LICENCE,
                      PICTURE_NETWORK, PICTURE_NETWORK_LICENCE)
         if not (appdir / name).exists()
     ]
+    # At the root, where a launcher reads it.
+    if b"\nX-OpenSU-BoxArt=" not in _read(appdir / f"{APP_ID}.desktop"):
+        problems.append(f"{APP_ID}.desktop names no cover")
     problems += unwanted_files(appdir, FIRMWARE)
     for path in elf_files(appdir):
         if (needed := glibc_needed(path)) > GLIBC_FLOOR:
