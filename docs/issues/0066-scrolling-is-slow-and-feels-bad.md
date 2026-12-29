@@ -25,4 +25,6 @@ still (0.52). `CameraScroll` now moves it: as fast as the zoom shows ground, at 
 begins, since a tutorial counts it. It is the same at every
 zoom, tried from a camera distance of 14 to 45. PC Settings has "Scroll speed", 50 to 200 %; 100 % is the new speed.
 
+The strip at the edge that scrolls is 0.6 % of the picture now, it was 2 %: at 4K 77 pixels, and with the new speed a selection box begun near the edge ran away with the view.
+
 Left as it is: about once in five seconds the game itself makes one frame more, so one picture moves by two steps and the next by none. That is its frame clock, not the scrolling.
