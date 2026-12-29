@@ -32,3 +32,8 @@ frames (plan 0043).
   Linux also the other three refusals. A hosted Mac showed the first view. On a ROG Ally the window opens after 0.31 s instead of 0.20 s.
 - "Starting the game" stays from the click to the game's first film: `SetupScreen` hands over its last picture, and the game's window opens in the
   setup window's place with that picture in it. A start with the kept disc draws the same picture for its own window. `StartScene` has the rest.
+- On Windows the window stays hidden until its first picture (`setup-ui` at `38dcec3`), so that it is not white before. The Windows build filmed once
+  under Wine at 60 a second (2026-12-30): the empty desktop at 3.09 and 3.59 s, then at 4.00 s the whole screen, and nothing else after; no white
+  picture. The version before was not filmed beside it, and a real Windows not seen.
+- `setup-ui`'s own list of files now goes up from a drive's root to "Drives". In this look it reads well (a picture at 1280x720). The port itself
+  opens the system's file window or Qt's, never this list.
