@@ -20,7 +20,7 @@ jobs:
         with:
           submodules: recursive
           persist-credentials: false
-      - run: pip install --quiet --require-hashes --only-binary :all: -r tools/ci-requirements.txt
+      - run: pip install --quiet --require-hashes -r tools/ci-requirements.txt
       # Qt and the other libraries, made in the image.
       - id: libraries
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
