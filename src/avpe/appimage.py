@@ -196,6 +196,9 @@ def check(appdir: Path) -> None:
                      PICTURE_NETWORK, PICTURE_NETWORK_LICENCE)
         if not (appdir / name).exists()
     ]
+    # At the root, where a launcher reads it.
+    if b"\nX-OpenSU-BoxArt=" not in _read(appdir / f"{APP_ID}.desktop"):
+        problems.append(f"{APP_ID}.desktop names no cover")
     problems += unwanted_files(appdir, FIRMWARE)
     for path in elf_files(appdir):
         if (needed := glibc_needed(path)) > GLIBC_FLOOR:
