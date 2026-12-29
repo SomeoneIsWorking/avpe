@@ -38,6 +38,6 @@ In the program, hidden, by the log's line "drawing at N times the original resol
 only to 1920x800 3, 2560x1080 4, 3440x1080 6. A fixed choice of 2 stayed 2 at a new size, and back on Auto it followed again. PC Settings reads "Auto".
 
 Frame times in a fight of Marine 2 (`GameRun.FromOnePlaceOn`, 30 seconds from one quick save, light, mist and finer textures on, a Radeon RX 6700 XT, nothing
-else running), the same fight to the last bit in both runs: 60 frames a second at 4 times and at 6 times, no frame longer than 16.7 ms but one at each saved picture
+else running), the same fight to the last bit in both runs: 60 frames a second at 4 times and at 6 times. After the first second no frame took longer than 16.7 ms but one at each saved picture
 at 6 times. The card was busy for 6.2 to 11.7 ms a frame at 4 times and for 11.4 to 11.8 at 6 times. It lowers its clock when it has little to do, so the two do not
 give the cost of the pixels; they say that there is room. No weak card was tried at 3440x1440.
