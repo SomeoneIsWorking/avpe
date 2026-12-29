@@ -1,7 +1,7 @@
 ---
 id: 46
 title: A setup screen of our own
-status: in-progress
+status: done
 created: 2026-12-26
 ---
 
@@ -28,7 +28,9 @@ frames (plan 0043).
   copy isn't whole", "The game didn't start". The last opens the screen a second time in the same process.
 - Seen in pictures made with `setup-ui` at `3406342`: every state at 1920x1080 and 1280x800, and 3440x1440, 2560x1080, 3840x2160, 960x540,
   1024x768, 800x600, 640x480, 800x1280 and a phone's two ways; hover, press and focus; the list of files.
+- Seen in the real window on Linux and in the Windows build under Wine: the first view, a refused file, the file window, the game starting; on
+  Linux also the other three refusals. A hosted Mac showed the first view. On a ROG Ally the window opens after 0.31 s instead of 0.20 s.
 
-## Left
+## Not part of it
 
 - "Starting the game" is seen for a moment only: the window closes as soon as the disc is taken, and the screen is black until the game's first film.
