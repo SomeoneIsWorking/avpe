@@ -30,7 +30,5 @@ frames (plan 0043).
   1024x768, 800x600, 640x480, 800x1280 and a phone's two ways; hover, press and focus; the list of files.
 - Seen in the real window on Linux and in the Windows build under Wine: the first view, a refused file, the file window, the game starting; on
   Linux also the other three refusals. A hosted Mac showed the first view. On a ROG Ally the window opens after 0.31 s instead of 0.20 s.
-
-## Not part of it
-
-- "Starting the game" is seen for a moment only: the window closes as soon as the disc is taken, and the screen is black until the game's first film.
+- "Starting the game" stays from the click to the game's first film: `SetupScreen` hands over its last picture, and the game's window opens in the
+  setup window's place with that picture in it. A start with the kept disc draws the same picture for its own window. `StartScene` has the rest.
