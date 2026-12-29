@@ -16,6 +16,14 @@ AVPE, as this port is called for short, is not a recompilation. The original gam
 | ![Marines burning a rush of Aliens](docs/screenshots/marine.png) | ![Predators beside a pool of lava](docs/screenshots/predator.png) |
 | ![An Alien Queen and her brood](docs/screenshots/alien.png) | ![The PC Settings page](docs/screenshots/pc-settings.png) |
 
+New in 0.5.0:
+
+- the mouse no longer lags, there is one cursor, and scrolling starts at once and is faster;
+- F2 selects all your fighters, and the Controls page opens in a mission too;
+- the tutorials: the second no longer ends in the menu, instructions stay until their step is done, and finished ones get a tick;
+- Windows uses Vulkan where it can, which light and soft mist need;
+- a setup screen of its own, which stays until the first film instead of a black window.
+
 New in 0.4.1:
 
 - turning the camera no longer turns the light and the shadows, nor lets ponds fade;
