@@ -50,11 +50,12 @@ function Test-Core([string]$name, [string]$folder, [string]$filter) {
     if ($failed -ne 0) { throw "$name ended with $failed" }
     if (-not (Select-String -Path $output -Pattern '^\[  PASSED  \] [1-9]' -Quiet)) { throw "$name ran no test" }
 }
-# GoogleTest starts a second process for this test and hands over the folder in the system's code page, which has no Polish letter.
-$secondProcess = 'EeProgram.OneCycleABlockAtDeviceSpeed'
+# These name their folder in the system's code page, which has no Polish letter: AVPE.exe asks for UTF-8, core_test.exe does not, nor does
+# the second process that GoogleTest starts for the first of them.
+$plainFolder = 'EeProgram.OneCycleABlockAtDeviceSpeed:ControlChannel.*'
 # The tests read the program's own resources from the folder they run in.
-Test-Core 'core_test' (Split-Path $program) "-$secondProcess"
-Test-Core 'core_test-second-process' $env:RUNNER_TEMP $secondProcess
+Test-Core 'core_test' (Split-Path $program) "-$plainFolder"
+Test-Core 'core_test-plain-folder' $env:RUNNER_TEMP $plainFolder
 
 Watch-Program 'setup' @() 8
 $data = Join-Path $env:LOCALAPPDATA 'AVPE'
