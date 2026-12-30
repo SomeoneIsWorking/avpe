@@ -1,12 +1,13 @@
 ---
 id: 48
 title: Report a problem from the game
-status: in-progress
+status: done
 created: 2026-12-29
 ---
 
-The player reports a problem without leaving the game, with the last 12 seconds and the log. Built, and in 0.6.0. **Left:** step 7, one report
-from each finished package. Fantastic Quest 0.4.0 has it (its plan 0304) and is the
+The player reports a problem without leaving the game, with the last 12 seconds and the log. Built, and in 0.6.0. With its finished packages
+a report was saved on Linux, on Windows under Wine and on an M2, and none held the user's name or home folder outside the words typed. Not watched: that no connection
+is opened meanwhile, which rests on the code having none. Fantastic Quest 0.4.0 has it (its plan 0304) and is the
 example: F8, the game stands still, the form plays the recording, the report is a folder beside the saves.
 
 ## What the player sees
