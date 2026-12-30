@@ -10,6 +10,8 @@ The run is one of tools/play_product.py, whose folder holds the product's `contr
     wait screen=menu [saves.saved=1]   until the state says all of this
     picture FILE.png                   the finished picture, as the window shows it
     quit                               ends the game as closing its window does
+    disc FILE.chd                      gives the setup window this file, as one dropped on it; ends when the game starts or
+                                       the file is refused, with the reason (a program under Wine knows FILE as Z:\\...)
 
     profile name=Test     level name=MT1     go-on past=film|demo|briefing|intro|over
     pause                 item name=Pause_Option (or its CRC, from the state)              back
@@ -95,6 +97,15 @@ class Game:
             time.sleep(0.1)
         return state
 
+    def disc(self, file: str) -> State:
+        """To the setup window, once it is open. A disc that it takes starts the game."""
+        self.until(lambda now: now["screen"] == "setup", "at the setup window", 30)
+        self.command("disc", file=file)
+        state = self.until(lambda now: now["screen"] != "setup" or now["disc_refused"], "past the setup window")
+        if state["screen"] == "setup":
+            raise RefusedError(state["disc_refused"])
+        return state
+
     def go(self, level: str, profile: str = "Test", patience: float = PATIENCE) -> State:
         """Into the level, each command given once the game says that it takes it."""
         opened = False
@@ -103,6 +114,8 @@ class Game:
         while True:
             state = self.state()
             screen = state["screen"]
+            if screen == "setup":
+                raise RuntimeError(f"the setup window asks for the disc. {state['disc_refused']}")
             if screen == "mission" and state["level"] == level:
                 return state
             if time.monotonic() > deadline:
@@ -139,6 +152,9 @@ def main() -> int:
     try:
         if args.what == "picture":
             Path(args.given[0]).write_bytes(game.picture())
+            return 0
+        if args.what == "disc":
+            print(json.dumps(game.disc(args.given[0]), indent=1, ensure_ascii=False))
             return 0
         given = dict(part.split("=", 1) for part in args.given)
         if args.what == "state":

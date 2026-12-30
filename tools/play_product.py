@@ -9,8 +9,8 @@ The product starts as `run.sh` starts it, inside a headless Gamescope, with its 
 and waits for what the game reports, and ends the run with `quit`. Nothing here presses a key or a button or moves a pointer.
 The run ends by itself after --seconds. A folder takes one run at a time.
 
-With --program FILE that program is started instead, a package for one, with nothing prepared: no commands, no files
-named, no settings, and an empty home for its data in `<run folder>/home` the first time. A Windows program (.exe)
+With --program FILE that program is started instead, a package for one, with nothing prepared: no commands (but with
+--commands, which gives it `<run folder>/data` as its data folder too), no files named, no settings, and an empty home for its data in `<run folder>/home` the first time. A Windows program (.exe)
 runs under Wine, on a desktop as large as the screen; its own folders are in that home, and its user has a Polish letter in
 the name, as some players have. `hidden_run.py film` takes the pictures of such a run.
 
@@ -30,7 +30,7 @@ import signal
 import subprocess
 import sys
 import time
-from pathlib import Path
+from pathlib import Path, PureWindowsPath
 from typing import TextIO
 
 from avpe.cli import load_env
@@ -78,17 +78,21 @@ ctl.!default {{ type hw card 0 }}
     return environment
 
 
-def prepare(folder: Path, size: tuple[int, int], program: Path | None, bios: Path | None, sound: bool) -> tuple[list[str], dict[str, str]]:
+def prepare(folder: Path, size: tuple[int, int], program: Path | None, bios: Path | None, sound: bool, commands: bool) -> tuple[list[str], dict[str, str]]:
     """What to start, and its environment."""
     if program is not None:
         home = folder / "home"
         home.mkdir(exist_ok=True)
         environment = {**os.environ, "HOME": str(home), "XDG_DATA_HOME": str(home), "XDG_CONFIG_HOME": str(home / "config"),
                        "XDG_CACHE_HOME": str(home / "cache")}
+        named = [str(folder / "data"), str(folder / "control.json")]
+        if program.suffix == ".exe":
+            named = [str(PureWindowsPath("Z:" + name)) for name in named]
+        start = [str(program), *(["-datapath", named[0], f"--control={named[1]}"] if commands else [])]
         if program.suffix == ".exe":
             desktop = f"/desktop=avpe,{size[0]}x{size[1]}"
-            return ["wine", "explorer", desktop, str(program)], environment | wine_environment(home, folder / "sound.raw" if sound else None)
-        return [str(program)], environment
+            return ["wine", "explorer", desktop, *start], environment | wine_environment(home, folder / "sound.raw" if sound else None)
+        return start, environment
     configured = load_env()
     disc = configured["AVPE_CHD"]
     data_dir = folder / "data"
@@ -99,9 +103,9 @@ def prepare(folder: Path, size: tuple[int, int], program: Path | None, bios: Pat
     return argv, dict(os.environ)
 
 
-def play(folder: Path, size: tuple[int, int], seconds: float, sound: bool, program: Path | None, bios: Path | None) -> int:
+def play(folder: Path, size: tuple[int, int], seconds: float, sound: bool, program: Path | None, bios: Path | None, commands: bool) -> int:
     """Runs inside Gamescope: start the product and wait for its end."""
-    argv, environment = prepare(folder, size, program, bios, sound)
+    argv, environment = prepare(folder, size, program, bios, sound, commands)
     environment |= {**SILENT, **NO_PAD, "QT_QPA_PLATFORM": "xcb"}
     if sound and "WINEPREFIX" in environment:
         environment["ALSA_CONFIG_PATH"] = str(folder / "home" / "asound.conf")
@@ -147,13 +151,14 @@ def main() -> int:
     parser.add_argument("--fresh", action="store_true", help="forget the last run's settings and saves")
     parser.add_argument("--record-sound", action="store_true", help="write what would be heard to a file")
     parser.add_argument("--program", type=Path, help="start this instead of the build of this checkout")
+    parser.add_argument("--commands", action="store_true", help="let that program take commands")
     parser.add_argument("--bios", type=Path, help="run on this console's BIOS, to compare with")
     parser.add_argument("--inside", action="store_true", help=argparse.SUPPRESS)
     args = parser.parse_args()
     folder = args.folder.resolve()
     width, height = (int(part) for part in args.size.split("x"))
     if args.inside:
-        return play(folder, (width, height), args.seconds, args.record_sound, args.program, args.bios)
+        return play(folder, (width, height), args.seconds, args.record_sound, args.program, args.bios, args.commands)
 
     if shutil.which("gamescope") is None:
         print("play_product: missing gamescope", file=sys.stderr)
@@ -175,6 +180,7 @@ def main() -> int:
         "-r", "60", "--", sys.executable, __file__, str(folder), "--size", args.size, "--seconds", str(args.seconds), "--inside",
         *(["--record-sound"] if args.record_sound else []),
         *(["--program", str(args.program.resolve())] if args.program else []),
+        *(["--commands"] if args.commands else []),
         *(["--bios", str(args.bios.resolve())] if args.bios else []),
     ]
     with (folder / "gamescope.log").open("w") as output:

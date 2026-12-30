@@ -7,7 +7,7 @@ program, which no player gets, and has raw memory and calls.
 
 Why: [plan 0047](../plans/0047-commands-instead-of-button-presses.md).
 
-`avpe -datapath DIR --control=FILE` listens on 127.0.0.1 at a free port and writes `{"port":…,"key":"…"}` to FILE once it does. Every request carries the
+`avpe -datapath DIR --control=FILE` listens on 127.0.0.1 at a free port and writes `{"port":…,"key":"…"}` to FILE once it does, before the setup window opens. Every request carries the
 key as `X-AVPE-Key`, else it gets 403. A POST has its values as a form (`name=M1`).
 
 | answer | what it means |
@@ -20,6 +20,7 @@ key as `X-AVPE-Key`, else it gets 403. A POST has its values as a form (`name=M1
 |---|---|
 | GET `/state` | — |
 | GET `/picture` | —; PNG of the next picture the window gets, by Vulkan and Metal |
+| POST `/disc` | `file`: a whole path. The setup window takes it as a file dropped on it; refused once that is closed |
 | POST `/profile` | `name` |
 | POST `/level` | `name`: `M1`-`M7`, `A1`-`A7`, `P1`-`P7`, `MT1` and the other tutorials |
 | POST `/go-on` | `past`: `film`, `demo`, `briefing`, `intro` or `over`, which must be what the game shows |
@@ -37,6 +38,10 @@ key as `X-AVPE-Key`, else it gets 403. A POST has its values as a form (`name=M1
 | POST `/clip` | `file`: a whole path; writes what is kept as an AVI file and answers its seconds, pictures, size and bytes. The recording goes on |
 
 `tools/command_game.py` is the client: `go` leads into a level, `wait` waits for a state.
+
+While the window that asks for the disc is open, `screen` is `setup` and only `/disc` and `/quit` are taken. `disc_refused` is empty until a file was
+refused, then has the reason that stands in the window; the next `/disc` empties it. After a disc that is taken `screen` is `starting`. `command_game.py disc FILE` does it
+all. A package's first start: `play_product.py FOLDER --fresh --program PACKAGE --commands`, then `disc` and `go`.
 
 A command runs on the game's thread in one queue with the player's keys. `screen` is what the player has before them; a check waits for it and never for a time.
 `/point`, `/button`, `/order` and `/group` are for a mission only; menus have `/item` and `/back`. Point and button go to the window's own `HostPointerInput`, as the

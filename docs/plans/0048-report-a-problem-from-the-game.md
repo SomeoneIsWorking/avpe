@@ -5,8 +5,8 @@ status: in-progress
 created: 2026-12-29
 ---
 
-The player reports a problem without leaving the game, with the last 12 seconds and the log. Steps 1, 2, 3, 5 and 6 are done, step 4 is dropped, and step 7 waits for
-the next release. Fantastic Quest 0.4.0 has it (its plan 0304) and is the
+The player reports a problem without leaving the game, with the last 12 seconds and the log. Built, and in 0.6.0. **Left:** step 7, one report
+from each finished package. Fantastic Quest 0.4.0 has it (its plan 0304) and is the
 example: F8, the game stands still, the form plays the recording, the report is a folder beside the saves.
 
 ## What the player sees
@@ -41,7 +41,8 @@ readable in a player's program too (`Allow`).
 something changes, and shown as `StartScene` shows its own.
 
 **Log.** `emulog.txt` begins anew at each start, so it is this start's. A cleaned copy goes in, at most its first 64 KB and its last 1 MB. The home folder becomes `~` in all its
-spellings (`/home/x`, `/Users/x`, `C:\Users\x`, with either slash, Wine's `Z:`), the user's name in any other path `<user>`, and the disc keeps its file name only. The facts too.
+spellings (`/home/x`, `/Users/x`, `C:\Users\x`, with either slash, Wine's `Z:`), the user's name in any other path `<user>`, and the disc keeps its file name only. The facts too. In 0.6.0 the disc's folder still stood there where the core names it alone
+("HLE Host: Set 'host:' root path to"); since 2026-12-30 it is `<folder of the disc>`, also where a link leads to it.
 
 ## Missing in the shared parts
 

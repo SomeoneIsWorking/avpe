@@ -1,7 +1,7 @@
 ---
 id: 47
 title: Commands instead of button presses
-status: in-progress
+status: done
 created: 2026-12-29
 ---
 
@@ -35,7 +35,7 @@ What was looked at and stays:
 - `loading_sign_tests`, `console_rom_tests`, `ground_layer_tests`, `world_look_tests`, `avpe_start_scene_tests`: whole consoles, but no button.
 - `packaging/macos/check.sh`, `first_start.sh`, the workflow's `screencapture` lines and `packaging/windows/check.ps1`: no button. They take pictures
   after a time, on hosted computers without the game. `state` can end their waits once the game's window is there; the setup window before it
-  has no commands.
+  has `/disc` and `/quit` since 2026-12-30.
 
 ## The commands
 
@@ -44,6 +44,7 @@ What was looked at and stays:
 
 | command | owner it calls |
 |---|---|
+| `disc FILE` | the setup window, as a file dropped on it: the same SDL events, made inside the program |
 | `profile name=` | `CProfile::BuildProfileList`, then `LoadProfile`, or `CPlayerProfile::Clear` and `CreateProfile`, as the two waiting menus call them |
 | `level name=M1` (`A7`, `P3`, `MT1` for a tutorial) | `CShell::SetNextLevel` with the file of the game's own list |
 | `go-on past=film` (`demo`, `briefing`, `intro`, `over`) | `NativeMenuInput`, as Enter does; refused where the game shows something else |
@@ -93,9 +94,9 @@ The fight is a quick save now, of the profile "Extinction 1", outside git. `Game
 Only a player's hand shows these; the commands begin behind the window:
 
 - a real keyboard, mouse or controller through the window: `HostWindow`, `HostInputRouter`, SDL's pads, and the pointer's delay (issues 0065, 0066);
-- the setup window's buttons, the desktop's file window (issue 0057) and a file dropped on it;
+- the setup window's buttons and the desktop's file window (issue 0057);
 - the tutorials played by hand (issue 0033).
 
-## Still to do
+## Not run since
 
-`job.sh marine` and `fight` on the Mac with the commands, with `AVPE_FIGHT_PROFILE="Extinction 1"`; they have not run there since the steps went.
+`job.sh marine` and `fight` on the Mac, with `AVPE_FIGHT_PROFILE="Extinction 1"`. They are for the next time a change needs the Mac, no work of their own.
