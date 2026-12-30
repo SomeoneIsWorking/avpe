@@ -21,6 +21,8 @@ The run is one of tools/play_product.py, whose folder holds the product's `contr
     camera at=base|battle (or x=1 y=2)       setting setting="Frames a second" choice=1
     record on=1|0         keeps the last 12 seconds of picture and sound; `recorded` in the state is how many there are
     clip file=/FILE.avi   writes them, and says how much it is
+    report do=open|write|leave-out|save|cancel|close [words=...]
+                          the player's report of a problem; `report` in the state has its stage. The words go through the window's keys
 
 A command that the game does not take now is refused with the reason, and nothing is sent twice.
 """

@@ -25,9 +25,13 @@ purpose = "ours, MIT: turns the decomp's maps into C++ and Python constants at b
 url = "https://github.com/SomeoneIsWorking/setup-ui"
 purpose = "ours: the first-run screen that asks for the disc (submodule of the pcsx2 fork)"
 
+[bug-report]
+url = "https://github.com/SomeoneIsWorking/bug-report"
+purpose = "ours, MIT: the form for a problem's report (submodule of the pcsx2 fork)"
+
 [rmlui]
 url = "https://github.com/mikke89/RmlUi"
-purpose = "layout and drawing under setup-ui, MIT (submodule of the pcsx2 fork)"
+purpose = "layout and drawing under setup-ui and bug-report, MIT (submodule of the pcsx2 fork)"
 
 [ubuntu-build-image]
 url = "https://github.com/SomeoneIsWorking/ubuntu-build-image"

@@ -133,6 +133,7 @@ def stage_licences(root: Path, folder: Path) -> None:
         (source / "bin/docs/ThirdPartyLicenses.html", "PCSX2-third-party.html"),
         (source / "3rdparty/RmlUi/LICENSE.txt", "RmlUi.txt"),
         (source / "3rdparty/setup-ui/LICENSE", "setup-ui.txt"),
+        (source / "3rdparty/bug-report/LICENSE", "bug-report.txt"),
         (source / "3rdparty/lucent/LICENSE", "lucent.txt"),
     ):
         copy(file, folder / name)

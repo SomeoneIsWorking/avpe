@@ -67,7 +67,8 @@ PS2 behaviour; issue 0022 lists it.
 | jumps and special | Triangle event, Square base, R1 special, L1 + R1 its second special | Space, Backspace, Q, E |
 | quick save and load | none | F5 and F9 |
 | autosaves | none | every five minutes of game time, the last three kept |
-| PC settings | none | an item in both options menus: full screen, drawing resolution, look of the world, finer textures, light and shade, soft mist, texture filtering, edge smoothing, vertical sync, frames a second, autosaves, scroll speed |
+| PC settings | none | an item in both options menus: full screen, drawing resolution, look of the world, finer textures, light and shade, soft mist, texture filtering, edge smoothing, vertical sync, frames a second, autosaves, scroll speed, keeping the last seconds |
+| a problem | none | F8, or the last row of PC Settings: a form with the last 12 seconds, a picture and the log, saved as a folder; nothing is sent (plan 0048) |
 | look of the 3D world | textures of 256 pixels at most, one light a corner, round shadows, mist in flat sheets | four times finer textures, soft shade and shadows, glow around lava and shots, relief, mist that fades where it meets the ground; "As on the PS2" in PC Settings (plan 0044) |
 | Load Game list | four places, empty ones too | the saves there are, the newest first, with the quick save and autosaves |
 | camera | fixed heading and distance | wheel zooms, middle drag turns and tilts, middle click straightens |
