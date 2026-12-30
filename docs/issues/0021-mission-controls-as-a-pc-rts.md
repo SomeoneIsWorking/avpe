@@ -1,9 +1,9 @@
 ---
 id: 21
 title: Mission controls as a PC RTS
-status: investigating
+status: resolved
 created: 2026-10-10
-updated: 2026-12-24
+updated: 2026-12-30
 ---
 
 Goal: in a mission, mouse and keyboard work as in a PC RTS (StarCraft): click and drag-box
@@ -33,8 +33,8 @@ input fires, which an idle mission rarely does, so `NativeInputDispatch` makes t
 | Esc or Enter skips the intro | fixed: with no menu open, `NativeMenuInput` calls the `GSkipLevelIntro` button's registered `GMenuItem::HotKeyActivate` synchronously (the guest dispatches input only on pad events); its `Process` stops the intro and destroys the button; checked live from `scratch/prompt-probe/mission-current.p2s` |
 | inline prompt text ("Press ✕ to Skip Intro") | fixed: "Press Enter to Skip"; still covered by the credits once the HUD shows during the intro |
 | right click on an enemy attacks | fixed: `NativeMouseButtons` runs the registered DWIM button's focus key on press and hotkey on release, as Circle does, on the deferred shuttle; live from `scratch/rts-audit/contact.p2s` (five marines next to drones): an enemy gives attack `0x60030`, ground moves the squad |
-| right click | gives the pointer's own command for what is under it, two input ticks after the press, once the guest has caught up with the pointer. Open: holding the button to turn the formation |
-| orders | the bar of plan 0027 gives them: M, A, P, F, W by key or click, then a click on the ground; W and P take several points and a right click or the key again sends them (M1). An attack on an enemy and following a unit are not tried live |
+| right click | gives the pointer's own command for what is under it, two input ticks after the press, once the guest has caught up with the pointer. Not there: holding the button to turn the formation, as the pad's Circle does |
+| orders | the bar of plan 0027 gives them: M, A, P, F, W by key or click, then a click on the ground; W and P take several points and a right click or the key again sends them (M1). |
 | minimap click jumps the camera | fixed: a left press or drag on the map calls `GAvPCamera::Move` (`0x001AF660`) with the world point under the pointer (`GMiniMap::GetCamPointerPos` mapping in `NativeMinimap`) and is not passed to selection; checked live at map centre (target 113, 113) and corner (9, 7) |
 | command card always visible and clickable | fixed: the order grid of the bar (plan 0027), shown while units are selected, not during the briefing or the intro |
 | buy units from a clickable production panel | fixed: R or the button in the bar opens the orders with any selection or none, as long as there is a Comm Tech or a shrine (plan 0027) |
@@ -43,4 +43,5 @@ input fires, which an idle mission rarely does, so `NativeInputDispatch` makes t
 
 ## Resolution
 
-Open.
+All of the table but the formation is in the product and was played with: the tutorials to their end (issue 0033), the first missions and a fight (issue 0068), each unit's orders in all
+three factions (issue 0040). A right press gives its order at once, so turning the formation would need a gesture of its own; nobody has asked for it.

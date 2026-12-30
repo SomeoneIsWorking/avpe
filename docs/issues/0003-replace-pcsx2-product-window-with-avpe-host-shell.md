@@ -1,12 +1,12 @@
 ---
 id: 3
 title: Replace PCSX2 product window with AVPE host shell
-status: investigating
+status: resolved
 symptom: normal product and prior agent tests expose PCSX2's generic game render window instead of an AVPE-owned native shell
 state_items: S013,S018,S020
 tags: host,pcsx2,presentation,rmlui
 created: 2026-08-26
-updated: 2026-09-04
+updated: 2026-12-30
 ---
 
 ## Root cause
@@ -41,23 +41,6 @@ launcher run kept `avpe` alive through GS CRTC setup and multiple game FMVs.
 The current isolated-display evidence for visible ownership, fullscreen, and
 title keyboard delivery is recorded under S020 in `docs/project-state.md`.
 
-## Verification
+## Resolution
 
-### Note (2026-08-28)
-
-`NativeWindow::GetInfoFor()` now validates the platform-native handles before
-returning an engaged `WindowInfo`. X11 and Wayland require both display and
-window/surface handles; Win32 and MacOS require a window handle; Surfaceless
-remains valid without handles. The pure predicate is covered by three
-no-window C++ tests, and the existing renderer acquisition path still receives
-`std::nullopt` for invalid resources. Xvfb and nested KWin/Xwayland runs now
-cover boot, resize, fullscreen, focus acquisition, close, and failed-boot exit.
-Mouse delivery and focus loss/recovery remain open.
-
-- The zero-argument `./run.sh` opens the AVPE-owned top-level window; isolated
-  diagnostic runs exercise its event and presentation boundaries.
-- PCSX2's generic main/render/settings UI is absent from the product link graph.
-- Focus loss/recovery and product mouse delivery still need direct coverage.
-- Optional RmlUi diagnostics can compose over a live frame without becoming
-  the shipping options path.
-- The dedicated control-test runner remains genuinely surfaceless and silent.
+`avpe` is the whole product, in every release since 0.1.0. Its window's lifecycle, sizes, full screen, focus and mouse were seen in it: issues 0064, 0065, 0069 and 0070.

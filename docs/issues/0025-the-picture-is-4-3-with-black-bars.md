@@ -1,12 +1,12 @@
 ---
 id: 25
 title: The picture is 4:3 with black bars
-status: investigating
+status: resolved
 symptom: On every wide screen the game has black bars at both sides
 state_items: S019,S031
 tags: rendering,widescreen,hud
 created: 2026-12-23
-updated: 2026-12-23
+updated: 2026-12-30
 ---
 
 ## Known
@@ -42,7 +42,7 @@ The briefing (the user, 2026-12-23: "would look nicer if the image was aligned l
 space"): the picture stands at the window's left edge; the page, by its longest line, the loading sign and "Press Enter" are
 each in the middle of what the picture leaves.
 
-## Open
+## Resolution
 
-- Seen at 16:9 in the front end, the first briefing, M1 in both layouts, the pause menu, the Uplink and the Bestiary; at 21:9
-  in the front end, M1 and the Uplink. The Alien and Predator screens, and the controller HUD's order card, are not seen.
+Seen at 16:9 in all 21 missions of the three factions (issue 0040), the menus of each and the controller's layout; at 21:9 in the menus, missions and result screens. Not seen: the controller layout's order
+card in a wide window.

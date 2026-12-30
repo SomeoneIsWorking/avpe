@@ -1,9 +1,9 @@
 ---
 id: 22
 title: PS2 surface inventory
-status: open
+status: resolved
 created: 2026-10-09
-updated: 2026-12-23
+updated: 2026-12-30
 ---
 
 Every user-facing screen and HUD element in `SLUS_201.47` (its `ClassId__` symbols), with what
@@ -52,8 +52,8 @@ mapped to pad buttons. `ps2` — unchanged. `unseen` — never reached under the
 | `GMissionEndMenu` | debrief | unseen |
 | `GTimeLimitDisplayButton` | timer | unseen |
 
-## Next
+## Resolution
 
-Reach the Alien and Predator campaigns and the unseen screens, then convert each surface,
-starting with the in-mission command surfaces (order card, Dropship Uplink, Alien and Predator
-equivalents) as clickable panels.
+The table is how it was on 2026-12-23, kept for its class names. Since then each of its rows is done: the bar for all three factions (plan 0027), panels and text (plan 0043), every menu by mouse and
+Esc (issue 0046), saves without a card (plan 0029), PC Settings, the controller's own buttons (`PadControlsPage`), and every mission with its result screen (issue 0040). The format, space and dashboard
+dialogs cannot come up, as the game's card is always there and formatted.

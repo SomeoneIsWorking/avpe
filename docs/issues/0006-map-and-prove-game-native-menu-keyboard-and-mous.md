@@ -1,12 +1,12 @@
 ---
 id: 6
 title: Map and prove game-native menu keyboard and mouse actions
-status: investigating
+status: resolved
 symptom: pause-menu keyboard and pointer actions are native, but product-window delivery and broader menu coverage remain unverified
 state_items: S010
 tags: input,menu,keyboard,mouse,re
 created: 2026-08-27
-updated: 2026-09-08
+updated: 2026-12-30
 ---
 
 ## Root cause
@@ -256,9 +256,6 @@ execution. Probe tests refuse a non-movie action, incomplete deferred return,
 leaked title activation, or inherited ticket. The scenario observes behavior;
 it is not a build gate or a claim of real-window event/visual verification.
 
-Remaining work: verify real-window key/mouse delivery, cover other startup
-movies and broader in-game menu variants.
-
 The corrected shuttle also passed the matching-card pause-menu observation:
 Down selected Save, hidden-hotkey activation entered the normal Save menu,
 and Cancel restored Pause. The deferred Cancel returned at `0x002CE110`
@@ -270,3 +267,8 @@ Landing verification: `uv run --frozen python tools/verify.py` passed the
 Python unit/structure suite, all 84 native production-path tests, clang-format,
 and clang-tidy across 73 translation units with Clang. Project-state validation
 checked 30 capability items, six goals, and 29 issue links with zero problems.
+
+## Resolution
+
+Every menu, the pause's too, was gone through in the product by keyboard and by clicks (issue 0046), the tutorials and a mission by mouse and keyboard (issues 0033, 0068),
+and any film ends on Enter, Esc or a click.

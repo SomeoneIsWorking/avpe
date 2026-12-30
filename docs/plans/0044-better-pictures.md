@@ -1,7 +1,7 @@
 ---
 id: 44
 title: "Better pictures: textures, light, mist"
-status: in-progress
+status: done
 created: 2026-12-24
 ---
 
@@ -114,7 +114,9 @@ by itself; in a fight with flames mist too. The card stayed at 800 MHz in all of
 
 The Windows program under Wine: with Vulkan all of it is drawn, lava's light too; with Direct3D 11 the finer textures, and no light or mist.
 
-## Left
+## Done, and its limits
+
+All four parts are in the releases.
 
 - Light and mist work with Vulkan, which is what the program takes first (on Windows only since issue 0064). With Direct3D their rows are dim and say "Needs Vulkan"; the
   player's choice is kept for a start with Vulkan.

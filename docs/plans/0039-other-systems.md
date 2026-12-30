@@ -1,7 +1,7 @@
 ---
 id: 39
-title: The port on Windows, then the Mac; what Android would take
-status: in-progress
+title: The port on Windows, then the Mac
+status: done
 created: 2026-12-24
 ---
 
@@ -37,7 +37,7 @@ missing). With Microsoft's `d3dcompiler_47.dll` in the test's Wine folder and Pr
 `d3d11.dll`, set as native in `WINEDLLOVERRIDES`, the picture is right. Windows finds no way back through code the core
 generated, so a crash in it, or under it, ended the program without a crash file; `common/CrashHandler.cpp` now notices that case.
 
-Real Windows is not at hand. `.github/workflows/windows-check.yml` starts the released package on a hosted Windows computer without
+Real Windows is not at hand here; players run it on Windows 11 (issue 0064). `.github/workflows/windows-check.yml` starts the released package on a hosted Windows computer without
 the game, by hand. README and release notes say what was tried where. First passed on 2026-12-25 on Windows Server 2025, from a
 test draft since deleted ([run](https://github.com/SomeoneIsWorking/avpe/actions/runs/51685878966)): the core tests, the setup
 window, and the console ROM drawing its message for an unreadable disc through Direct3D 11.
@@ -176,6 +176,8 @@ that it draws through MoltenVK.
 - Known to PCSX2: flashes with MoltenVK in one other game (their issue 12876, open). None in the nine pictures of the fight.
 - Metal's counter over the picture (`MTL_HUD_ENABLED`) ended the program in three of three starts on a hosted macOS 26; without it none.
 
-## Android
+## Done
 
-Not started. It uses the recompilers of plan 0041, then needs touch controls and an Android host in place of the Qt one.
+Both are in every release, Windows from 0.3.0 and the Mac from 0.4.0 on. Not tried: a campaign played on a Mac, macOS 11 to 14, a real controller on either, and no signature on either system.
+
+Android is not part of it any more, and nobody has decided it: it would use the recompilers of plan 0041 and need touch controls and a host in place of the Qt one.

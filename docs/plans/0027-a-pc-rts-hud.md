@@ -1,7 +1,7 @@
 ---
 id: 27
 title: A PC RTS HUD in place of the converted controller panels
-status: in-progress
+status: done
 created: 2026-12-23
 ---
 
@@ -64,3 +64,5 @@ buttons named A, B, X and Y; touching the keyboard or mouse brings the bar back.
 10. [x] Stop (S): the game's own cancel message, which it has no button for. Seen in M1.
 11. [x] Gather (G) for Aliens and Predators, energy beside health for Predators and Shrines, credits left for an Atmo. Seen in the
     tutorials (issue 0033).
+
+Done: all eleven are in the releases. Not tried, as nobody here has one: a real controller.

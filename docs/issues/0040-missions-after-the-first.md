@@ -1,12 +1,12 @@
 ---
 id: 40
 title: The missions after the first were never tried on the released build
-status: open
+status: resolved
 symptom: nobody has seen Marine, Predator or Alien missions 2 to 7 on the port but for single looks
 state_items: S031
 tags: missions,campaign,hud
 created: 2026-12-24
-updated: 2026-12-25
+updated: 2026-12-30
 ---
 
 Each mission is looked at on the Ally with `tools/play_product.py`: briefing, intro, bar, the selection's tiles, the shop with
@@ -72,3 +72,7 @@ show no fault. The first F5 in Alien 1 held the picture up (issue 0045).
 The rest of the check: from an empty data folder; saves and settings of 0.3.0 taken over; the PS2's look as in 0.3.0; menus, briefing, camera and pause menu
 with a virtual pad only, no order given with it; the Windows package under Wine from an empty data folder with Vulkan (the first mission of each faction, F5, F9) and with
 Direct3D 11 (Alien 1). Core tests: 1318 on Linux and under Wine.
+
+## Resolution
+
+All 21 were gone through and what was found is fixed. None was won by play, only by the game's own cheat: that stays in the state table (S031).

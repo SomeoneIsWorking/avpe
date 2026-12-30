@@ -1,7 +1,7 @@
 ---
 id: 43
 title: Sharp menus and faction frames
-status: in-progress
+status: done
 created: 2026-12-24
 ---
 
@@ -58,7 +58,9 @@ of the line aside.
 In Options, Controls, the picture of a PS2 pad gives way to a list of the buttons of the controller in use (`PadControlsPage`), for the
 layout with the focus; the three layouts stay the game's to choose from.
 
-## Shown by
+## Was shown by
 
 Pictures of every menu and of each faction's mission at 1280x720, 1920x1080, 2560x1080 and 3840x2160; the cost of a frame before and
 after; the controller layout unchanged but for its text.
+
+Done: in the releases, seen in the menus and missions of each faction at these sizes.

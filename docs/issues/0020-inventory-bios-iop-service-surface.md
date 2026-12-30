@@ -1,12 +1,12 @@
 ---
 id: 20
 title: Inventory AVP:E BIOS and IOP service surface
-status: investigating
+status: resolved
 symptom: The AVP:E-specific BIOS/HLE service surface is not yet inventoried
 state_items: S025,S026,S027,S028
 tags: bios,hle,iop,inventory,re
 created: 2026-08-28
-updated: 2026-12-24
+updated: 2026-12-30
 ---
 
 ## The way chosen, 2026-12-24
@@ -231,30 +231,7 @@ should extend that to the alarm group. Names for `0x53`-`0x5B` are also stale in
 (`RFU08x_*EventFlag` where ps2sdk and the binary's own wrapper symbols say `PutTLBEntry`,
 `_SetTLBEntry`, `GetTLBEntry`, `ProbeTLBEntry`, `ExpandScratchPad`, `Copy`, `GetEntryAddress`).
 
-## Remaining work
-
-- Firmware services beyond the boot, mission-archive, game-save, game-load,
-  slot-enumeration, guest-reset, and movie slices are not yet observed at runtime.
-  The static surface is now enumerated above; the gap is 61 statically referenced
-  numbers with no observation, prioritised there.
-- The IOP ordinal inventory cannot be derived from `SLUS_201.47` at all. It requires
-  loading `IOPRP242.IMG` and the seven disc IRX modules the IOP bootstrap pulls.
-- `InitExecPS2`'s BIOS-RAM patch at `0x80074000` and the runtime-found syscall table
-  are unexercised, and both are hard prerequisites for a BIOS-free path.
-- Services above `0x7F` are observed but unnamed, including the whole `0xFC`-`0xFF`
-  alarm group the game calls.
-- Stable title completion is unobserved, and the guest-owned shutdown boundary is
-  now diagnosed rather than open: see the shutdown section above. Selecting the
-  Quit item by name is unblocked on the host side, because the focused item's
-  guest name hash is now observed; it needs the pause-menu Quit item's name value.
-- Service negative paths (unobserved result types, failing and busy services)
-  are not exercised for the inventoried contracts.
-- Clock, counter, and interrupt relationships in the title's own state machine
-  remain unproven.
-- `GsGetIMR` is statically excluded from the normal-title path by a dead
-  screen-capture helper; that exclusion is not runtime-confirmed.
-
 ## Resolution
 
-Not resolved. The current census is the first partial S025 slice; it does not
-establish a BIOS-free path or any S026–S028 behavior.
+The inventory was to show what a firmware of our own must have. OpenPS2BIOS took its place (plan 0035), so its gaps are nobody's work any more: all 21 missions ran on that ROM from start to
+result, with saves, loads and Next Level (issue 0040), and it asks for no service it lacks; one that it did would be in the log by name (`Firmware`).

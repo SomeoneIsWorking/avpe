@@ -1,12 +1,12 @@
 ---
 id: 8
 title: Replace PS2 button prompts with PC-native prompts
-status: open
+status: resolved
 symptom: The product still presents PlayStation 2 controller button prompts while keyboard and mouse are the shipping controls
 state_items: S029
 tags: input,ui,prompts,keyboard,mouse
 created: 2026-08-27
-updated: 2026-12-24
+updated: 2026-12-30
 ---
 
 ## Root cause
@@ -199,12 +199,10 @@ otherwise. Live: the panel stayed after the pointer left the unit, appeared afte
 `NativeTbdText` names the confirm key when a file of texts loads. With a controller in use then it names START, which
 the title, the briefing and the intro of a mission all take. Seen with a virtual pad on 2026-12-24.
 
-## Remaining gap
-
-- A briefing's page is drawn once, so it keeps the words of the device it was opened with. The next press closes it.
-
 ## Resolution
 
-Not resolved, for the gap above alone. In place of every glyph mesh, which is hidden, stands a PC key cap keyed by its item or, with a
+In place of every glyph mesh, which is hidden, stands a PC key cap keyed by its item or, with a
 controller, the button of the controller in use (`PadButtons`: Xbox, PlayStation and Nintendo, drawn as shapes). The buttons among
 a text's letters are drawn the same way. `NativeTbdText` changes the texts when the player takes up another device (plan 0043).
+
+Left as it is: a briefing's page is drawn once, so it keeps the words of the device it was opened with. The next press closes it.

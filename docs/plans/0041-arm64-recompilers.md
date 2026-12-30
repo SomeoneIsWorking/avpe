@@ -1,7 +1,7 @@
 ---
 id: 41
 title: Recompilers for arm64, for the Mac first
-status: in-progress
+status: done
 created: 2026-12-24
 ---
 
@@ -255,8 +255,7 @@ built with the same rule, 30 marks of 30 to frame 1800; with it off, x86 has the
 in the bushes. On the M2 with the release build of 0.4.0 (`5bed1b1`): `marine` 30 of 30 marks (`20261225-191302-avpe-9103`), `fight` 60 of 60 (`20261225-191911-avpe-2438`),
 `save` (`20261225-192553-avpe-f406`), and the bushes are brown through MoltenVK as on Linux. The save files' dates lie in the game's memory: a reference needs them in UTC, as the job has.
 
-### To go on
+### Done
 
-1. Whether the threads' class ends the late frames on a real Mac at work (plan 0039). `save` and `fight` ran there silently on 2026-12-25 (`20261225-153758-avpe-7e40`,
-   `20261225-154249-avpe-011b`); the fight by the PS2's clock has the marks of x86 with the same rule, 60 of 60.
-2. Fastmem, if the numbers ask for it.
+In the Mac package from 0.4.0 on (plan 0039), at 59.9 frames a second in a battle on an M2. Fastmem was left out: the numbers do not ask for it. Open, and only a real Mac can show it: whether the higher class
+of the game's threads ended the late frames of the big fight (2 to 371 of 2400 in different runs, plan 0039 and 0.4.1's test).

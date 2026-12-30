@@ -1,7 +1,7 @@
 ---
 id: 42
 title: The game's code runs at the speed of the device's processor
-status: in-progress
+status: done
 created: 2026-12-24
 ---
 
@@ -39,3 +39,5 @@ What else needed the old clock:
   takes no longer for it: the game waited for the same transfer before the next one.
 
 The control tests keep the PS2's time.
+
+Done: in the releases since 0.2.0, and the big fight holds 60 (S034).

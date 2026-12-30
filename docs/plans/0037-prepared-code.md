@@ -49,6 +49,11 @@ Heavier optimisation over whole functions is a third step, after either: the EE 
 The first way meets the direction's aim, no translation in play, but not its words, "keeps the result between starts". Which
 one is built is decided by the measurements.
 
+## What is known since
+
+No pause of translation was found in play. In 0.4.0 all 21 missions were played from an empty cache on the Ally: 0 to 10 of about 3,650 frames later than 25 ms, none than 60 (issue 0040); the start takes
+1.6 seconds (plan 0042). So a player would hardly notice this plan; it is held for the user's word whether to drop it.
+
 ## To measure, in runs made for another reason
 
 1. Blocks and VU programs translated from the start to five minutes of a mission: number, time in all, and the longest time in
