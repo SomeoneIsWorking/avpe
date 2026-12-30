@@ -16,6 +16,13 @@ AVPE, as this port is called for short, is not a recompilation. The original gam
 | ![Marines burning a rush of Aliens](docs/screenshots/marine.png) | ![Predators beside a pool of lava](docs/screenshots/predator.png) |
 | ![An Alien Queen and her brood](docs/screenshots/alien.png) | ![The PC Settings page](docs/screenshots/pc-settings.png) |
 
+New in 0.6.0:
+
+- F8 reports a problem from inside the game: a description, a picture, the last 12 seconds and the log go into a folder, and nothing is sent;
+- the drawing resolution "Auto" covers wide screens and 4K in full;
+- with a second screen the mouse stays on the game's in full screen, on Linux and the Mac too;
+- PC Settings shows the version.
+
 New in 0.5.0:
 
 - the mouse no longer lags, there is one cursor, and scrolling starts at once and is faster;
