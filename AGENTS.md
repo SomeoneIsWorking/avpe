@@ -143,7 +143,7 @@ Module owners:
 - `thirdparty/pcsx2/pcsx2-avpe/HostInputRouter.*` owns product key-to-action
   policy and `HostPointerInput.*` mouse-to-action policy (menu or mission
   pointer, double-click, wheel, edge scrolling); `HostWindow.*` owns only
-  platform event capture and window lifecycle.
+  platform event capture and window lifecycle, and `MouseHold.*` how each system keeps the mouse on the game's screen.
   Neither may emulate keyboard/mouse as a DualShock. `HostTermination.*` owns
   SIGTERM/SIGINT/SIGHUP: the first closes the window through the same graceful
   shutdown, the second takes the default action. It installs before SDL, which

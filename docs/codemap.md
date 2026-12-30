@@ -26,6 +26,7 @@ in [`project-state.md`](project-state.md), and atomic work is in
 | Native host shell | Sole visible top-level window, render-surface lifecycle, resize/fullscreen, focus, product shutdown, termination signals | `thirdparty/pcsx2/pcsx2-avpe/HostWindow.*`, `HostTermination.*`, `RenderSurface.*`, `NativeWindow.*` | `AVPE::HostWindow`, `AVPE::HostTermination` | — |
 | Product input routing | Qt key translation, held-key ownership across menu/game transitions, and typed action dispatch | `thirdparty/pcsx2/pcsx2-avpe/HostInputRouter.*`, `HostWindow.*` | `AVPE::HostInputRouter` | [decomp: input](../thirdparty/avpe-decomp/docs/notes/input.md) |
 | Product mouse policy | Mouse motion, buttons, double-click and wheel to the live menu, the HUD's items, or the mission pointer and camera; edge scrolling; a click anywhere answers a menu with nothing focused | `thirdparty/pcsx2/pcsx2-avpe/HostPointerInput.*` | `AVPE::HostPointerInput` | [PC RTS controls](issues/0021-mission-controls-as-a-pc-rts.md) |
+| Mouse in full screen | Keeps the cursor on the game's screen, in each system's way; `HostWindow` says when | `thirdparty/pcsx2/pcsx2-avpe/MouseHold.*` | `AVPE::MouseHold::{Keep,LetGo}` | [issue 0070](issues/0070-the-mouse-leaves-the-full-screen-on-linux-and-the-mac.md) |
 | Controllers | Binds every connected SDL pad to the first controller port, at start and when plugged in | `thirdparty/pcsx2/pcsx2-avpe/HostControllers.*` | `AVPE::HostControllers::Bind` | [HUD plan](plans/0027-a-pc-rts-hud.md) |
 | Presentation bridge | GS-to-host window acquisition and narrow display/settings control | `thirdparty/pcsx2/pcsx2-avpe/HostServices.cpp`, `Runtime.*` | `Host::AcquireRenderWindow()` | — |
 | Control-test runner | Silent surfaceless PCSX2 process, isolated profile/card working copies, observed card readiness, independent bounded card-write drain, loopback transport, timebox, exact process-group cleanup | `tools/run_control_test.py`, `src/avpe/control_http.py`, `src/avpe/memory_card_probe.py` | `main()`, `await_memory_card_ready()`, `drain_memory_card_writes()` | — |
@@ -281,6 +282,7 @@ thirdparty/pcsx2/pcsx2-avpe/    standalone product frontend
 ├── HostInputRouter.*          key-to-typed-action policy
 ├── HostPointerInput.*         mouse policy and edge scrolling
 ├── ControlChannel.*          commands from outside, closed in a player's start
+├── MouseHold.*               the mouse kept on the game's screen
 ├── InputQueue.*              the window's events for the game's thread
 ├── HostControllers.*         pads bound when they are plugged in
 ├── HostTermination.*          SIGTERM/SIGINT/SIGHUP to graceful window close
