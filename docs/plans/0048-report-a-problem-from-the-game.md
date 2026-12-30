@@ -1,11 +1,12 @@
 ---
 id: 48
 title: Report a problem from the game
-status: planned
+status: in-progress
 created: 2026-12-29
 ---
 
-The player reports a problem without leaving the game, with the last 12 seconds and the log. No code yet. Fantastic Quest 0.4.0 has it (its plan 0304) and is the
+The player reports a problem without leaving the game, with the last 12 seconds and the log. Steps 2 and 3 are done: the recorder is there with
+Vulkan, off until the control channel starts it. There is no form and no row yet. Fantastic Quest 0.4.0 has it (its plan 0304) and is the
 example: F8, the game stands still, the form plays the recording, the report is a folder beside the saves.
 
 ## What the player sees
@@ -23,7 +24,7 @@ example: F8, the game stands still, the form plays the recording, the report is 
 
 | part | from |
 |---|---|
-| ring of JPEG pictures and sound, AVI file | Lucent `clip_recorder.h`, `clip.h` (since `a1add64`; the fork's pin is older and has to move) |
+| ring of JPEG pictures and sound, AVI file | Lucent `clip_recorder.h`, `clip.h` (the fork has `5083d63`, with `lucent/privacy.h` too) |
 | folder, `report.json`, README | Lucent `bug_report.h` |
 | form with the recording | shared `bug-report` `39213cb`, a new submodule of the fork |
 | who opens it, facts, pause, commands | new `AVPE/ProblemReport.*` in the fork |
@@ -58,8 +59,25 @@ if its licence clearly allows GPL-3.0.
 ## Cost
 
 Known from Fantastic Quest on a ROG Ally: 5 million instructions a frame, and 19 million for each picture packed, on a thread of its own. Here to be measured on the
-Ally, in the big fight's save, recording on against off, with the `perf-units` tools: instructions by thread, the graphics card's ms a frame, frames later than 25 ms; also with `Allow` alone.
+maintainer's PC, as the disc never goes to the Ally: in the big fight's quick save (`GameRun`, which plays the same fight each time), recording on against off, one run each,
+with the `perf-units` tools: instructions by thread, the graphics card's ms a frame and its clock, frames later than 25 ms.
 Aim: no more late frames, under 0.2 ms of the card, no wait on the GS thread. If it misses: 8 pictures a second, then off by default on such a device.
+
+**Measured 2026-12-30: the aim is met**, on a Radeon RX 6700 XT at three times the PS2's resolution in 1920x1080, 1800 frames of the fight, one run off and one on.
+
+| | off | on |
+|---|---|---|
+| frames later than 25 ms | 2, both in the first second | 2, both in the first second |
+| the card for one small picture, by its own timestamps | - | 0.10 ms, at most 0.12 (12 a second) |
+| GS thread, million instructions a frame | 10.9 | 11.0 |
+| the game's thread | 45.2 | 45.3 |
+| a thread of its own | - | 2.6; 12.8 for each picture packed |
+
+The card's clock could be read but not held still, and it moved between 500 and 1945 MHz. So its time for whole frames (6.0 ms off, 6.9 on, the same in the last ten
+seconds) says nothing about the recorder; the timestamps around its own passes do. No wait: a picture is fetched only once its fence has passed, one at a time.
+
+The clip of the real program (big fight, 1280x720): 144 pictures of 512x288 and 12 seconds of sound in 2.3 MB, with the port's bar in it. Against a film of the same moments
+the sound comes 0.12 s earlier in the clip, always the same, also over a load: the program's own sound buffer is not in it.
 
 ## Steps
 
@@ -69,9 +87,9 @@ the form's stage, the seconds kept and the folder saved. No button presses, no w
 | step | checked by |
 |---|---|
 | 1. The three shared parts, each in its repository | their own tests; for names: a log with each spelling has none left |
-| 2. New pins; recorder with picture and sound, Vulkan first | `level`, wait for 12 kept seconds, write the clip: the port's bar is in it, sound and picture agree |
-| 3. Cost on the Ally | as above; decides whether the rest goes on as planned |
+| 2. Done. New pins; recorder with picture and sound, Vulkan first | `level`, wait for 12 kept seconds, write the clip: the port's bar is in it, sound and picture agree |
+| 3. Done. Cost, on this PC | as above; decides whether the rest goes on as planned |
 | 4. Metal, Direct3D 11 and 12 | the same clip on the Mac and on Windows |
-| 5. `ProblemReport`, the form, F8 and the row | `report` commands to a saved folder; the inbox tool reads it; the game goes on; pictures of the form at 1280x800 and 4K; one input test: letters typed there give no orders |
+| 5. `ProblemReport`, the form, F8 and the row | `report` commands to a saved folder; the inbox tool reads it; the game goes on; pictures of the form at 1280x800 and 4K. Letters typed there by the control channel stand in the words and give no orders |
 | 6. The log | the saved report of a real start on each system, searched for the user's and the computer's name |
 | 7. Packages | one report from each finished package; no connection opened meanwhile |

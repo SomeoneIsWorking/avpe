@@ -27,12 +27,21 @@ key as `X-AVPE-Key`, else it gets 403. A POST has its values as a form (`name=M1
 | POST `/item` | `name`: the game's, as `Pause_Option`, or its CRC as the state has it. Rows of a list share one name, and the first is taken |
 | POST `/select` | `units`: `army`, `screen` or `none` |
 | POST `/camera` | `at`: `base` or `battle`; or `x` and `y` in the world |
+| POST `/point` | `x`, `y`: where the mouse would be, 0 to 1 of the game's picture. The computer's own pointer stays where it is |
+| POST `/button` | `name`: `primary` or `secondary`; `do`: `click`, `press` or `release`; `selection`: `replace`, `toggle` (Shift) or `type` (Ctrl) |
+| POST `/order` | `name`: `Move`, `Attack`, `Patrol`, `Follow`, `Waypoints`, `Aggressive`, `Defensive`, `StandGround`, `NoAttack`, `Stop`, `Gather`, `Special`, `SecondSpecial`, `Reinforce`; refused when the bar does not offer it. The next click gives the place |
+| POST `/group` | `number`: 1 to 4; `do`: `recall`, `assign` or `add` |
 | POST `/setting` | `setting`: its title in PC Settings; `choice`: a number from 0 |
+| POST `/record` | `on`: `1` keeps the last 12 seconds of picture and sound in memory, `0` stops and forgets them. Off at the start; pictures with Vulkan only |
+| POST `/clip` | `file`: a whole path; writes what is kept as an AVI file and answers its seconds, pictures, size and bytes. The recording goes on |
 
 `tools/command_game.py` is the client: `go` leads into a level, `wait` waits for a state.
 
 A command runs on the game's thread in one queue with the player's keys. `screen` is what the player has before them; a check waits for it and never for a time.
-`saves` counts the quick saves and loads that are over, a load only when its mission is past the briefing.
+`/point`, `/button`, `/order` and `/group` are for a mission only; menus have `/item` and `/back`. Point and button go to the window's own `HostPointerInput`, as the
+mouse does, so the bar and the minimap take them too. `selected` in the state has each unit's name, health and place (`at`, as `/camera` takes it), `groups` how many units each group has; an order or a group is done some frames after its answer.
+
+`recorded` is how many seconds `/clip` would write. `saves` counts the quick saves and loads that are over, a load only when its mission is past the briefing.
 
 ## The control test's channel
 
@@ -101,7 +110,7 @@ process exit cannot hide an unflushed card operation.
   `0,0,640,448`; a one-cycle limit timed out and fail-closed later calls until
   a successful state load reset the shuttle.
 
-No route presses, clicks or moves the pointer; those there were are last in 855352c.
+No route here presses, clicks or moves the pointer; the program's own commands do.
 
 The mission pointer (`pThe__11GAvPPointer`) does not exist during movies and menus. Guest facts are in the decomp's
 [notes](../../thirdparty/avpe-decomp/docs/notes/).

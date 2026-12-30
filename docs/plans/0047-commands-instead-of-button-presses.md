@@ -1,13 +1,13 @@
 ---
 id: 47
 title: Commands instead of button presses
-status: active
+status: in-progress
 created: 2026-12-29
 ---
 
 The shared rules (re-harness `instructions/AGENTS.md`) want no scripted button presses in tests, checks or tools, none that walk a level, and none
-that repeat the code. Since 2026-12-30 nothing at all may simulate a press, a touch or a pointer move, an input test neither: a virtual pad started a game on
-the user's desktop. A command calls the owner that the button would call, and a check waits for the state that the product reports.
+that repeat the code. Since 2026-12-30 nothing may send input that another program could get (virtual pad, uinput, events to a display): a virtual pad started a game on
+the user's desktop. Input inside the program, by its own channel, is allowed. A command calls the owner that the button would call, and a check waits for the state that the product reports.
 
 Built and seen live on Linux on 2026-12-29: each command once in the real program, hidden, with its picture looked at. Open is the Mac, see the end.
 
@@ -51,17 +51,19 @@ What was looked at and stays:
 | `save`, `load` | `QuickSave` |
 | `select units=army`, `screen`, `none` | `MissionHud`, `MissionSelection` |
 | `camera at=base`, `at=battle`, `x= y=` | `NativeUnitCommands`, `NativeCameraInput::LookAt` |
+| `point x= y=`, `button name=secondary do=click` | the window's `HostPointerInput`, as the mouse; in a mission only |
+| `order name=Attack`, `group number=1 do=recall` | `MissionHud::Order`, `MissionHud::AddToGroup`, `NativeUnitCommands`; in a mission only |
 | `setting setting="Frames a second" choice=1` | `PlayerSettings::Choose` |
 | `picture` | `FinishedPicture`: what the window shows, as PNG |
 | `state` | the screen (`starting`, `loading`, `film`, `demo`, `menu`, `briefing`, `intro`, `mission`, `over`), level, profile, the menu with its items, time, won or over, credits, view, selected units, quick saves done, settings |
 | `quit` | the window's close |
 
-Left out: orders to units and purchases. No check needs them.
+Pointer, buttons, orders and groups are there for an agent that plays a mission live. A purchase is a click in the shop.
 
 **No door on a player's PC.** The program listens only with the argument `--control=FILE`, and only beside `-datapath`, so never on the player's own data; no
 setting or variable opens it. It listens on the computer itself, at a port of the moment. A key made for that run stands in FILE, which only the
 user who started the program may read, and which goes at the end; a request without it gets 403 and does nothing. The key goes in a header of its own,
-which a web page cannot send. There is no way to the memory, to a function by its address, to a file or to the buttons: the raw routes stay in the
+which a web page cannot send. There is no way to the memory, to a function by its address or to the computer's own keys and pointer: the raw routes stay in the
 control test's program, which no player gets. Who can start the program with an argument could already do all of this.
 
 ## What it does not do
@@ -88,11 +90,11 @@ The fight is a quick save now, of the profile "Extinction 1", outside git. `Game
 
 ## Not checked by any run
 
-Only a player's hand shows these now; nothing stands in for it:
+Only a player's hand shows these; the commands begin behind the window:
 
 - a real keyboard, mouse or controller through the window: `HostWindow`, `HostInputRouter`, SDL's pads, and the pointer's delay (issues 0065, 0066);
 - the setup window's buttons, the desktop's file window (issue 0057) and a file dropped on it;
-- the tutorials played by hand (issue 0033), and orders to units.
+- the tutorials played by hand (issue 0033).
 
 ## Still to do
 

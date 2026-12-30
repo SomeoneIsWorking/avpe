@@ -13,8 +13,14 @@ The run is one of tools/play_product.py, whose folder holds the product's `contr
 
     profile name=Test     level name=MT1     go-on past=film|demo|briefing|intro|over
     pause                 item name=Pause_Option (or its CRC, from the state)              back
+    point x=0.5 y=0.4     where the mouse would be, 0 to 1 of the picture; only the game hears of it
+    button name=primary|secondary do=click|press|release [selection=toggle|type]
+    order name=Attack     one of the bar's orders; the next click gives its place
+    group number=1 do=recall|assign|add
     save                  load               select units=army|screen|none
     camera at=base|battle (or x=1 y=2)       setting setting="Frames a second" choice=1
+    record on=1|0         keeps the last 12 seconds of picture and sound; `recorded` in the state is how many there are
+    clip file=/FILE.avi   writes them, and says how much it is
 
 A command that the game does not take now is refused with the reason, and nothing is sent twice.
 """
@@ -76,8 +82,8 @@ class Game:
     def picture(self) -> bytes:
         return self._send("GET", "picture")
 
-    def command(self, what: str, /, **fields: object) -> None:
-        self._send("POST", what, {field: str(value) for field, value in fields.items()})
+    def command(self, what: str, /, **fields: object) -> dict[str, Any]:
+        return json.loads(self._send("POST", what, {field: str(value) for field, value in fields.items()}))
 
     def until(self, is_meant: Callable[[State], bool], what: str, patience: float = PATIENCE) -> State:
         deadline = time.monotonic() + patience
@@ -140,7 +146,8 @@ def main() -> int:
         elif args.what == "wait":
             state = game.until(lambda now: all(value_at(now, path) == value for path, value in given.items()), " ".join(args.given))
         else:
-            game.command(args.what, **given)
+            if answer := game.command(args.what, **given):
+                print(json.dumps(answer))
             return 0
         print(json.dumps(state, indent=1, ensure_ascii=False))
     except (RuntimeError, OSError) as error:

@@ -156,8 +156,9 @@ Module owners:
 
 Agents start the product with `tools/play_product.py`: the real `avpe` in a headless
 Gamescope, silent, with its own data folder. `tools/command_game.py` gives it commands and waits
-for the state it reports (`docs/re/control-channel.md`); nothing in this repository presses
-a key or button or moves a pointer, not even for an input test: no virtual pad, no injected events. Never start
+for the state it reports (`docs/re/control-channel.md`): menus by name, and in a mission a pointer, mouse buttons and
+orders that only this program hears of. Nothing sends input that another program could get: no virtual pad, no uinput, no events to a
+display. No test that only walks menus, and no wait for a time. Never start
 `./run.sh` or the user's `~/.local/share/AVPE` data for a test. `tools/run_control_test.py` runs PCSX2's own window program for the native asset reads, null-muted
 and surfaceless; `--window` presents to a private Xvfb display (`src/avpe/virtual_display.py`).
 Full verifier: `tools/verify.py`. Releases are built and checked on the maintainer's machines (`tools/release.py`).
